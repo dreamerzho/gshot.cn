@@ -303,6 +303,37 @@
         .orbit-1 { width: 800px; height: 800px; animation: spin 60s linear infinite; }
         .orbit-2 { width: 1100px; height: 1100px; border-color: rgba(255, 42, 31, 0.08); animation: spin 90s linear infinite reverse; }
         .orbit-3 { width: 1400px; height: 1400px; border: 1px dashed rgba(225, 12, 12, 0.2); animation: spin 120s linear infinite; }
+
+        /* 飞行粒子 — 椭圆轨道 */
+        .orbit-dot {
+            position: absolute;
+            top: 50%; left: 50%;
+            border-radius: 50%;
+            background: var(--brand-red);
+            box-shadow: 0 0 10px var(--brand-red), 0 0 20px rgba(225,12,12,0.5);
+            pointer-events: none;
+            z-index: 2;
+        }
+        .od-1 { width: 8px; height: 8px; animation: flyOrbit1 8s linear infinite; }
+        .od-2 { width: 6px; height: 6px; animation: flyOrbit2 12s linear infinite; animation-delay: -3s; }
+        .od-3 { width: 10px; height: 10px; animation: flyOrbit3 6s linear infinite; animation-delay: -1s; }
+        .od-4 { width: 5px; height: 5px; animation: flyOrbit1 15s linear infinite; animation-delay: -7s; }
+        .od-5 { width: 7px; height: 7px; animation: flyOrbit2 10s linear infinite reverse; animation-delay: -5s; }
+        .od-6 { width: 4px; height: 4px; background: rgba(255,255,255,0.9); box-shadow: 0 0 8px rgba(255,255,255,0.8); animation: flyOrbit3 18s linear infinite reverse; animation-delay: -9s; }
+
+        /* 椭圆轨道关键帧 — 三种尺寸 */
+        @keyframes flyOrbit1 {
+            0%   { transform: translate(-50%, -50%) rotate(0deg) translateX(420px) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg) translateX(420px) rotate(-360deg); }
+        }
+        @keyframes flyOrbit2 {
+            0%   { transform: translate(-50%, -50%) rotate(0deg) translateX(580px) translateY(-60px) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg) translateX(580px) translateY(-60px) rotate(-360deg); }
+        }
+        @keyframes flyOrbit3 {
+            0%   { transform: translate(-50%, -50%) rotate(0deg) translateX(720px) translateY(80px) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg) translateX(720px) translateY(80px) rotate(-360deg); }
+        }
         .orbit::after {
             content: '';
             position: absolute;
@@ -505,64 +536,339 @@
             white-space: pre-line;
         }
 
-        /* 4. 核心价值观 Section */
+        /* ===== 核心价值观 Section — 天体仪布局 ===== */
         #values {
-            background-color: var(--black);
-        }
-
-        .values-title {
-            font-family: var(--ff-title);
-            font-size: clamp(28px, 4vw, 80px);
-            white-space: nowrap;
-            margin-bottom: 80px;
-        }
-
-        .grid-2x2 {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 40px;
-        }
-
-        .value-card {
-            background: var(--gray-700);
-            padding: 60px;
-            border-radius: 12px;
-            position: relative;
+            background: var(--black);
             overflow: hidden;
-            transition: all 0.3s ease;
-            border: 2px solid transparent;
         }
 
-        .value-card:hover {
-            border-color: var(--brand-red);
-            transform: translateY(-5px);
-        }
-
-        .value-num {
-            font-family: var(--ff-title);
-            font-size: 120px;
-            font-weight: 900;
-            color: var(--brand-red);
-            opacity: 0.3;
+        /* 全宽暗红网格背景 */
+        .values-grid-bg {
             position: absolute;
-            top: 20px;
-            right: 30px;
+            inset: 0;
+            background:
+                linear-gradient(rgba(255,20,15,.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,20,15,.025) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(circle at 50% 50%, black 0%, transparent 80%);
+            -webkit-mask-image: radial-gradient(circle at 50% 50%, black 0%, transparent 80%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* 场景容器 — 继承 .container 的 max-width/padding，居中对齐 */
+        .values-scene-wrap {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .values-scene {
+            position: relative;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px 60px;
+            align-items: center;
+        }
+
+        /* ===== 中央天体仪核心 ===== */
+        .values-core-zone {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 560px;
+            height: 560px;
+            transform: translate(-50%, -50%);
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .values-core-scale {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+        }
+        .values-core-scale.outer {
+            width: 470px;
+            height: 470px;
+            background: repeating-conic-gradient(from 0deg, rgba(255,54,44,.45) 0deg 0.7deg, transparent 0.7deg 5deg);
+            mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 8px));
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 8px));
+            animation: spinSlow 46s linear infinite;
+            filter: drop-shadow(0 0 12px rgba(255,26,18,.14));
+        }
+        .values-core-scale.mid {
+            width: 356px;
+            height: 356px;
+            background: repeating-conic-gradient(from 0deg, rgba(255,54,44,.30) 0deg 1deg, transparent 1deg 7deg);
+            mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 7px));
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 7px));
+            animation: spinReverse 26s linear infinite;
+        }
+
+        .values-core-circle {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 1px solid rgba(255,38,30,.18);
+            box-shadow: 0 0 12px rgba(255,26,18,.06);
+        }
+        .values-core-circle.c1 { width: 420px; height: 420px; }
+        .values-core-circle.c2 { width: 286px; height: 286px; border-style: dashed; opacity: .5; }
+        .values-core-circle.c3 { width: 186px; height: 186px; }
+        .values-core-circle.c4 { width: 128px; height: 128px; border-style: dashed; opacity: .7; }
+
+        .values-core-glow {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 250px;
+            height: 250px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: radial-gradient(circle at center, rgba(255,48,38,.20), rgba(255,20,12,.08) 42%, transparent 72%);
+            filter: blur(10px);
+        }
+
+        .values-planet {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 92px;
+            height: 92px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.92) 0%, rgba(255,150,120,.78) 10%, rgba(255,54,40,1) 28%, rgba(182,12,12,.96) 54%, rgba(40,0,0,.16) 72%, transparent 76%);
+            box-shadow: 0 0 12px rgba(255,90,70,.80), 0 0 28px rgba(255,26,18,.76), 0 0 78px rgba(255,26,18,.42);
+            animation: planetPulse 3.2s ease-in-out infinite;
+        }
+
+        .values-orbit {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform-origin: center;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255,38,30,.58);
+            box-shadow: 0 0 16px rgba(255,26,18,.10);
+        }
+        .values-orbit::before,
+        .values-orbit::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            background: var(--brand-red);
+            box-shadow: 0 0 10px rgba(255,26,18,.85), 0 0 24px rgba(255,26,18,.20);
+        }
+        .values-orbit::before { width: 10px; height: 10px; top: 50%; right: -5px; transform: translateY(-50%); }
+        .values-orbit::after  { width: 6px;  height: 6px;  left: 18%; top: 50%;  transform: translateY(-50%); background: rgba(255,120,110,.92); }
+
+        .values-orbit.o1 { width: 308px; height: 116px; transform: translate(-50%, -50%) rotate(-18deg) rotateX(75deg); animation: orbitA 12s linear infinite; }
+        .values-orbit.o2 { width: 376px; height: 142px; border-color: rgba(255,38,30,.44); transform: translate(-50%, -50%) rotate(22deg) rotateX(75deg); animation: orbitB 18s linear infinite reverse; }
+        .values-orbit.o3 { width: 446px; height: 170px; border-color: rgba(255,38,30,.28); transform: translate(-50%, -50%) rotate(-34deg) rotateX(75deg); animation: orbitC 26s linear infinite; }
+
+        /* ===== 卡片 ===== */
+        .values-card {
+            position: relative;
+            min-height: 240px;
+            padding: 36px 40px;
+            background: linear-gradient(145deg, #160404 0%, #080202 40%, #000000 100%);
+            border: 1px solid rgba(255, 30, 20, 0.25);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 0 40px rgba(0,0,0,0.5);
+            clip-path: polygon(28px 0, calc(100% - 58px) 0, 100% 42px, 100% calc(100% - 24px), calc(100% - 24px) 100%, 26px 100%, 0 calc(100% - 32px), 0 28px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            z-index: 10;
+        }
+        .values-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.9), inset 0 0 40px rgba(0,0,0,0.6);
+        }
+
+        .values-card .edge-top-left,
+        .values-card .edge-top-right,
+        .values-card .edge-bottom-left,
+        .values-card .edge-bottom-right {
+            position: absolute;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .values-card .edge-top-left   { left: 12px; top: 10px; width: 32px; height: 32px; border-top: 1px solid rgba(255,30,20,.4); border-left: 1px solid rgba(255,30,20,.4); transform: skew(-24deg); }
+        .values-card .edge-top-right   { right: 16px; top: 10px; width: 60px; height: 18px; border-top: 1px solid rgba(255,30,20,.6); transform: skew(-40deg); box-shadow: 0 0 10px rgba(255,26,18,.15); }
+        .values-card .edge-bottom-left { left: 18px; bottom: 12px; width: 72px; height: 18px; border-bottom: 1px solid rgba(255,30,20,.5); transform: skew(-40deg); box-shadow: 0 0 10px rgba(255,26,18,.15); }
+        .values-card .edge-bottom-right{ right: 12px; bottom: 10px; width: 28px; height: 28px; border-right: 1px solid rgba(255,30,20,.5); border-bottom: 1px solid rgba(255,30,20,.5); transform: skew(-24deg); }
+
+        .values-card-head {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 24px;
+            position: relative;
+            z-index: 3;
+        }
+
+        .values-mech-icon-btn {
+            width: 86px;
+            height: 86px;
+            flex: 0 0 86px;
+            background: linear-gradient(135deg, #1a0505 0%, #050000 100%);
+            border: 1px solid rgba(255,36,28,.34);
+            border-top: 1px solid rgba(255,80,74,.3);
+            border-bottom: 2px solid #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 4px 8px rgba(255,36,28,.2), inset 0 -4px 8px rgba(0,0,0,1), 0 8px 24px rgba(0,0,0,.95), 0 0 15px rgba(255,26,18,.15);
+            clip-path: polygon(25% 0%, 75% 0%, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0% 75%, 0% 25%);
+            position: relative;
+        }
+        .values-mech-icon-btn::before {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 2px;
+            background: var(--brand-red);
+            box-shadow: 0 0 10px var(--brand-red);
+            z-index: 2;
+        }
+        .values-mech-icon-btn i {
+            color: #ff362c;
+            font-size: 38px;
+            filter: drop-shadow(0 0 8px rgba(255,26,18,.8));
+            z-index: 1;
+        }
+
+        .values-card-title {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 6px;
+        }
+        .values-card-title h3 {
+            margin: 0;
+            font-size: 38px;
+            line-height: 1;
+            color: #fff;
+            font-weight: 900;
+            letter-spacing: .05em;
+        }
+        .values-card-title .mini-bar {
+            width: 40px;
+            height: 3px;
+            background: var(--brand-red);
+            border-radius: 99px;
+            box-shadow: 0 0 12px rgba(255,26,18,.6);
+            margin: 4px 0;
+        }
+        .values-card-title .title-en {
+            font-family: Arial, sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
             line-height: 1;
         }
 
-        .value-title {
-            font-size: 32px;
-            font-weight: 700;
-            margin-bottom: 20px;
-            position: relative;
-            z-index: 2;
+        .values-card-number {
+            position: absolute;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: Arial, sans-serif;
+            font-weight: 900;
+            font-size: 130px;
+            line-height: 1;
+            color: rgba(255,20,10,.08);
+            letter-spacing: -.05em;
+            user-select: none;
+            pointer-events: none;
+            z-index: 1;
         }
 
-        .value-desc {
-            font-size: 16px;
-            color: var(--gray-100);
+        .values-card-body {
             position: relative;
+            z-index: 3;
+            padding-left: 110px;
+            padding-right: 80px;
+        }
+        .values-card-body p {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            line-height: 1.7;
+            color: rgba(255,255,255,.76);
+            letter-spacing: 1px;
+        }
+
+        /* ===== 连接线 SVG ===== */
+        .values-link {
+            position: absolute;
             z-index: 2;
+            pointer-events: none;
+            opacity: .9;
+        }
+        .values-link path.solid-base {
+            fill: none;
+            stroke: rgba(255,28,18,.25);
+            stroke-width: 1.5;
+        }
+        .values-link path.flow-line {
+            fill: none;
+            stroke: var(--brand-red);
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-dasharray: 40 260;
+            animation: flowRadiate 2s linear infinite;
+            filter: drop-shadow(0 0 10px var(--brand-red));
+        }
+        @keyframes flowRadiate {
+            0%   { stroke-dashoffset: 300; }
+            100% { stroke-dashoffset: 0; }
+        }
+        .values-link circle {
+            fill: var(--brand-red);
+            filter: drop-shadow(0 0 6px rgba(255,26,18,.8));
+        }
+        .values-link.l1 { left: 38%; top: 28%; transform: translate(-50%, -50%); }
+        .values-link.l2 { left: 62%; top: 28%; transform: translate(-50%, -50%) scaleX(-1); }
+        .values-link.l3 { left: 38%; top: 72%; transform: translate(-50%, -50%) scaleY(-1); }
+        .values-link.l4 { left: 62%; top: 72%; transform: translate(-50%, -50%) scale(-1); }
+
+        /* ===== 动画 ===== */
+        @keyframes planetPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); filter: brightness(1); }
+            50%       { transform: translate(-50%, -50%) scale(1.06); filter: brightness(1.18); }
+        }
+        @keyframes orbitA {
+            from { transform: translate(-50%, -50%) rotate(-18deg) rotateX(75deg) rotateZ(0deg); }
+            to   { transform: translate(-50%, -50%) rotate(-18deg) rotateX(75deg) rotateZ(360deg); }
+        }
+        @keyframes orbitB {
+            from { transform: translate(-50%, -50%) rotate(22deg) rotateX(75deg) rotateZ(0deg); }
+            to   { transform: translate(-50%, -50%) rotate(22deg) rotateX(75deg) rotateZ(-360deg); }
+        }
+        @keyframes orbitC {
+            from { transform: translate(-50%, -50%) rotate(-34deg) rotateX(75deg) rotateZ(0deg); }
+            to   { transform: translate(-50%, -50%) rotate(-34deg) rotateX(75deg) rotateZ(360deg); }
+        }
+        @keyframes spinSlow {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to   { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        @keyframes spinReverse {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to   { transform: translate(-50%, -50%) rotate(-360deg); }
         }
 
         /* 5. 能力体系 Section */
@@ -865,6 +1171,24 @@
             font-size: 34px;
             line-height: 1;
             text-shadow: 0 0 16px rgba(225, 12, 12, 0.8);
+            animation: arrowPulse 1.8s ease-in-out infinite;
+        }
+        .loop-arrow:nth-child(3)  { animation-delay: 0s; }
+        .loop-arrow:nth-child(6)  { animation-delay: 0.3s; }
+        .loop-arrow:nth-child(9)  { animation-delay: 0.6s; }
+        .loop-arrow:nth-child(12) { animation-delay: 0.9s; }
+
+        @keyframes arrowPulse {
+            0%, 100% {
+                transform: translateX(0);
+                text-shadow: 0 0 16px rgba(225, 12, 12, 0.8);
+                opacity: 0.7;
+            }
+            50% {
+                transform: translateX(4px);
+                text-shadow: 0 0 28px rgba(225, 12, 12, 1), 0 0 50px rgba(225,12,12,0.4);
+                opacity: 1;
+            }
         }
 
         @media (max-width: 1280px) {
@@ -875,6 +1199,52 @@
             .system-loop {
                 width: 100%;
             }
+        }
+
+        /* ===== 核心价值观 — 平板响应式 ===== */
+        @media (max-width: 1400px) {
+            .values-scene { gap: 60px 40px; }
+            .values-core-zone { transform: translate(-50%, -50%) scale(.9); }
+        }
+
+        @media (max-width: 1150px) {
+            .values-scene {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                padding-top: 40px;
+            }
+            .values-core-zone {
+                position: relative;
+                left: auto; top: auto;
+                transform: none;
+                margin: 0 auto;
+                width: 380px; height: 380px;
+            }
+            .values-link { display: none; }
+        }
+
+        @media (max-width: 768px) {
+            .values-card { padding: 24px 20px; }
+            .values-card-head { gap: 16px; margin-bottom: 16px; }
+            .values-mech-icon-btn { width: 68px; height: 68px; flex-basis: 68px; }
+            .values-mech-icon-btn i { font-size: 28px; }
+            .values-card-title h3 { font-size: 28px; }
+            .title-en { font-size: 12px; }
+            .mini-bar { margin: 6px 0; }
+            .values-card-number { font-size: 80px; right: 15px; }
+            .values-card-body { padding-left: 0; padding-right: 0; }
+            .values-card-body p { font-size: 14px; }
+            .values-core-zone { width: 280px; height: 280px; }
+            .values-core-scale.outer { width: 240px; height: 240px; }
+            .values-core-scale.mid { width: 180px; height: 180px; }
+            .values-core-circle.c1 { width: 200px; height: 200px; }
+            .values-core-circle.c2 { width: 140px; height: 140px; }
+            .values-core-circle.c3 { width: 100px; height: 100px; }
+            .values-core-circle.c4 { width: 70px; height: 70px; }
+            .values-planet { width: 56px; height: 56px; }
+            .values-orbit.o1 { width: 160px; height: 60px; }
+            .values-orbit.o2 { width: 200px; height: 76px; }
+            .values-orbit.o3 { width: 240px; height: 90px; }
         }
 
         @media (max-width: 768px) {
@@ -979,7 +1349,7 @@
         }
 
         /* =========================
-   城市价值增长模型 - 像素级还原
+   品牌心智驱动飞轮 - 像素级还原
 ========================= */
 
         /* 背景层 — 与 #system 保持一致 */
@@ -1059,7 +1429,7 @@
             padding: 0 40px;
         }
 
-        /* 左侧外围红色实线环绕 */
+        /* 左侧外围红色实线环绕 — 流光动画 */
         .wrap-line-left {
             position: absolute;
             left: 5px;
@@ -1071,22 +1441,37 @@
             border-radius: 15px 0 0 15px;
             filter: drop-shadow(0 0 6px var(--brand-red));
             z-index: 15;
+            overflow: hidden;
         }
-
+        /* 流光扫过效果 */
+        .wrap-line-left::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 8px; height: 100%;
+            background: linear-gradient(180deg,
+                transparent 0%,
+                rgba(255,255,255,0.9) 40%,
+                #fff 50%,
+                rgba(255,255,255,0.9) 60%,
+                transparent 100%);
+            animation: flowLine 2.5s ease-in-out infinite;
+            filter: blur(1px);
+        }
         .wrap-line-left::after {
             content: '';
             position: absolute;
-            bottom: -5px;
-            right: -4px;
-            width: 8px;
-            height: 8px;
+            bottom: -5px; right: -4px;
+            width: 8px; height: 8px;
             border-top: 2px solid var(--brand-red);
             border-right: 2px solid var(--brand-red);
             transform: rotate(45deg);
             z-index: 16;
+            box-shadow: 0 0 8px var(--brand-red);
+            animation: cornerPulse 2s ease-in-out infinite;
         }
 
-        /* 右侧外围红色实线环绕 */
+        /* 右侧外围红色实线环绕 — 流光动画 */
         .wrap-line-right {
             position: absolute;
             right: 5px;
@@ -1098,19 +1483,44 @@
             border-radius: 0 15px 15px 0;
             filter: drop-shadow(0 0 6px var(--brand-red));
             z-index: 15;
+            overflow: hidden;
         }
-
+        .wrap-line-right::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0;
+            width: 8px; height: 100%;
+            background: linear-gradient(180deg,
+                transparent 0%,
+                rgba(255,255,255,0.9) 40%,
+                #fff 50%,
+                rgba(255,255,255,0.9) 60%,
+                transparent 100%);
+            animation: flowLine 2.5s ease-in-out infinite reverse;
+            filter: blur(1px);
+        }
         .wrap-line-right::after {
             content: '';
             position: absolute;
-            bottom: -5px;
-            left: -4px;
-            width: 8px;
-            height: 8px;
+            bottom: -5px; left: -4px;
+            width: 8px; height: 8px;
             border-bottom: 2px solid var(--brand-red);
             border-left: 2px solid var(--brand-red);
             transform: rotate(45deg);
             z-index: 16;
+            box-shadow: 0 0 8px var(--brand-red);
+            animation: cornerPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes flowLine {
+            0%   { transform: translateY(-100%); opacity: 0; }
+            10%  { opacity: 1; }
+            90%  { opacity: 1; }
+            100% { transform: translateY(100%); opacity: 0; }
+        }
+        @keyframes cornerPulse {
+            0%, 100% { box-shadow: 0 0 8px var(--brand-red); }
+            50%       { box-shadow: 0 0 20px var(--brand-red), 0 0 35px rgba(225,12,12,0.5); }
         }
 
         /* 第一、二排网格 */
@@ -1145,8 +1555,21 @@
             position: relative;
             z-index: 10;
             transition: transform 0.35s ease, box-shadow 0.35s ease;
+            animation: nodeGlow 3s ease-in-out infinite;
+        }
+        .col:nth-child(1) .circle-node { animation-delay: 0s; }
+        .col:nth-child(2) .circle-node { animation-delay: 0.5s; }
+        .col:nth-child(3) .circle-node { animation-delay: 1.0s; }
+        .col:nth-child(4) .circle-node { animation-delay: 1.5s; }
+        .col:nth-child(5) .circle-node { animation-delay: 2.0s; }
+        .col:nth-child(6) .circle-node { animation-delay: 2.5s; }
+
+        @keyframes nodeGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(225, 12, 12, 0.6), inset 0 0 15px rgba(255, 10, 10, 0.4); }
+            50%       { box-shadow: 0 0 35px rgba(225, 12, 12, 0.9), 0 0 60px rgba(225,12,12,0.3), inset 0 0 20px rgba(255, 10, 10, 0.6); }
         }
 
+        /* 节点间箭头 */
         .col:not(:last-child) .circle-node::after {
             content: '>>>';
             position: absolute;
@@ -1159,6 +1582,19 @@
             letter-spacing: 2px;
             text-shadow: 0 0 12px var(--brand-red);
             z-index: 20;
+            animation: arrowFlow 1.5s ease-in-out infinite;
+        }
+
+        @keyframes arrowFlow {
+            0%, 100% {
+                opacity: 0.4;
+                transform: translate(calc(50% - 3px), -50%);
+            }
+            50% {
+                opacity: 1;
+                transform: translate(calc(50% + 3px), -50%);
+                text-shadow: 0 0 20px var(--brand-red), 0 0 35px rgba(225,12,12,0.6);
+            }
         }
 
         .circle-num {
@@ -1258,6 +1694,18 @@
             color: var(--brand-red);
             font-size: 20px;
             margin-right: 6px;
+            animation: iconGlow 2s ease-in-out infinite;
+        }
+        .pill-item:nth-child(1) i { animation-delay: 0s; }
+        .pill-item:nth-child(2) i { animation-delay: 0.3s; }
+        .pill-item:nth-child(3) i { animation-delay: 0.6s; }
+        .pill-item:nth-child(4) i { animation-delay: 0.9s; }
+        .pill-item:nth-child(5) i { animation-delay: 1.2s; }
+        .pill-item:nth-child(6) i { animation-delay: 1.5s; }
+
+        @keyframes iconGlow {
+            0%, 100% { text-shadow: 0 0 8px rgba(225,12,12,0.5); }
+            50%       { text-shadow: 0 0 18px rgba(225,12,12,1), 0 0 30px rgba(225,12,12,0.4); }
         }
 
         .pill-item:not(:last-child)::after {
@@ -1271,6 +1719,7 @@
             font-weight: 900;
             letter-spacing: -2px;
             text-shadow: 0 0 10px var(--brand-red);
+            animation: arrowFlow 1.5s ease-in-out infinite;
         }
 
         /* 底部虚线反馈回路 */
@@ -1285,6 +1734,20 @@
             border-radius: 0 0 12px 12px;
             opacity: 0.8;
             z-index: 1;
+            overflow: hidden;
+        }
+        /* 虚线流动光效 */
+        .bottom-feedback-loop::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,80,80,0.6), transparent);
+            animation: dashFlow 2s linear infinite;
+        }
+        @keyframes dashFlow {
+            0%   { left: -50%; }
+            100% { left: 150%; }
         }
 
         .bottom-feedback-loop::before,
@@ -1880,7 +2343,7 @@
             <div class="nav-menu">
                 <a href="#about">关于巨象</a>
                 <a href="#system">服务体系</a>
-                <a href="#growth">增长模型</a>
+                <a href="#growth">心智飞轮</a>
                 <a href="#works">案例作品</a>
                 <a href="#cta">联系我们</a>
                 <a href="#cta" class="btn-nav-book">预约沟通</a>
@@ -1895,6 +2358,13 @@
             <div class="orbit orbit-1"></div>
             <div class="orbit orbit-2"></div>
             <div class="orbit orbit-3"></div>
+            <!-- 飞行粒子 -->
+            <div class="orbit-dot od-1"></div>
+            <div class="orbit-dot od-2"></div>
+            <div class="orbit-dot od-3"></div>
+            <div class="orbit-dot od-4"></div>
+            <div class="orbit-dot od-5"></div>
+            <div class="orbit-dot od-6"></div>
         </div>
 
         <!-- 核心文案 -->
@@ -1966,32 +2436,144 @@
 
     <!-- 4. 核心价值观 Section -->
     <section class="section section-full reveal" id="values">
+        <div class="values-grid-bg"></div>
         <div class="container">
-            <h2 class="section-title values-title">进化·想象·价值·传播</h2>
+            <div class="values-scene-wrap">
+                <div class="values-scene">
 
-            <div class="grid-2x2">
-                <div class="value-card reveal delay-1">
-                    <div class="value-num">01</div>
-                    <h3 class="value-title">进化 EVOLUTION</h3>
-                    <div class="value-desc">持续升级，而非一次性交付。<br>帮助品牌从单点传播执行，走向长期增长系统。</div>
-                </div>
+                    <!-- 卡片 01: 进化 -->
+                    <article class="values-card">
+                        <span class="edge-top-left"></span>
+                        <span class="edge-top-right"></span>
+                        <span class="edge-bottom-left"></span>
+                        <span class="edge-bottom-right"></span>
+                        <div class="values-card-number">01</div>
+                        <div class="values-card-head">
+                            <div class="values-mech-icon-btn">
+                                <i class="ri-line-chart-line"></i>
+                            </div>
+                            <div class="values-card-title">
+                                <h3>进化</h3>
+                                <div class="mini-bar"></div>
+                                <div class="title-en">EVOLUTION</div>
+                            </div>
+                        </div>
+                        <div class="values-card-body">
+                            <p>持续升级，而非一次性交付。</p>
+                            <p>帮助品牌从单点传播执行，走向长期增长系统。</p>
+                        </div>
+                    </article>
 
-                <div class="value-card reveal delay-2">
-                    <div class="value-num">02</div>
-                    <h3 class="value-title">想象 IMAGINATION</h3>
-                    <div class="value-desc">用创意建立差异化表达。<br>让内容不止于信息发布，而成为可传播、可记忆的品牌资产。</div>
-                </div>
+                    <!-- 卡片 02: 想象 -->
+                    <article class="values-card">
+                        <span class="edge-top-left"></span>
+                        <span class="edge-top-right"></span>
+                        <span class="edge-bottom-left"></span>
+                        <span class="edge-bottom-right"></span>
+                        <div class="values-card-number">02</div>
+                        <div class="values-card-head">
+                            <div class="values-mech-icon-btn">
+                                <i class="ri-lightbulb-flash-line"></i>
+                            </div>
+                            <div class="values-card-title">
+                                <h3>想象</h3>
+                                <div class="mini-bar"></div>
+                                <div class="title-en">IMAGINATION</div>
+                            </div>
+                        </div>
+                        <div class="values-card-body">
+                            <p>用创意建立差异化表达。</p>
+                            <p>让内容不止于信息发布，而成为可传播、可记忆的品牌资产。</p>
+                        </div>
+                    </article>
 
-                <div class="value-card reveal delay-3">
-                    <div class="value-num">03</div>
-                    <h3 class="value-title">价值 VALUE</h3>
-                    <div class="value-desc">让品牌形成溢价与资产积累。<br>从知名度、认知度、认同度，逐步走向真实商业转化。</div>
-                </div>
+                    <!-- 中央天体仪核心 -->
+                    <div class="values-core-zone">
+                        <div class="values-core-scale outer"></div>
+                        <div class="values-core-scale mid"></div>
+                        <div class="values-core-circle c1"></div>
+                        <div class="values-core-circle c2"></div>
+                        <div class="values-core-circle c3"></div>
+                        <div class="values-core-circle c4"></div>
+                        <div class="values-orbit o1"></div>
+                        <div class="values-orbit o2"></div>
+                        <div class="values-orbit o3"></div>
+                        <div class="values-core-glow"></div>
+                        <div class="values-planet"></div>
+                    </div>
 
-                <div class="value-card reveal delay-4">
-                    <div class="value-num">04</div>
-                    <h3 class="value-title">传播 AMPLIFICATION</h3>
-                    <div class="value-desc">让好内容被看见、被相信、被转化。<br>以全域传播系统放大品牌影响力，让价值持续扩散。</div>
+                    <!-- 卡片 03: 价值 -->
+                    <article class="values-card">
+                        <span class="edge-top-left"></span>
+                        <span class="edge-top-right"></span>
+                        <span class="edge-bottom-left"></span>
+                        <span class="edge-bottom-right"></span>
+                        <div class="values-card-number">03</div>
+                        <div class="values-card-head">
+                            <div class="values-mech-icon-btn">
+                                <i class="ri-vip-diamond-line"></i>
+                            </div>
+                            <div class="values-card-title">
+                                <h3>价值</h3>
+                                <div class="mini-bar"></div>
+                                <div class="title-en">VALUE</div>
+                            </div>
+                        </div>
+                        <div class="values-card-body">
+                            <p>让品牌形成溢价与资产积累。</p>
+                            <p>从知名度、认知度、认同度，逐步走向真实商业转化。</p>
+                        </div>
+                    </article>
+
+                    <!-- 卡片 04: 传播 -->
+                    <article class="values-card">
+                        <span class="edge-top-left"></span>
+                        <span class="edge-top-right"></span>
+                        <span class="edge-bottom-left"></span>
+                        <span class="edge-bottom-right"></span>
+                        <div class="values-card-number">04</div>
+                        <div class="values-card-head">
+                            <div class="values-mech-icon-btn">
+                                <i class="ri-radar-line"></i>
+                            </div>
+                            <div class="values-card-title">
+                                <h3>传播</h3>
+                                <div class="mini-bar"></div>
+                                <div class="title-en">AMPLIFICATION</div>
+                            </div>
+                        </div>
+                        <div class="values-card-body">
+                            <p>让好内容被看见、被相信、被转化。</p>
+                            <p>以全域传播系统放大品牌影响力，让价值持续扩散。</p>
+                        </div>
+                    </article>
+
+                    <!-- 连接线 SVG -->
+                    <svg class="values-link l1" viewBox="0 0 244 154" preserveAspectRatio="none">
+                        <path class="solid-base" d="M8 18 H82 L126 82 L204 82"></path>
+                        <path class="flow-line" d="M204 82 L126 82 L82 18 H8"></path>
+                        <circle cx="126" cy="82" r="3"></circle>
+                        <circle cx="204" cy="82" r="3"></circle>
+                    </svg>
+                    <svg class="values-link l2" viewBox="0 0 244 154" preserveAspectRatio="none">
+                        <path class="solid-base" d="M8 18 H82 L126 82 L204 82"></path>
+                        <path class="flow-line" d="M204 82 L126 82 L82 18 H8"></path>
+                        <circle cx="126" cy="82" r="3"></circle>
+                        <circle cx="204" cy="82" r="3"></circle>
+                    </svg>
+                    <svg class="values-link l3" viewBox="0 0 252 160" preserveAspectRatio="none">
+                        <path class="solid-base" d="M8 18 H90 L132 84 L210 84"></path>
+                        <path class="flow-line" d="M210 84 L132 84 L90 18 H8"></path>
+                        <circle cx="132" cy="84" r="3"></circle>
+                        <circle cx="210" cy="84" r="3"></circle>
+                    </svg>
+                    <svg class="values-link l4" viewBox="0 0 252 160" preserveAspectRatio="none">
+                        <path class="solid-base" d="M8 18 H90 L132 84 L210 84"></path>
+                        <path class="flow-line" d="M210 84 L132 84 L90 18 H8"></path>
+                        <circle cx="132" cy="84" r="3"></circle>
+                        <circle cx="210" cy="84" r="3"></circle>
+                    </svg>
+
                 </div>
             </div>
         </div>
@@ -2160,7 +2742,7 @@
         </div>
     </section>
 
-    <!-- 7. 城市价值增长模型 Section -->
+    <!-- 7. 品牌心智驱动飞轮 Section -->
         <section class="section section-full reveal" id="growth">
         <div class="growth-bg-grid"></div>
         <div class="growth-orbit growth-orbit-1"></div>
@@ -2168,7 +2750,7 @@
         <div class="container">
             <div class="model-container">
                 <div class="header">
-                    <h2 class="growth-pixel-title">城市价值增长模型</h2>
+                    <h2 class="growth-pixel-title">品牌心智驱动飞轮</h2>
                     <p class="growth-pixel-subtitle">从内容触达、品牌信任到销售转化与复购传播，建立城市项目的长期增长链路。</p>
                 </div>
 
