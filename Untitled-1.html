@@ -154,48 +154,51 @@
             box-shadow: 0 0 20px rgba(225, 12, 12, 0.4);
         }
 
-        /* 导航栏 */
+        /* ===== 导航栏层 ===== */
         .navbar {
             position: fixed;
             top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 1920px;
+            left: 0;
+            width: 100%;
             height: 80px;
-            background: rgba(0, 0, 0, 0.95);
-            z-index: 1000;
             display: flex;
             justify-content: space-between;
             align-items: center;
             padding: 0 60px;
-            transition: box-shadow 0.3s ease;
+            z-index: 100;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%);
+            transition: background 0.3s ease, backdrop-filter 0.3s ease, box-shadow 0.3s ease;
         }
-
-        .navbar.scrolled {
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        .nav-logo {
+            flex-shrink: 0;
         }
-
         .nav-logo img {
-            height: 30px;
+            height: 28px;
             width: auto;
             object-fit: contain;
         }
-
         .nav-menu {
             display: flex;
             align-items: center;
-            gap: 30px;
+            gap: 40px;
         }
-
         .nav-menu a {
+            color: #fff;
+            text-decoration: none;
             font-size: 14px;
-            color: var(--white);
             font-weight: 500;
-            transition: color 0.3s ease;
+            letter-spacing: 1px;
+            transition: color 0.3s;
         }
-
         .nav-menu a:hover {
             color: var(--brand-red);
+        }
+        .btn-nav-book {
+            background-color: var(--brand-red);
+            padding: 8px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            box-shadow: 0 0 15px rgba(225, 12, 12, 0.4);
         }
 
         /* 统一Section样式 */
@@ -225,197 +228,109 @@
             z-index: 2;
         }
 
-        /* 1. Hero Section */
-        #hero {
-            background-color: var(--black);
-            padding: 0;
-            overflow: hidden;
+        /* ===== 固定深空背景层 ===== */
+        .fixed-background {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100vh;
+            z-index: 0;
+            pointer-events: none;
         }
-
-        /* 粒子画布 */
-        #particles-canvas {
+        .ambient-glow {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120vw; height: 120vh;
+            background: radial-gradient(circle at center, rgba(30,2,2,0.8) 0%, rgba(2,2,2,1) 60%);
+        }
+        #galaxy-canvas {
             position: absolute;
             top: 0; left: 0;
             width: 100%; height: 100%;
-            z-index: 1;
-            pointer-events: none;
+            mix-blend-mode: screen;
         }
 
-        /* 流光线条 */
-        .hero-scan-line {
-            position: absolute;
-            top: 0;
-            left: 0;
+        /* ===== Hero 首屏内容层 ===== */
+        .hero-section {
+            position: relative;
             width: 100%;
-            height: 2px;
-            background: linear-gradient(90deg, transparent 0%, var(--brand-red) 50%, transparent 100%);
-            opacity: 0;
-            z-index: 2;
-            pointer-events: none;
-            animation: scanDown 6s linear infinite;
-        }
-
-        @keyframes scanDown {
-            0% { top: -2px; opacity: 0; }
-            5% { opacity: 0.6; }
-            95% { opacity: 0.6; }
-            100% { top: 100%; opacity: 0; }
-        }
-
-        .hero-bg {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 1200px;
-            height: 1200px;
-            background: radial-gradient(circle, rgba(225,12,12,0.9) 0%, rgba(128,0,0,0.5) 20%, rgba(80,0,0,0.2) 45%, transparent 70%);
-            filter: blur(180px);
-            opacity: 0.7;
-            z-index: 1;
-            pointer-events: none;
-            border-radius: 50%;
-        }
-
-        .hero-bg-2 {
-            position: absolute;
-            top: 30%;
-            left: 70%;
-            transform: translate(-50%, -50%);
-            width: 900px;
-            height: 900px;
-            background: radial-gradient(circle, rgba(225,12,12,0.6) 0%, rgba(128,0,0,0.3) 30%, transparent 65%);
-            filter: blur(160px);
-            opacity: 0.5;
-            z-index: 1;
-            pointer-events: none;
-            border-radius: 50%;
-        }
-
-        @keyframes pulseGlow {
-            0% { opacity: 0.5; }
-            100% { opacity: 0.75; }
-        }
-
-        .hero-bg {
-            animation: pulseGlow 4s ease-in-out infinite alternate;
-        }
-
-        .hero-bg-2 {
-            animation: pulseGlow 5s ease-in-out infinite alternate-reverse;
-        }
-
-        .hero-arc {
-            position: absolute;
-            bottom: 10%;
-            left: 10%;
-            width: 80%;
-            height: 80%;
-            border-bottom: 4px solid var(--brand-red);
-            border-left: 4px solid transparent;
-            border-right: 4px solid transparent;
-            border-radius: 50%;
-            transform: rotate(-15deg);
-            box-shadow: 0 0 30px var(--brand-red), 0 0 60px rgba(225,12,12,0.3);
-            opacity: 0.7;
-            z-index: 1;
-            pointer-events: none;
-            clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0 100%);
-            animation: arcGrow 2s ease-out forwards, arcPulse 3s ease-in-out infinite alternate;
-        }
-
-        @keyframes arcGrow {
-            0% { transform: rotate(-15deg) scale(0.8); opacity: 0; }
-            100% { transform: rotate(-15deg) scale(1); opacity: 0.7; }
-        }
-
-        @keyframes arcPulse {
-            0% { opacity: 0.5; box-shadow: 0 0 20px var(--brand-red); }
-            100% { opacity: 0.8; box-shadow: 0 0 50px var(--brand-red), 0 0 80px rgba(225,12,12,0.4); }
-        }
-
-        .hero-dot {
-            position: absolute;
-            width: 12px;
-            height: 12px;
-            background: var(--brand-red);
-            border-radius: 50%;
-            box-shadow: 0 0 20px var(--brand-red), 0 0 40px rgba(225,12,12,0.5);
-            z-index: 1;
-            animation: dotPulse 2s ease-in-out infinite;
-        }
-        .hero-dot-1 { bottom: 15%; left: 20%; animation-delay: 0s; }
-        .hero-dot-2 { bottom: 5%; left: 50%; animation-delay: 0.5s; }
-        .hero-dot-3 { bottom: 25%; right: 25%; animation-delay: 1s; }
-
-        @keyframes dotPulse {
-            0%, 100% { transform: scale(1); opacity: 0.8; }
-            50% { transform: scale(1.5); opacity: 1; }
-        }
-
-        /* 呼吸光环 */
-        .hero-ring {
-            position: absolute;
-            border: 2px solid rgba(225,12,12,0.3);
-            border-radius: 50%;
-            z-index: 1;
-            pointer-events: none;
-            animation: ringExpand 4s ease-out infinite;
-        }
-        .hero-ring-1 { width: 200px; height: 200px; bottom: 20%; left: 30%; animation-delay: 0s; }
-        .hero-ring-2 { width: 300px; height: 300px; bottom: 15%; left: 35%; animation-delay: 1.5s; }
-        .hero-ring-3 { width: 150px; height: 150px; bottom: 30%; right: 30%; animation-delay: 0.8s; }
-
-        @keyframes ringExpand {
-            0% { transform: scale(0.5); opacity: 0.8; }
-            100% { transform: scale(2); opacity: 0; }
-        }
-
-        
-        .hero-content {
-            text-align: center;
-            z-index: 2;
-            animation: fadeInUp 1s ease-out 0.5s both;
-        }
-
-        .hero-title {
-            font-family: var(--ff-title);
-            font-size: 150px;
-            font-weight: 900;
-            color: var(--brand-red);
-            line-height: 1.1;
-            letter-spacing: 0.02em;
-            margin-bottom: 20px;
-            text-shadow: 0 0 40px rgba(225, 12, 12, 0.3);
-        }
-
-        .hero-subtitle {
-            font-size: 40px;
-            font-weight: 700;
-            margin-bottom: 15px;
-        }
-
-        .hero-en {
-            font-size: 24px;
-            color: var(--gray-200);
-            margin-bottom: 20px;
-            letter-spacing: 2px;
-        }
-
-        .hero-slogan {
-            font-size: 18px;
-            color: var(--gray-100);
-            max-width: 600px;
-            margin: 0 auto 40px;
-        }
-
-        .hero-btns {
+            height: 100vh;
             display: flex;
-            gap: 20px;
             justify-content: center;
-            animation: fadeInUp 0.8s ease-out 1s both;
+            align-items: center;
+            z-index: 10;
         }
 
+        /* 3D 轨道层 */
+        .orbital-system {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 1000px; height: 1000px;
+            transform-style: preserve-3d;
+            transform: translate(-50%, -50%) rotateX(70deg) rotateZ(-15deg);
+            pointer-events: none;
+            will-change: transform, opacity;
+        }
+        .orbit {
+            position: absolute;
+            top: 50%; left: 50%;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            border: 1px solid rgba(255, 42, 31, 0.15);
+            box-shadow: 0 0 20px rgba(225, 12, 12, 0.1), inset 0 0 20px rgba(225, 12, 12, 0.1);
+        }
+        .orbit-1 { width: 800px; height: 800px; animation: spin 60s linear infinite; }
+        .orbit-2 { width: 1100px; height: 1100px; border-color: rgba(255, 42, 31, 0.08); animation: spin 90s linear infinite reverse; }
+        .orbit-3 { width: 1400px; height: 1400px; border: 1px dashed rgba(225, 12, 12, 0.2); animation: spin 120s linear infinite; }
+        .orbit::after {
+            content: '';
+            position: absolute;
+            top: -2px; left: 50%;
+            width: 60px; height: 4px;
+            background: #FF2A1F;
+            box-shadow: 0 0 15px #FF2A1F, 0 0 30px var(--brand-red);
+            border-radius: 50%;
+            transform: translateX(-50%);
+            filter: blur(1px);
+        }
+        @keyframes spin { 100% { transform: translate(-50%, -50%) rotateZ(360deg); } }
+
+        /* 前景核心文案 */
+        .content-layer {
+            position: relative;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+            will-change: transform, opacity;
+        }
+        .main-title {
+            font-family: var(--ff-title);
+            font-size: 140px;
+            line-height: 1.05;
+            color: var(--brand-red);
+            letter-spacing: 0.02em;
+            margin-bottom: 30px;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.8), 0 0 40px rgba(225,12,12,0.2);
+        }
+        .main-title .dot {
+            display: inline-block;
+            margin: 0 15px;
+            font-size: 100px;
+            transform: translateY(-10px);
+            color: #ffffff;
+            text-shadow: 0 0 20px rgba(255,255,255,0.8), 0 0 40px rgba(255,255,255,0.6);
+        }
+        .sub-title { font-size: 26px; font-weight: 700; color: #ffffff; letter-spacing: 4px; margin-bottom: 12px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        .en-title { font-size: 16px; color: rgba(255,255,255,0.5); letter-spacing: 8px; margin-bottom: 35px; font-family: Arial, sans-serif; }
+        .hero-slogan { font-size: 16px; color: rgba(225,12,12,0.8); letter-spacing: 2px; margin-bottom: 50px; position: relative; }
+        .hero-slogan::before, .hero-slogan::after { content: ''; position: absolute; top: 50%; width: 30px; height: 1px; background: rgba(225,12,12,0.5); }
+        .hero-slogan::before { left: -45px; }
+        .hero-slogan::after { right: -45px; }
+
+        /* Hero CTA 按钮 */
+        .hero-btns { display: flex; gap: 20px; justify-content: center; animation: fadeInUp 0.8s ease-out 1s both; }
         @keyframes fadeInUp {
             from { opacity: 0; transform: translateY(20px); }
             to { opacity: 1; transform: translateY(0); }
@@ -540,10 +455,14 @@
         .stat-item {
             text-align: center;
             flex: 1;
+            min-width: 140px;
             position: relative;
             z-index: 2;
             background: var(--gray-800); /* 遮挡背后的虚线 */
             padding: 0 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
 
         .stat-num {
@@ -553,6 +472,10 @@
             color: var(--brand-red);
             line-height: 1;
             margin-bottom: 10px;
+            min-width: 3ch;
+            max-width: 100%;
+            display: block;
+            text-align: center;
         }
 
         .stat-desc {
@@ -1037,11 +960,49 @@
    城市价值增长模型 - 像素级还原
 ========================= */
 
+        /* 背景层 — 与 #system 保持一致 */
+        #growth {
+            background:
+                radial-gradient(circle at 50% 50%, rgba(225, 12, 12, 0.08) 0%, transparent 50%),
+                linear-gradient(180deg, #050505 0%, #0a0a0a 50%, #050505 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 网格背景 */
+        .growth-bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 80px 80px;
+            mask-image: radial-gradient(circle at center, black 0%, transparent 72%);
+            opacity: 0.5;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* 轨道装饰 — 仅保留一层，与 system 呼应 */
+        .growth-orbit {
+            position: absolute;
+            left: 50%;
+            top: 48%;
+            border: 1px solid rgba(225, 12, 12, 0.1);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+            pointer-events: none;
+        }
+        .growth-orbit-1 { width: 1400px; height: 640px; animation: orbitSpin 80s linear infinite; }
+        .growth-orbit-2 { width: 1700px; height: 820px; border-color: rgba(225, 12, 12, 0.05); animation: orbitSpin 120s linear infinite reverse; }
+
         /* 核心容器 */
         .model-container {
             width: 1200px;
             padding: 60px 0;
             position: relative;
+            z-index: 3;
         }
 
         /* 头部标题 */
@@ -1876,6 +1837,12 @@
 </head>
 <body>
 
+    <!-- 固定深空背景 -->
+    <div class="fixed-background">
+        <div class="ambient-glow"></div>
+        <canvas id="galaxy-canvas"></canvas>
+    </div>
+
     <!-- 导航栏 -->
     <nav class="navbar" id="navbar">
         <a href="#" class="nav-logo">
@@ -1887,36 +1854,34 @@
             <a href="#growth">增长模型</a>
             <a href="#works">案例作品</a>
             <a href="#cta">联系我们</a>
-            <a href="#cta" class="btn btn-primary" style="padding: 8px 24px; font-size: 14px;">预约沟通</a>
+            <a href="#cta" class="btn-nav-book">预约沟通</a>
         </div>
     </nav>
 
-    <!-- 1. Hero Section -->
-    <section class="section section-full" id="hero">
-        <canvas id="particles-canvas"></canvas>
-        <div class="hero-scan-line"></div>
-        <div class="hero-bg"></div>
-        <div class="hero-bg-2"></div>
-        <div class="hero-arc"></div>
-        <div class="hero-ring hero-ring-1"></div>
-        <div class="hero-ring hero-ring-2"></div>
-        <div class="hero-ring hero-ring-3"></div>
-        <div class="hero-dot hero-dot-1"></div>
-        <div class="hero-dot hero-dot-2"></div>
-        <div class="hero-dot hero-dot-3"></div>
-        
-        <div class="container hero-content">
-            <h1 class="hero-title">进化·想象<br>价值·传播</h1>
-            <div class="hero-subtitle">房地产新媒体品牌增长服务商</div>
-            <div class="hero-en">G-SHOT MEDIA</div>
+    <!-- 首屏 Hero -->
+    <div class="hero-section">
+        <!-- 3D 轨道 -->
+        <div class="orbital-system" id="orbital-system">
+            <div class="orbit orbit-1"></div>
+            <div class="orbit orbit-2"></div>
+            <div class="orbit orbit-3"></div>
+        </div>
+
+        <!-- 核心文案 -->
+        <div class="content-layer" id="hero-content">
+            <h1 class="main-title">
+                进化<span class="dot">·</span>想象<br>
+                价值<span class="dot">·</span>传播
+            </h1>
+            <div class="sub-title">房地产新媒体品牌增长服务商</div>
+            <div class="en-title">G-SHOT MEDIA</div>
             <div class="hero-slogan">用系统能力，让地产品牌持续增长</div>
-            
             <div class="hero-btns">
                 <a href="#works" class="btn btn-primary">查看案例</a>
-                <a href="#cta" class="btn btn-outline">预约沟通</a>
+                <a href="#about" class="btn btn-outline">探索更多</a>
             </div>
         </div>
-    </section>
+    </div>
 
     <!-- 2. 品牌简介 Section -->
     <section class="section section-half reveal" id="about">
@@ -2167,6 +2132,9 @@
 
     <!-- 7. 城市价值增长模型 Section -->
         <section class="section section-full reveal" id="growth">
+        <div class="growth-bg-grid"></div>
+        <div class="growth-orbit growth-orbit-1"></div>
+        <div class="growth-orbit growth-orbit-2"></div>
         <div class="container">
             <div class="model-container">
                 <div class="header">
@@ -2547,101 +2515,97 @@
     </section>
 
 <script>
-        // ===== 导航栏滚动变色 =====
-        window.addEventListener('scroll', function() {
-            var navbar = document.getElementById('navbar');
-            if (window.scrollY > 50) {
-                navbar.classList.add('scrolled');
-            } else {
-                navbar.classList.remove('scrolled');
-            }
-        });
-
-        // ===== 粒子系统 =====
+        // ===== Canvas 星系动画 =====
         (function() {
-            const canvas = document.getElementById('particles-canvas');
+            const canvas = document.getElementById('galaxy-canvas');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
+            let width, height, cx, cy;
             let particles = [];
-            let animId;
+            const particleCount = 1800;
+            const colors = [
+                'rgba(225, 12, 12, 0.8)', 'rgba(255, 42, 31, 0.9)', 'rgba(54, 6, 6, 0.6)',
+                'rgba(255, 255, 255, 0.7)', 'rgba(255, 90, 42, 0.8)'
+            ];
 
             function resize() {
-                canvas.width = canvas.offsetWidth;
-                canvas.height = canvas.offsetHeight;
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                cx = width / 2; cy = height / 2;
             }
 
-            function createParticle() {
-                return {
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height,
-                    vx: (Math.random() - 0.5) * 0.5,
-                    vy: (Math.random() - 0.5) * 0.5,
-                    size: Math.random() * 2 + 0.5,
-                    opacity: Math.random() * 0.5 + 0.2,
-                    color: Math.random() > 0.7 ? '225,12,12' : '255,255,255'
-                };
-            }
-
-            function init() {
-                resize();
-                particles = [];
-                const count = Math.min(80, Math.floor((canvas.width * canvas.height) / 15000));
-                for (let i = 0; i < count; i++) {
-                    particles.push(createParticle());
-                }
-            }
-
-            function draw() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-                // 绘制连线
-                for (let i = 0; i < particles.length; i++) {
-                    for (let j = i + 1; j < particles.length; j++) {
-                        const dx = particles[i].x - particles[j].x;
-                        const dy = particles[i].y - particles[j].y;
-                        const dist = Math.sqrt(dx * dx + dy * dy);
-                        if (dist < 150) {
-                            ctx.beginPath();
-                            ctx.strokeStyle = 'rgba(225,12,12,' + (0.15 * (1 - dist / 150)) + ')';
-                            ctx.lineWidth = 0.5;
-                            ctx.moveTo(particles[i].x, particles[i].y);
-                            ctx.lineTo(particles[j].x, particles[j].y);
-                            ctx.stroke();
-                        }
+            class Particle {
+                constructor() { this.init(); }
+                init() {
+                    const arms = 3;
+                    const armOffset = (Math.PI * 2) / arms;
+                    const maxRadius = Math.max(width, height) * 0.8;
+                    this.distance = Math.pow(Math.random(), 1.5) * maxRadius;
+                    let baseAngle = this.distance * 0.003;
+                    let armIndex = Math.floor(Math.random() * arms);
+                    let noise = (Math.random() - 0.5) * (this.distance * 0.003 + 0.5);
+                    this.angle = baseAngle + (armIndex * armOffset) + noise;
+                    let isCore = this.distance < 150;
+                    this.size = isCore ? Math.random() * 3 + 1 : Math.random() * 2 + 0.2;
+                    if (Math.random() < 0.05) {
+                        this.size = Math.random() * 25 + 10;
+                        this.color = 'rgba(54, 6, 6, 0.08)';
+                    } else {
+                        this.color = colors[Math.floor(Math.random() * colors.length)];
                     }
+                    this.speed = (0.0005 + Math.random() * 0.0005) * (150 / Math.max(this.distance, 100));
+                    this.baseAlpha = Math.random();
+                    this.alphaPhase = Math.random() * Math.PI * 2;
+                    this.alphaSpeed = 0.01 + Math.random() * 0.03;
                 }
-
-                // 绘制粒子
-                particles.forEach(function(p) {
+                update() {
+                    this.angle += this.speed;
+                    this.alphaPhase += this.alphaSpeed;
+                }
+                draw() {
+                    let x = Math.cos(this.angle) * this.distance;
+                    let y = Math.sin(this.angle) * this.distance;
+                    y = y * 0.35;
+                    const globalTilt = -0.25;
+                    let rotatedX = cx + (x * Math.cos(globalTilt) - y * Math.sin(globalTilt));
+                    let rotatedY = cy + (x * Math.sin(globalTilt) + y * Math.cos(globalTilt));
+                    let currentAlpha = 0.5 + Math.sin(this.alphaPhase) * 0.5;
+                    ctx.save();
+                    ctx.globalAlpha = currentAlpha;
                     ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                    ctx.fillStyle = 'rgba(' + p.color + ',' + p.opacity + ')';
+                    ctx.arc(rotatedX, rotatedY, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
                     ctx.fill();
-                });
+                    ctx.restore();
+                }
             }
 
-            function update() {
-                particles.forEach(function(p) {
-                    p.x += p.vx;
-                    p.y += p.vy;
-                    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
-                    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
-                });
+            function initParticles() {
+                particles = [];
+                for (let i = 0; i < particleCount; i++) particles.push(new Particle());
             }
 
-            function loop() {
-                update();
-                draw();
-                animId = requestAnimationFrame(loop);
+            function drawCoreGlow() {
+                let g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 250);
+                g.addColorStop(0, 'rgba(225, 12, 12, 0.4)');
+                g.addColorStop(0.4, 'rgba(54, 6, 6, 0.3)');
+                g.addColorStop(1, 'transparent');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, width, height);
             }
 
-            init();
-            loop();
+            function animate() {
+                ctx.fillStyle = 'rgba(2, 2, 2, 0.2)';
+                ctx.fillRect(0, 0, width, height);
+                ctx.globalCompositeOperation = 'lighter';
+                drawCoreGlow();
+                particles.forEach(p => { p.update(); p.draw(); });
+                ctx.globalCompositeOperation = 'source-over';
+                requestAnimationFrame(animate);
+            }
 
-            window.addEventListener('resize', function() {
-                resize();
-                init();
-            });
+            window.addEventListener('resize', () => { resize(); initParticles(); });
+            resize(); initParticles(); animate();
         })();
 
         // ===== 滚动渐入动画 =====
@@ -2663,19 +2627,35 @@
             checkReveal();
         })();
 
-        // ===== 视差滚动 =====
+        // ===== 导航栏玻璃态 + 首屏视差 =====
         (function() {
-            const hero = document.getElementById('hero');
-            const heroBg = hero ? hero.querySelector('.hero-bg') : null;
-            const heroBg2 = hero ? hero.querySelector('.hero-bg-2') : null;
-            const heroArc = hero ? hero.querySelector('.hero-arc') : null;
+            const navbar = document.getElementById('navbar');
+            const heroContent = document.getElementById('hero-content');
+            const orbitalSystem = document.getElementById('orbital-system');
+            const heroHeight = window.innerHeight;
 
-            window.addEventListener('scroll', function() {
+            window.addEventListener('scroll', () => {
                 const scrollY = window.scrollY;
-                if (scrollY < window.innerHeight) {
-                    if (heroBg) heroBg.style.transform = 'translate(-50%, -50%) translateY(' + (scrollY * 0.3) + 'px)';
-                    if (heroBg2) heroBg2.style.transform = 'translate(-50%, -50%) translateY(' + (scrollY * 0.15) + 'px)';
-                    if (heroArc) heroArc.style.transform = 'rotate(-15deg) translateY(' + (scrollY * 0.1) + 'px)';
+
+                // 导航栏毛玻璃效果
+                if (scrollY > 50) {
+                    navbar.style.background = 'rgba(2, 2, 2, 0.85)';
+                    navbar.style.backdropFilter = 'blur(12px)';
+                    navbar.style.boxShadow = '0 2px 20px rgba(0,0,0,0.5)';
+                } else {
+                    navbar.style.background = 'linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%)';
+                    navbar.style.backdropFilter = 'none';
+                    navbar.style.boxShadow = 'none';
+                }
+
+                // 首屏文案 + 轨道视差消散
+                if (scrollY < heroHeight) {
+                    const opacity = Math.max(1 - (scrollY / 600), 0);
+                    const translateY = scrollY * 0.4;
+                    heroContent.style.opacity = opacity;
+                    heroContent.style.transform = 'translateY(' + translateY + 'px)';
+                    orbitalSystem.style.opacity = Math.max(1 - (scrollY / 450), 0);
+                    orbitalSystem.style.transform = 'translate(-50%, -50%) rotateX(70deg) rotateZ(-15deg) translateY(' + (scrollY * 0.2) + 'px)';
                 }
             });
         })();
