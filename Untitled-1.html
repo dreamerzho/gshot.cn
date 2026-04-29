@@ -98,8 +98,6 @@
             color: var(--white);
             line-height: 1.6;
             overflow-x: hidden;
-            width: 1920px;
-            margin: 0 auto;
         }
 
         img {
@@ -162,12 +160,33 @@
             width: 100%;
             height: 80px;
             display: flex;
+            justify-content: center;
+            z-index: 100;
+            transition: box-shadow 0.3s ease;
+        }
+        /* 全宽毛玻璃遮罩，延伸至导航栏高度以下 */
+        .navbar::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 100%);
+            backdrop-filter: blur(0px);
+            -webkit-backdrop-filter: blur(0px);
+            transition: backdrop-filter 0.3s ease;
+            pointer-events: none;
+        }
+        .navbar.scrolled::before {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            background: rgba(2, 2, 2, 0.85);
+        }
+        .nav-inner {
+            width: 100%;
+            max-width: 1200px;
+            padding: 0 40px;
+            display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0 60px;
-            z-index: 100;
-            background: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%);
-            transition: background 0.3s ease, backdrop-filter 0.3s ease, box-shadow 0.3s ease;
         }
         .nav-logo {
             flex-shrink: 0;
@@ -222,8 +241,10 @@
         }
 
         .container {
-            width: 1200px;
+            width: 100%;
+            max-width: 1200px;
             margin: 0 auto;
+            padding: 0 40px;
             position: relative;
             z-index: 2;
         }
@@ -231,8 +252,8 @@
         /* ===== 固定深空背景层 ===== */
         .fixed-background {
             position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100vh;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--black);
             z-index: 0;
             pointer-events: none;
         }
@@ -307,7 +328,7 @@
         }
         .main-title {
             font-family: var(--ff-title);
-            font-size: 140px;
+            font-size: clamp(60px, 8vw, 140px);
             line-height: 1.05;
             color: var(--brand-red);
             letter-spacing: 0.02em;
@@ -317,13 +338,13 @@
         .main-title .dot {
             display: inline-block;
             margin: 0 15px;
-            font-size: 100px;
+            font-size: clamp(42px, 5.7vw, 100px);
             transform: translateY(-10px);
             color: #ffffff;
             text-shadow: 0 0 20px rgba(255,255,255,0.8), 0 0 40px rgba(255,255,255,0.6);
         }
-        .sub-title { font-size: 26px; font-weight: 700; color: #ffffff; letter-spacing: 4px; margin-bottom: 12px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
-        .en-title { font-size: 16px; color: rgba(255,255,255,0.5); letter-spacing: 8px; margin-bottom: 35px; font-family: Arial, sans-serif; }
+        .sub-title { font-size: clamp(16px, 2vw, 26px); font-weight: 700; color: #ffffff; letter-spacing: 4px; margin-bottom: 12px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        .en-title { font-size: clamp(12px, 1.2vw, 16px); color: rgba(255,255,255,0.5); letter-spacing: 8px; margin-bottom: 35px; font-family: Arial, sans-serif; }
         .hero-slogan { font-size: 16px; color: rgba(225,12,12,0.8); letter-spacing: 2px; margin-bottom: 50px; position: relative; }
         .hero-slogan::before, .hero-slogan::after { content: ''; position: absolute; top: 50%; width: 30px; height: 1px; background: rgba(225,12,12,0.5); }
         .hero-slogan::before { left: -45px; }
@@ -399,7 +420,7 @@
 
         .section-title {
             font-family: var(--ff-title);
-            font-size: 80px;
+            font-size: clamp(36px, 5vw, 80px);
             font-weight: 900;
             color: var(--brand-red);
             text-align: center;
@@ -467,7 +488,7 @@
 
         .stat-num {
             font-family: var(--ff-title);
-            font-size: 80px;
+            font-size: clamp(48px, 6vw, 80px);
             font-weight: 900;
             color: var(--brand-red);
             line-height: 1;
@@ -491,7 +512,7 @@
 
         .values-title {
             font-family: var(--ff-title);
-            font-size: 100px;
+            font-size: clamp(40px, 6vw, 100px);
             margin-bottom: 80px;
         }
 
@@ -931,7 +952,7 @@
 
         .service-num {
             font-family: var(--ff-title);
-            font-size: 60px;
+            font-size: clamp(36px, 4vw, 60px);
             font-weight: 900;
             color: var(--brand-red);
             margin-bottom: 20px;
@@ -999,7 +1020,9 @@
 
         /* 核心容器 */
         .model-container {
-            width: 1200px;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
             padding: 60px 0;
             position: relative;
             z-index: 3;
@@ -1013,7 +1036,7 @@
 
         .growth-pixel-title {
             font-family: var(--ff-title);
-            font-size: 56px;
+            font-size: clamp(32px, 4vw, 56px);
             font-weight: 900;
             color: var(--brand-red);
             text-shadow: 0 0 25px rgba(225, 12, 12, 0.6);
@@ -1849,16 +1872,18 @@
 
     <!-- 导航栏 -->
     <nav class="navbar" id="navbar">
-        <a href="#" class="nav-logo">
-            <img src="https://a.lovart.ai/context-forge/kits/kit_0645ab7b/logo/2176bcc0.png" alt="巨象传播 G-SHOT MEDIA" width="186" height="37">
-        </a>
-        <div class="nav-menu">
-            <a href="#about">关于巨象</a>
-            <a href="#system">服务体系</a>
-            <a href="#growth">增长模型</a>
-            <a href="#works">案例作品</a>
-            <a href="#cta">联系我们</a>
-            <a href="#cta" class="btn-nav-book">预约沟通</a>
+        <div class="nav-inner">
+            <a href="#" class="nav-logo">
+                <img src="https://a.lovart.ai/context-forge/kits/kit_0645ab7b/logo/2176bcc0.png" alt="巨象传播 G-SHOT MEDIA" width="186" height="37">
+            </a>
+            <div class="nav-menu">
+                <a href="#about">关于巨象</a>
+                <a href="#system">服务体系</a>
+                <a href="#growth">增长模型</a>
+                <a href="#works">案例作品</a>
+                <a href="#cta">联系我们</a>
+                <a href="#cta" class="btn-nav-book">预约沟通</a>
+            </div>
         </div>
     </nav>
 
@@ -1905,7 +1930,7 @@
     <!-- 3. 数据背书 Section -->
     <section class="section section-half" id="stats">
         <div class="container">
-            <h2 class="section-title" style="font-size: 60px;">长期深耕，持续进化</h2>
+            <h2 class="section-title">长期深耕，持续进化</h2>
             
             <div class="stats-grid">
                 <div class="stats-line"></div>
@@ -2643,13 +2668,9 @@
 
                 // 导航栏毛玻璃效果
                 if (scrollY > 50) {
-                    navbar.style.background = 'rgba(2, 2, 2, 0.85)';
-                    navbar.style.backdropFilter = 'blur(12px)';
-                    navbar.style.boxShadow = '0 2px 20px rgba(0,0,0,0.5)';
+                    navbar.classList.add('scrolled');
                 } else {
-                    navbar.style.background = 'linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%)';
-                    navbar.style.backdropFilter = 'none';
-                    navbar.style.boxShadow = 'none';
+                    navbar.classList.remove('scrolled');
                 }
 
                 // 首屏文案 + 轨道视差消散
