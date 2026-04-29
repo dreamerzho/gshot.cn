@@ -682,14 +682,13 @@
             padding: 36px 40px;
             background: linear-gradient(145deg, #160404 0%, #080202 40%, #000000 100%);
             border: 1px solid rgba(255, 30, 20, 0.25);
-            box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 0 40px rgba(0,0,0,0.5);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 20px rgba(255,26,18,0.06), inset 0 0 40px rgba(0,0,0,0.5);
             clip-path: polygon(28px 0, calc(100% - 58px) 0, 100% 42px, 100% calc(100% - 24px), calc(100% - 24px) 100%, 26px 100%, 0 calc(100% - 32px), 0 28px);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            transition: transform 0.3s ease;
             z-index: 10;
         }
         .values-card:hover {
             transform: translateY(-8px);
-            box-shadow: 0 30px 60px rgba(0,0,0,0.9), inset 0 0 40px rgba(0,0,0,0.6);
         }
 
         .values-card .edge-top-left,
@@ -830,15 +829,21 @@
             stroke-linecap: round;
             stroke-dasharray: 40 260;
             animation: flowRadiate 2s linear infinite;
-            filter: drop-shadow(0 0 10px var(--brand-red));
+        }
+
+        /* 流光节点 */
+        .values-link .flow-dot {
+            fill: rgba(255,255,255,0.9);
+            animation: dotPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes dotPulse {
+            0%, 100% { opacity: 0.6; r: 2.5; }
+            50%       { opacity: 1;   r: 4; }
         }
         @keyframes flowRadiate {
             0%   { stroke-dashoffset: 300; }
             100% { stroke-dashoffset: 0; }
-        }
-        .values-link circle {
-            fill: var(--brand-red);
-            filter: drop-shadow(0 0 6px rgba(255,26,18,.8));
         }
         .values-link.l1 { left: 38%; top: 28%; transform: translate(-50%, -50%); }
         .values-link.l2 { left: 62%; top: 28%; transform: translate(-50%, -50%) scaleX(-1); }
@@ -1440,7 +1445,6 @@
             border-right: none;
             border-radius: 15px 0 0 15px;
             filter: drop-shadow(0 0 6px var(--brand-red));
-            z-index: 15;
             overflow: hidden;
         }
         /* 流光扫过效果 */
@@ -1450,11 +1454,11 @@
             top: 0; left: 0;
             width: 8px; height: 100%;
             background: linear-gradient(180deg,
-                transparent 0%,
-                rgba(255,255,255,0.9) 40%,
+                rgba(255,255,255,0) 0%,
+                rgba(255,255,255,0.85) 35%,
                 #fff 50%,
-                rgba(255,255,255,0.9) 60%,
-                transparent 100%);
+                rgba(255,255,255,0.85) 65%,
+                rgba(255,255,255,0) 100%);
             animation: flowLine 2.5s ease-in-out infinite;
             filter: blur(1px);
         }
@@ -1466,9 +1470,8 @@
             border-top: 2px solid var(--brand-red);
             border-right: 2px solid var(--brand-red);
             transform: rotate(45deg);
-            z-index: 16;
+            z-index: 51;
             box-shadow: 0 0 8px var(--brand-red);
-            animation: cornerPulse 2s ease-in-out infinite;
         }
 
         /* 右侧外围红色实线环绕 — 流光动画 */
@@ -1482,7 +1485,6 @@
             border-left: none;
             border-radius: 0 15px 15px 0;
             filter: drop-shadow(0 0 6px var(--brand-red));
-            z-index: 15;
             overflow: hidden;
         }
         .wrap-line-right::before {
@@ -1491,11 +1493,11 @@
             top: 0; right: 0;
             width: 8px; height: 100%;
             background: linear-gradient(180deg,
-                transparent 0%,
-                rgba(255,255,255,0.9) 40%,
+                rgba(255,255,255,0) 0%,
+                rgba(255,255,255,0.85) 35%,
                 #fff 50%,
-                rgba(255,255,255,0.9) 60%,
-                transparent 100%);
+                rgba(255,255,255,0.85) 65%,
+                rgba(255,255,255,0) 100%);
             animation: flowLine 2.5s ease-in-out infinite reverse;
             filter: blur(1px);
         }
@@ -1507,20 +1509,15 @@
             border-bottom: 2px solid var(--brand-red);
             border-left: 2px solid var(--brand-red);
             transform: rotate(45deg);
-            z-index: 16;
+            z-index: 51;
             box-shadow: 0 0 8px var(--brand-red);
-            animation: cornerPulse 2s ease-in-out infinite;
         }
 
         @keyframes flowLine {
-            0%   { transform: translateY(-100%); opacity: 0; }
-            10%  { opacity: 1; }
-            90%  { opacity: 1; }
+            0%   { transform: translateY(-200%); opacity: 0; }
+            5%   { opacity: 1; }
+            95%  { opacity: 1; }
             100% { transform: translateY(100%); opacity: 0; }
-        }
-        @keyframes cornerPulse {
-            0%, 100% { box-shadow: 0 0 8px var(--brand-red); }
-            50%       { box-shadow: 0 0 20px var(--brand-red), 0 0 35px rgba(225,12,12,0.5); }
         }
 
         /* 第一、二排网格 */
@@ -1528,7 +1525,7 @@
             display: flex;
             justify-content: space-between;
             position: relative;
-            z-index: 10;
+            z-index: 20;
         }
 
         .col {
@@ -1554,19 +1551,7 @@
             margin-bottom: 30px;
             position: relative;
             z-index: 10;
-            transition: transform 0.35s ease, box-shadow 0.35s ease;
-            animation: nodeGlow 3s ease-in-out infinite;
-        }
-        .col:nth-child(1) .circle-node { animation-delay: 0s; }
-        .col:nth-child(2) .circle-node { animation-delay: 0.5s; }
-        .col:nth-child(3) .circle-node { animation-delay: 1.0s; }
-        .col:nth-child(4) .circle-node { animation-delay: 1.5s; }
-        .col:nth-child(5) .circle-node { animation-delay: 2.0s; }
-        .col:nth-child(6) .circle-node { animation-delay: 2.5s; }
-
-        @keyframes nodeGlow {
-            0%, 100% { box-shadow: 0 0 20px rgba(225, 12, 12, 0.6), inset 0 0 15px rgba(255, 10, 10, 0.4); }
-            50%       { box-shadow: 0 0 35px rgba(225, 12, 12, 0.9), 0 0 60px rgba(225,12,12,0.3), inset 0 0 20px rgba(255, 10, 10, 0.6); }
+            transition: transform 0.35s ease;
         }
 
         /* 节点间箭头 */
@@ -1581,20 +1566,7 @@
             font-weight: 900;
             letter-spacing: 2px;
             text-shadow: 0 0 12px var(--brand-red);
-            z-index: 20;
-            animation: arrowFlow 1.5s ease-in-out infinite;
-        }
-
-        @keyframes arrowFlow {
-            0%, 100% {
-                opacity: 0.4;
-                transform: translate(calc(50% - 3px), -50%);
-            }
-            50% {
-                opacity: 1;
-                transform: translate(calc(50% + 3px), -50%);
-                text-shadow: 0 0 20px var(--brand-red), 0 0 35px rgba(225,12,12,0.6);
-            }
+            z-index: 60;
         }
 
         .circle-num {
@@ -1675,7 +1647,7 @@
             background: rgba(10, 0, 0, 0.8);
             box-shadow: 0 0 25px rgba(255, 10, 10, 0.25), inset 0 0 20px rgba(255, 10, 10, 0.2);
             position: relative;
-            z-index: 10;
+            z-index: 20;
         }
 
         .pill-item {
@@ -1694,18 +1666,6 @@
             color: var(--brand-red);
             font-size: 20px;
             margin-right: 6px;
-            animation: iconGlow 2s ease-in-out infinite;
-        }
-        .pill-item:nth-child(1) i { animation-delay: 0s; }
-        .pill-item:nth-child(2) i { animation-delay: 0.3s; }
-        .pill-item:nth-child(3) i { animation-delay: 0.6s; }
-        .pill-item:nth-child(4) i { animation-delay: 0.9s; }
-        .pill-item:nth-child(5) i { animation-delay: 1.2s; }
-        .pill-item:nth-child(6) i { animation-delay: 1.5s; }
-
-        @keyframes iconGlow {
-            0%, 100% { text-shadow: 0 0 8px rgba(225,12,12,0.5); }
-            50%       { text-shadow: 0 0 18px rgba(225,12,12,1), 0 0 30px rgba(225,12,12,0.4); }
         }
 
         .pill-item:not(:last-child)::after {
@@ -1718,8 +1678,6 @@
             font-size: 20px;
             font-weight: 900;
             letter-spacing: -2px;
-            text-shadow: 0 0 10px var(--brand-red);
-            animation: arrowFlow 1.5s ease-in-out infinite;
         }
 
         /* 底部虚线反馈回路 */
@@ -1733,23 +1691,9 @@
             border-top: none;
             border-radius: 0 0 12px 12px;
             opacity: 0.8;
-            z-index: 1;
+            z-index: 20;
             overflow: hidden;
         }
-        /* 虚线流动光效 */
-        .bottom-feedback-loop::before {
-            content: '';
-            position: absolute;
-            top: 0; left: -100%;
-            width: 50%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,80,80,0.6), transparent);
-            animation: dashFlow 2s linear infinite;
-        }
-        @keyframes dashFlow {
-            0%   { left: -50%; }
-            100% { left: 150%; }
-        }
-
         .bottom-feedback-loop::before,
         .bottom-feedback-loop::after {
             content: '';
@@ -2025,6 +1969,342 @@
         .work-desc {
             font-size: 14px;
             color: var(--gray-200);
+        }
+
+        /* 8b. 合作品牌墙 */
+        .brand-wall-section {
+            background:
+                radial-gradient(circle at 50% 0%, rgba(255,30,20,.08), transparent 30%),
+                radial-gradient(circle at 50% 100%, rgba(255,30,20,.12), transparent 22%),
+                linear-gradient(180deg, #020202 0%, #040404 50%, #020202 100%);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .brand-wall-bg-grid {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            background:
+                linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+            background-size: 32px 32px;
+            opacity: .35;
+            pointer-events: none;
+        }
+        .brand-wall-bg-grid::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle, rgba(255,255,255,.16) 1px, transparent 1.5px);
+            background-size: 110px 110px;
+            opacity: .28;
+        }
+        .brand-wall-bg-grid::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(180deg, transparent 0%, rgba(255,30,20,.05) 50%, transparent 100%),
+                repeating-linear-gradient(180deg, rgba(255,255,255,.02) 0, rgba(255,255,255,.02) 1px, transparent 1px, transparent 5px);
+            opacity: .18;
+        }
+
+        .brand-wall-inner {
+            position: relative;
+            z-index: 2;
+            max-width: 1760px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        .brand-corner {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            border-color: rgba(255,32,24,.8);
+            z-index: 3;
+        }
+        .brand-corner-tl { left: 16px; top: 16px; border-left: 2px solid; border-top: 2px solid; }
+        .brand-corner-tr { right: 16px; top: 16px; border-right: 2px solid; border-top: 2px solid; }
+        .brand-corner-bl { left: 16px; bottom: 16px; border-left: 2px solid; border-bottom: 2px solid; }
+        .brand-corner-br { right: 16px; bottom: 16px; border-right: 2px solid; border-bottom: 2px solid; }
+
+        .brand-wall-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        .brand-wall-meta .meta-en {
+            color: var(--brand-red);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+        .brand-wall-meta .meta-split {
+            color: rgba(255,255,255,.2);
+            font-size: 12px;
+        }
+        .brand-wall-meta::after {
+            content: '';
+            display: block;
+            width: 88px;
+            height: 2px;
+            margin-top: 10px;
+            background: linear-gradient(90deg, var(--brand-red), transparent);
+            box-shadow: 0 0 12px rgba(255,30,20,.35);
+        }
+
+        .brand-wall-header {
+            position: relative;
+            text-align: center;
+            margin-bottom: 22px;
+        }
+        .brand-wall-header::before,
+        .brand-wall-header::after {
+            content: '';
+            position: absolute;
+            top: 48px;
+            width: 260px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,30,20,.75));
+            box-shadow: 0 0 10px rgba(255,30,20,.2);
+        }
+        .brand-wall-header::before { left: 50%; transform: translateX(-420px); }
+        .brand-wall-header::after  { right: 50%; transform: translateX(420px) scaleX(-1); }
+
+        .brand-title-wrap {
+            position: relative;
+            display: inline-block;
+            padding: 0 28px;
+        }
+        .brand-title-watermark {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -52%);
+            font-size: clamp(80px, 10vw, 180px);
+            line-height: 1;
+            font-weight: 900;
+            letter-spacing: .04em;
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(255,30,20,.16);
+            white-space: nowrap;
+            pointer-events: none;
+            user-select: none;
+        }
+        .brand-wall-title {
+            position: relative;
+            margin: 0;
+            font-size: clamp(52px, 5.2vw, 88px);
+            line-height: 1;
+            font-weight: 1000;
+            letter-spacing: .04em;
+            color: #fff;
+            text-shadow:
+                3px 3px 0 rgba(255,30,20,.22),
+                6px 6px 0 rgba(0,0,0,.42),
+                0 0 20px rgba(255,255,255,.06);
+        }
+        .brand-wall-sub {
+            margin: 18px auto 0;
+            color: rgba(255,255,255,.72);
+            font-size: 15px;
+            letter-spacing: .18em;
+        }
+
+        .brand-hud-line {
+            position: relative;
+            height: 38px;
+            margin: 6px 0 26px;
+        }
+        .brand-hud-line::before,
+        .brand-hud-line::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 38%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,30,20,.85), transparent);
+            box-shadow: 0 0 10px rgba(255,30,20,.22);
+        }
+        .brand-hud-line::before { left: 0; }
+        .brand-hud-line::after  { right: 0; }
+        .brand-hud-dot {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 0 10px rgba(255,255,255,.65), 0 0 20px rgba(255,30,20,.75);
+        }
+
+        .brand-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .brand-item {
+            position: relative;
+            min-height: 112px;
+            padding: 20px 18px 34px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 14% 50%, rgba(255,255,255,.08), transparent 24%),
+                linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.015)),
+                linear-gradient(180deg, #0c0c0e, #0a0a0b);
+            border: 1px solid rgba(255,36,28,.38);
+            clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.05), inset 0 0 24px rgba(255,30,20,.02), 0 10px 26px rgba(0,0,0,.34);
+            cursor: pointer;
+            transition: border-color .25s, transform .25s, box-shadow .25s;
+        }
+        .brand-item::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(90deg, transparent, rgba(255,30,20,.08), transparent),
+                repeating-linear-gradient(180deg, rgba(255,255,255,.028) 0, rgba(255,255,255,.028) 1px, transparent 1px, transparent 5px);
+            opacity: .36;
+            pointer-events: none;
+        }
+        .brand-item::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 54%;
+            height: 1px;
+            background: linear-gradient(90deg, var(--brand-red), transparent);
+            box-shadow: 0 0 10px rgba(255,30,20,.4);
+        }
+        .brand-item:hover {
+            border-color: rgba(255,36,28,.7);
+            transform: translateY(-4px);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.05), inset 0 0 24px rgba(255,30,20,.05), 0 16px 36px rgba(0,0,0,.4);
+        }
+        .brand-logo-icon .shape { fill: none; stroke: rgba(255,255,255,.88); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+        .brand-logo-icon .shape-fill { fill: rgba(255,255,255,.88); stroke: none; }
+
+        .brand-logo-icon {
+            position: relative;
+            z-index: 2;
+            width: 54px;
+            height: 54px;
+            flex: 0 0 54px;
+            color: rgba(255,255,255,.88);
+            filter: drop-shadow(0 0 8px rgba(255,255,255,.08));
+        }
+        .brand-logo-icon svg { width: 100%; height: 100%; display: block; }
+
+        .brand-name-wrap {
+            position: relative;
+            z-index: 2;
+            min-width: 0;
+        }
+        .brand-name-cn {
+            font-size: 24px;
+            line-height: 1.1;
+            font-weight: 900;
+            color: #fff;
+            white-space: nowrap;
+            text-shadow: 1px 1px 0 rgba(255,30,20,.14), 2px 2px 0 rgba(0,0,0,.26);
+        }
+        .brand-name-en {
+            margin-top: 8px;
+            font-size: 11px;
+            color: rgba(255,255,255,.58);
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .brand-tag {
+            position: absolute;
+            right: 12px;
+            bottom: 10px;
+            z-index: 2;
+            min-width: 44px;
+            height: 24px;
+            padding: 0 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,30,20,.85);
+            border-radius: 999px;
+            background: rgba(255,30,20,.08);
+            color: rgba(255,255,255,.9);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .06em;
+            box-shadow: 0 0 10px rgba(255,30,20,.08);
+        }
+
+        .brand-footer-hud {
+            position: relative;
+            height: 78px;
+            margin-top: 24px;
+        }
+        .brand-footer-hud::before {
+            content: '';
+            position: absolute;
+            left: 12%;
+            right: 12%;
+            top: 24px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--brand-red), transparent);
+            box-shadow: 0 0 12px rgba(255,30,20,.24);
+        }
+        .brand-footer-hud::after {
+            content: 'G-SHOT.CN';
+            position: absolute;
+            left: 50%;
+            top: 38px;
+            transform: translateX(-50%);
+            color: var(--brand-red);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .34em;
+        }
+        .brand-footer-glow {
+            position: absolute;
+            left: 50%;
+            bottom: -88px;
+            transform: translateX(-50%);
+            width: 720px;
+            height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,30,20,.55), transparent 70%);
+            filter: blur(18px);
+            opacity: .55;
+        }
+
+        @media (max-width: 1500px) {
+            .brand-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        }
+        @media (max-width: 1100px) {
+            .brand-wall-inner { padding: 0 18px; }
+            .brand-wall-header::before,
+            .brand-wall-header::after { display: none; }
+            .brand-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        }
+        @media (max-width: 768px) {
+            .brand-wall-meta { display: none; }
+            .brand-wall-title { font-size: 42px; }
+            .brand-wall-sub { font-size: 13px; letter-spacing: .08em; }
+            .brand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .brand-name-cn { font-size: 20px; }
         }
 
         /* 9. 视频作品专区 */
@@ -2552,26 +2832,26 @@
                     <svg class="values-link l1" viewBox="0 0 244 154" preserveAspectRatio="none">
                         <path class="solid-base" d="M8 18 H82 L126 82 L204 82"></path>
                         <path class="flow-line" d="M204 82 L126 82 L82 18 H8"></path>
-                        <circle cx="126" cy="82" r="3"></circle>
-                        <circle cx="204" cy="82" r="3"></circle>
+                        <circle class="flow-dot" cx="126" cy="82" r="3"/>
+                        <circle class="flow-dot" cx="204" cy="82" r="3"/>
                     </svg>
                     <svg class="values-link l2" viewBox="0 0 244 154" preserveAspectRatio="none">
                         <path class="solid-base" d="M8 18 H82 L126 82 L204 82"></path>
                         <path class="flow-line" d="M204 82 L126 82 L82 18 H8"></path>
-                        <circle cx="126" cy="82" r="3"></circle>
-                        <circle cx="204" cy="82" r="3"></circle>
+                        <circle class="flow-dot" cx="126" cy="82" r="3"/>
+                        <circle class="flow-dot" cx="204" cy="82" r="3"/>
                     </svg>
                     <svg class="values-link l3" viewBox="0 0 252 160" preserveAspectRatio="none">
                         <path class="solid-base" d="M8 18 H90 L132 84 L210 84"></path>
                         <path class="flow-line" d="M210 84 L132 84 L90 18 H8"></path>
-                        <circle cx="132" cy="84" r="3"></circle>
-                        <circle cx="210" cy="84" r="3"></circle>
+                        <circle class="flow-dot" cx="132" cy="84" r="3"/>
+                        <circle class="flow-dot" cx="210" cy="84" r="3"/>
                     </svg>
                     <svg class="values-link l4" viewBox="0 0 252 160" preserveAspectRatio="none">
                         <path class="solid-base" d="M8 18 H90 L132 84 L210 84"></path>
                         <path class="flow-line" d="M210 84 L132 84 L90 18 H8"></path>
-                        <circle cx="132" cy="84" r="3"></circle>
-                        <circle cx="210" cy="84" r="3"></circle>
+                        <circle class="flow-dot" cx="132" cy="84" r="3"/>
+                        <circle class="flow-dot" cx="210" cy="84" r="3"/>
                     </svg>
 
                 </div>
@@ -2953,6 +3233,32 @@
         </div>
     </section>
 
+    <!-- 8b. 合作品牌墙 Section -->
+    <section class="section section-full brand-wall-section reveal" id="brands">
+        <div class="brand-wall-bg-grid"></div>
+        <span class="brand-corner brand-corner-tl"></span>
+        <span class="brand-corner brand-corner-tr"></span>
+        <span class="brand-corner brand-corner-bl"></span>
+        <span class="brand-corner brand-corner-br"></span>
+        <div class="brand-wall-inner">
+            <div class="brand-wall-meta">
+                <span class="meta-en">cooperation / brand wall</span>
+                <span class="meta-split">|</span>
+                <span class="meta-en">g-shot media</span>
+            </div>
+            <header class="brand-wall-header">
+                <div class="brand-title-wrap">
+                    <div class="brand-title-watermark">COOPERATION</div>
+                    <h2 class="brand-wall-title">合作品牌</h2>
+                </div>
+                <p class="brand-wall-sub">长期合作品牌矩阵 · 服务100+知名企业客户</p>
+            </header>
+            <div class="brand-hud-line"><span class="brand-hud-dot"></span></div>
+            <div class="brand-grid" id="brandGrid"></div>
+            <div class="brand-footer-hud"><div class="brand-footer-glow"></div></div>
+        </div>
+    </section>
+
     <!-- 9. 视频作品专区 Section -->
     <section class="section section-full reveal" id="video">
         <div class="container">
@@ -3221,9 +3527,102 @@
             resize(); initParticles(); animate();
         })();
 
+        // ===== 合作品牌墙数据与渲染 =====
+        (function() {
+            const icons = [
+                '<svg viewBox="0 0 64 64"><path class="shape-fill" d="M32 8 56 54H43L32 34 21 54H8L32 8Z"/><path class="shape" d="M24 54h16"/></svg>',
+                '<svg viewBox="0 0 64 64"><path class="shape" d="M32 8 54 20v24L32 56 10 44V20L32 8Z"/><path class="shape" d="M32 8v48M10 20l22 12 22-12"/></svg>',
+                '<svg viewBox="0 0 64 64"><circle class="shape" cx="32" cy="32" r="22"/><path class="shape" d="M32 10v44M10 32h44M16 16l32 32M48 16 16 48"/></svg>',
+                '<svg viewBox="0 0 64 64"><path class="shape" d="M10 50 32 10l22 40H10Z"/><path class="shape" d="M32 10v40M20 32h24"/></svg>',
+                '<svg viewBox="0 0 64 64"><path class="shape" d="M10 18h44v28H10z"/><path class="shape" d="M18 26h28M18 34h18M18 42h28"/></svg>',
+                '<svg viewBox="0 0 64 64"><path class="shape" d="M14 32c10-18 26-18 36 0-10 18-26 18-36 0Z"/><circle class="shape-fill" cx="32" cy="32" r="7"/></svg>',
+                '<svg viewBox="0 0 64 64"><path class="shape-fill" d="M16 12h12v40H16zM36 12h12v40H36z"/><path class="shape" d="M8 52h48"/></svg>',
+                '<svg viewBox="0 0 64 64"><path class="shape" d="M12 44 22 20l10 24 10-24 10 24"/><path class="shape" d="M12 52h40"/></svg>',
+                '<svg viewBox="0 0 64 64"><path class="shape" d="M32 8 56 32 32 56 8 32 32 8Z"/><path class="shape" d="M18 32h28M32 18v28"/></svg>',
+                '<svg viewBox="0 0 64 64"><circle class="shape" cx="20" cy="20" r="9"/><circle class="shape" cx="44" cy="20" r="9"/><circle class="shape" cx="32" cy="44" r="9"/><path class="shape" d="M27 23h10M24 29l5 8M40 29l-5 8"/></svg>'
+            ];
+
+            const brandData = [
+                ["极曜科技","JIYAO TECH"],
+                ["天枢资本","TIANSHU CAPITAL"],
+                ["曜行控股","YAOXING HOLDINGS"],
+                ["云岚集团","YUNLAN GROUP"],
+                ["星链能源","STARLINK ENERGY"],
+                ["光曜未来","GUANGYAO FUTURE"],
+                ["衡远智造","HENGYUAN SMART"],
+                ["澜序投资","LANXU INVESTMENT"],
+                ["启元创投","QIYUAN VENTURES"],
+                ["智曜传媒","ZHIYAO MEDIA"],
+                ["青衍设计","QINGYAN DESIGN"],
+                ["维度科技","WEIDU TECH"],
+                ["拓界地产","TUOJIE ESTATE"],
+                ["合曜咨询","HEYAO CONSULTING"],
+                ["墨序文化","MOXU CULTURE"],
+                ["数擎智能","SHUQING AI"],
+                ["磐石控股","PANSHI HOLDINGS"],
+                ["景曜资本","JINGYAO CAPITAL"],
+                ["岳川实业","YUECHUAN INDUSTRY"],
+                ["寰宇集团","HUANYU GROUP"],
+                ["星启创意","XINGQI CREATIVE"],
+                ["澈源科技","CHEYUAN TECH"],
+                ["链构未来","LIANGOU FUTURE"],
+                ["北极星教育","POLARIS EDUCATION"],
+                ["观澜影业","GUANLAN PICTURES"],
+                ["上曜国际","SHANGYAO INTL"],
+                ["矩阵数字","MATRIX DIGITAL"],
+                ["瞬联科技","SHUNLIAN TECH"],
+                ["锐势体育","RUISHI SPORTS"],
+                ["光域视觉","GUANGYU VISION"],
+                ["辉曜集团","HUIYAO GROUP"],
+                ["腾渊科技","TENGYUAN TECH"],
+                ["明曜资本","MINGYAO CAPITAL"],
+                ["华曜实业","HUAYAO INDUSTRY"],
+                ["承曜数字","CHENGYAO DIGITAL"],
+                ["星曜文化","XINGYAO CULTURE"],
+                ["恒曜能源","HENGYAO ENERGY"],
+                ["启曜科技","QIYAO TECH"],
+                ["瑞曜资本","RUIYAO CAPITAL"],
+                ["宏曜集团","HONGYAO GROUP"],
+                ["博曜教育","BOYAO EDUCATION"],
+                ["璟曜传媒","JINGYAO MEDIA"],
+                ["卓曜智能","ZHUOYAO AI"],
+                ["盛世曜业","SHENGYAO"],
+                ["隆曜资本","LONGYAO CAPITAL"],
+                ["耀曜科技","YAOYAO TECH"],
+                ["腾曜数字","TENGYAO DIGITAL"],
+                ["辉曜传媒","HUIYAO MEDIA"],
+                ["明曜集团","MINGYAO GROUP"],
+                ["宏曜智能","HONGYAO AI"],
+                ["睿曜科技","RUIYAO TECH"],
+                ["耀曜资本","YAOYAO CAPITAL"],
+                ["璟曜集团","JINGYAO GROUP"],
+                ["博曜数字","BOYAO DIGITAL"],
+                ["腾曜科技","TENGYAO TECH"],
+                ["辉曜数字","HUIYAO DIGITAL"],
+                ["明曜智能","MINGYAO AI"],
+                ["宏曜传媒","HONGYAO MEDIA"]
+            ];
+
+            const brandGrid = document.getElementById('brandGrid');
+            if (!brandGrid) return;
+
+            brandData.forEach(function(item, i) {
+                const card = document.createElement('div');
+                card.className = 'brand-item';
+                card.innerHTML =
+                    '<div class="brand-logo-icon">' + icons[i % icons.length] + '</div>' +
+                    '<div class="brand-name-wrap">' +
+                        '<div class="brand-name-cn">' + item[0] + '</div>' +
+                        '<div class="brand-name-en">' + item[1] + '</div>' +
+                    '</div>' +
+                    '<div class="brand-tag">品牌</div>';
+                brandGrid.appendChild(card);
+            });
+        })();
+
         // ===== 滚动渐入动画 =====
         (function() {
-            const reveals = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale, .value-card, .service-card, .work-card, .coop-card, .stat-item, .timeline-node, .team-item, .interactive-item');
+            const reveals = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale, .value-card, .service-card, .work-card, .coop-card, .stat-item, .timeline-node, .team-item, .interactive-item, .brand-item');
 
             function checkReveal() {
                 const windowHeight = window.innerHeight;

@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git checkout *)",
+      "WebFetch(domain:minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com)",
+      "WebFetch(domain:www.alibabafont.com)",
+      "WebFetch(domain:www.iconfont.cn)",
+      "WebFetch(domain:fonts.alibaba.com)",
+      "Bash(git commit *)",
+      "Bash(node -e ' *)",
+      "Bash(python3 -c ' *)"
+    ]
+  }
+}
