@@ -1037,452 +1037,437 @@
    城市价值增长模型 - 像素级还原
 ========================= */
 
-#growth {
-    position: relative;
-    overflow: hidden;
-    background:
-        radial-gradient(circle at 50% 18%, rgba(225, 12, 12, 0.14), transparent 28%),
-        radial-gradient(circle at 50% 62%, rgba(225, 12, 12, 0.06), transparent 36%),
-        linear-gradient(180deg, #050505 0%, #080808 48%, #040404 100%);
-    min-height: 100vh;
-}
+        /* 核心容器 */
+        .model-container {
+            width: 1200px;
+            padding: 60px 0;
+            position: relative;
+        }
 
-/* 核心 1200px 居中 */
-.growth-pixel-container {
-    width: 1200px;
-    margin: 0 auto;
-    padding: 60px 0;
-    position: relative;
-    z-index: 4;
-}
+        /* 头部标题 */
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
 
-/* 标题区 */
-.growth-pixel-header {
-    text-align: center;
-    margin-bottom: 60px;
-}
+        .growth-pixel-title {
+            font-family: var(--ff-title);
+            font-size: 56px;
+            font-weight: 900;
+            color: var(--brand-red);
+            text-shadow: 0 0 25px rgba(225, 12, 12, 0.6);
+            margin-bottom: 16px;
+            letter-spacing: 2px;
+        }
 
-.growth-pixel-title {
-    font-family: var(--ff-title);
-    font-size: 56px;
-    font-weight: 900;
-    color: var(--brand-red);
-    letter-spacing: 2px;
-    margin-bottom: 16px;
-    text-shadow: 0 0 25px rgba(225, 12, 12, 0.6);
-}
+        .growth-pixel-subtitle {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.62);
+            letter-spacing: 1px;
+        }
 
-.growth-pixel-subtitle {
-    font-size: 16px;
-    color: rgba(255, 255, 255, 0.62);
-    letter-spacing: 1px;
-}
+        /* 图表核心区域 */
+        .diagram-wrapper {
+            position: relative;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
 
-/* 图表核心区域 */
-.growth-diagram-wrapper {
-    position: relative;
-    width: 100%;
-    margin: 0 auto;
-    padding: 0 40px;
-}
+        /* 左侧外围红色实线环绕 */
+        .wrap-line-left {
+            position: absolute;
+            left: 5px;
+            top: 55px;
+            width: 40px;
+            height: 245px;
+            border: 2px solid var(--brand-red);
+            border-right: none;
+            border-radius: 15px 0 0 15px;
+            filter: drop-shadow(0 0 6px var(--brand-red));
+            z-index: 15;
+        }
 
-/* 左侧外围红色实线环绕 */
-.growth-wrap-line-left {
-    position: absolute;
-    left: 5px;
-    top: 55px;
-    width: 40px;
-    height: 245px;
-    border: 2px solid var(--brand-red);
-    border-right: none;
-    border-radius: 15px 0 0 15px;
-    filter: drop-shadow(0 0 8px var(--brand-red));
-    z-index: 15;
-}
+        .wrap-line-left::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            right: -4px;
+            width: 8px;
+            height: 8px;
+            border-top: 2px solid var(--brand-red);
+            border-right: 2px solid var(--brand-red);
+            transform: rotate(45deg);
+            z-index: 16;
+        }
 
-.growth-wrap-line-left::after {
-    content: '';
-    position: absolute;
-    bottom: -5px;
-    right: -4px;
-    width: 8px;
-    height: 8px;
-    border-top: 2px solid var(--brand-red);
-    border-right: 2px solid var(--brand-red);
-    transform: rotate(45deg);
-    z-index: 16;
-}
+        /* 右侧外围红色实线环绕 */
+        .wrap-line-right {
+            position: absolute;
+            right: 5px;
+            top: 55px;
+            width: 40px;
+            height: 245px;
+            border: 2px solid var(--brand-red);
+            border-left: none;
+            border-radius: 0 15px 15px 0;
+            filter: drop-shadow(0 0 6px var(--brand-red));
+            z-index: 15;
+        }
 
-/* 右侧外围红色实线环绕 */
-.growth-wrap-line-right {
-    position: absolute;
-    right: 5px;
-    top: 55px;
-    width: 40px;
-    height: 245px;
-    border: 2px solid var(--brand-red);
-    border-left: none;
-    border-radius: 0 15px 15px 0;
-    filter: drop-shadow(0 0 8px var(--brand-red));
-    z-index: 15;
-}
+        .wrap-line-right::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: -4px;
+            width: 8px;
+            height: 8px;
+            border-bottom: 2px solid var(--brand-red);
+            border-left: 2px solid var(--brand-red);
+            transform: rotate(45deg);
+            z-index: 16;
+        }
 
-.growth-wrap-line-right::after {
-    content: '';
-    position: absolute;
-    bottom: -5px;
-    left: -4px;
-    width: 8px;
-    height: 8px;
-    border-bottom: 2px solid var(--brand-red);
-    border-left: 2px solid var(--brand-red);
-    transform: rotate(45deg);
-    z-index: 16;
-}
+        /* 第一、二排网格 */
+        .grid-row {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            z-index: 10;
+        }
 
-/* 第一、二排网格 */
-.growth-grid-row {
-    display: flex;
-    justify-content: space-between;
-    position: relative;
-    z-index: 10;
-}
+        .col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 150px;
+            position: relative;
+        }
 
-.growth-col {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 150px;
-    position: relative;
-}
+        /* 圆形节点 */
+        .circle-node {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            border: 2px solid var(--brand-red);
+            background: #000;
+            box-shadow: 0 0 20px rgba(225, 12, 12, 0.6), inset 0 0 15px rgba(255, 10, 10, 0.4);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 10;
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
 
-/* 圆形节点 */
-.growth-circle-node {
-    width: 110px;
-    height: 110px;
-    border-radius: 50%;
-    border: 2px solid var(--brand-red);
-    background: #000;
-    box-shadow: 0 0 20px rgba(225, 12, 12, 0.6), inset 0 0 15px rgba(255, 10, 10, 0.4);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 30px;
-    position: relative;
-    z-index: 10;
-}
+        .col:not(:last-child) .circle-node::after {
+            content: '>>>';
+            position: absolute;
+            right: -42px;
+            top: 50%;
+            transform: translate(50%, -50%);
+            color: var(--brand-red);
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-shadow: 0 0 12px var(--brand-red);
+            z-index: 20;
+        }
 
-/* 圆形之间的红色箭头 >>> */
-.growth-col:not(:last-child) .growth-circle-node::after {
-    content: '>>>';
-    position: absolute;
-    right: -68px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--brand-red);
-    font-size: 22px;
-    font-weight: 900;
-    letter-spacing: 2px;
-    text-shadow: 0 0 12px var(--brand-red);
-    z-index: 20;
-}
+        .circle-num {
+            font-family: var(--ff-title);
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--brand-red);
+            text-shadow: 0 0 10px var(--brand-red);
+            line-height: 1.1;
+        }
 
-.growth-circle-num {
-    font-family: var(--ff-title);
-    font-size: 28px;
-    font-weight: 700;
-    color: var(--brand-red);
-    text-shadow: 0 0 10px var(--brand-red);
-    line-height: 1.1;
-}
+        .circle-text {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-top: 2px;
+        }
 
-.growth-circle-text {
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    margin-top: 2px;
-}
+        /* 方形信息框 */
+        .info-box {
+            width: 140px;
+            height: 80px;
+            border: 1px solid rgba(255, 10, 10, 0.5);
+            border-radius: 8px;
+            background: linear-gradient(180deg, rgba(255, 10, 10, 0.12) 0%, rgba(0, 0, 0, 0.9) 100%);
+            box-shadow: 0 0 15px rgba(255, 10, 10, 0.15);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            transition: border-color 0.35s ease, box-shadow 0.35s ease;
+        }
 
-/* 方形信息框 */
-.growth-info-box {
-    width: 140px;
-    height: 80px;
-    border: 1px solid rgba(255, 10, 10, 0.5);
-    border-radius: 8px;
-    background: linear-gradient(180deg, rgba(255, 10, 10, 0.12) 0%, rgba(0, 0, 0, 0.9) 100%);
-    box-shadow: 0 0 15px rgba(255, 10, 10, 0.15);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    position: relative;
-    z-index: 10;
-}
+        .info-box p {
+            font-size: 14px;
+            color: #dcdcdc;
+            line-height: 1.6;
+        }
 
-.growth-info-box p {
-    font-size: 14px;
-    color: #dcdcdc;
-    line-height: 1.6;
-}
+        .info-box::after {
+            content: '';
+            position: absolute;
+            bottom: -45px;
+            left: 50%;
+            transform: translateX(-50%);
+            height: 45px;
+            border-left: 1px dashed rgba(255, 10, 10, 0.8);
+            z-index: 1;
+        }
 
-/* 向上的虚线箭头 */
-.growth-info-box::after {
-    content: '';
-    position: absolute;
-    bottom: -45px;
-    left: 50%;
-    transform: translateX(-50%);
-    height: 45px;
-    border-left: 1px dashed rgba(255, 10, 10, 0.8);
-    z-index: 1;
-}
+        .info-box::before {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%) rotate(45deg);
+            width: 8px;
+            height: 8px;
+            border-top: 2px solid var(--brand-red);
+            border-left: 2px solid var(--brand-red);
+            z-index: 2;
+        }
 
-.growth-info-box::before {
-    content: '';
-    position: absolute;
-    bottom: -5px;
-    left: 50%;
-    transform: translateX(-50%) rotate(45deg);
-    width: 8px;
-    height: 8px;
-    border-top: 2px solid var(--brand-red);
-    border-left: 2px solid var(--brand-red);
-    z-index: 2;
-}
+        /* 底部胶囊长条 */
+        .bottom-pill {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            height: 60px;
+            margin-top: 45px;
+            padding: 0;
+            border: 1px solid rgba(255, 10, 10, 0.6);
+            border-radius: 50px;
+            background: rgba(10, 0, 0, 0.8);
+            box-shadow: 0 0 25px rgba(255, 10, 10, 0.25), inset 0 0 20px rgba(255, 10, 10, 0.2);
+            position: relative;
+            z-index: 10;
+        }
 
-/* 底部胶囊长条 */
-.growth-bottom-pill {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    height: 60px;
-    margin-top: 45px;
-    padding: 0 40px;
-    border: 1px solid rgba(255, 10, 10, 0.6);
-    border-radius: 50px;
-    background: rgba(10, 0, 0, 0.8);
-    box-shadow: 0 0 25px rgba(255, 10, 10, 0.25), inset 0 0 20px rgba(255, 10, 10, 0.2);
-    position: relative;
-    z-index: 10;
-}
+        .pill-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 150px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            position: relative;
+            flex-shrink: 0;
+        }
 
-.growth-pill-item {
-    display: flex;
-    align-items: center;
-    font-size: 16px;
-    font-weight: 700;
-    color: #fff;
-    position: relative;
-    flex: 1;
-    justify-content: center;
-}
+        .pill-item i {
+            color: var(--brand-red);
+            font-size: 20px;
+            margin-right: 6px;
+        }
 
-.growth-pill-item i {
-    color: var(--brand-red);
-    font-size: 20px;
-    margin-right: 6px;
-}
+        .pill-item:not(:last-child)::after {
+            content: '>>';
+            position: absolute;
+            right: -22px;
+            transform: translateX(50%);
+            top: 50%;
+            color: var(--brand-red);
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: -2px;
+            text-shadow: 0 0 10px var(--brand-red);
+        }
 
-.growth-pill-item:not(:last-child)::after {
-    content: '>>';
-    position: absolute;
-    right: -10px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--brand-red);
-    font-size: 20px;
-    font-weight: 900;
-    letter-spacing: -2px;
-    text-shadow: 0 0 10px var(--brand-red);
-}
+        /* 底部虚线反馈回路 */
+        .bottom-feedback-loop {
+            position: absolute;
+            bottom: -30px;
+            left: 115px;
+            right: 115px;
+            height: 30px;
+            border: 1px dashed rgba(255, 10, 10, 0.8);
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+            opacity: 0.8;
+            z-index: 1;
+        }
 
-/* 底部虚线反馈回路 */
-.growth-bottom-feedback-loop {
-    position: absolute;
-    bottom: -35px;
-    left: 115px;
-    right: 115px;
-    height: 25px;
-    border: 1px dashed rgba(255, 10, 10, 0.8);
-    border-top: none;
-    border-radius: 0 0 12px 12px;
-    z-index: 1;
-}
+        .bottom-feedback-loop::before,
+        .bottom-feedback-loop::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            width: 8px;
+            height: 8px;
+            border-top: 2px solid var(--brand-red);
+            border-left: 2px solid var(--brand-red);
+            transform: rotate(45deg);
+        }
 
-.growth-bottom-feedback-loop::before,
-.growth-bottom-feedback-loop::after {
-    content: '';
-    position: absolute;
-    top: -4px;
-    width: 8px;
-    height: 8px;
-    border-top: 2px solid var(--brand-red);
-    border-left: 2px solid var(--brand-red);
-    transform: rotate(45deg);
-}
+        .bottom-feedback-loop::before { left: -4.5px; }
+        .bottom-feedback-loop::after { right: -4.5px; }
 
-.growth-bottom-feedback-loop::before { left: -4.5px; }
-.growth-bottom-feedback-loop::after { right: -4.5px; }
+        .feedback-up-arrows {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
 
-/* 反馈回路上指向上方的中间箭头 */
-.growth-fb-arrows {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-}
+        .f-arrow {
+            position: absolute;
+            width: 1px;
+            height: 30px;
+            border-left: 1px dashed rgba(255, 10, 10, 0.8);
+            bottom: 0;
+        }
 
-.growth-f-arrow {
-    position: absolute;
-    width: 1px;
-    height: 25px;
-    border-left: 1px dashed rgba(255, 10, 10, 0.8);
-    bottom: 0;
-}
+        .f-arrow:nth-child(1) { left: 20%; }
+        .f-arrow:nth-child(2) { left: 40%; }
+        .f-arrow:nth-child(3) { left: 60%; }
+        .f-arrow:nth-child(4) { left: 80%; }
 
-.growth-f-arrow:nth-child(1) { left: 20%; }
-.growth-f-arrow:nth-child(2) { left: 40%; }
-.growth-f-arrow:nth-child(3) { left: 60%; }
-.growth-f-arrow:nth-child(4) { left: 80%; }
+        .f-arrow::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: -4.5px;
+            width: 8px;
+            height: 8px;
+            border-top: 2px solid var(--brand-red);
+            border-left: 2px solid var(--brand-red);
+            transform: rotate(45deg);
+        }
 
-.growth-f-arrow::before {
-    content: '';
-    position: absolute;
-    top: -4px;
-    left: -4.5px;
-    width: 8px;
-    height: 8px;
-    border-top: 2px solid var(--brand-red);
-    border-left: 2px solid var(--brand-red);
-    transform: rotate(45deg);
-}
+        /* 底部说明 */
+        .growth-pixel-note {
+            text-align: center;
+            margin-top: 80px;
+            font-size: 14px;
+            color: #888;
+            letter-spacing: 1px;
+        }
 
-/* 底部说明 */
-.growth-pixel-note {
-    text-align: center;
-    margin-top: 80px;
-    font-size: 14px;
-    color: #888;
-    letter-spacing: 1px;
-}
+        .col:hover .circle-node {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(225, 12, 12, 0.8), inset 0 0 20px rgba(255, 10, 10, 0.5);
+        }
 
-/* 交互微动效 */
-.growth-circle-node {
-    transition: transform 0.35s ease, box-shadow 0.35s ease;
-}
+        .col:hover .info-box {
+            border-color: rgba(255, 10, 10, 0.8);
+            box-shadow: 0 0 20px rgba(255, 10, 10, 0.25);
+        }
 
-.growth-col:hover .growth-circle-node {
-    transform: scale(1.05);
-    box-shadow: 0 0 30px rgba(225, 12, 12, 0.8), inset 0 0 20px rgba(255, 10, 10, 0.5);
-}
+        .pill-item {
+            transition: color 0.25s ease;
+        }
 
-.growth-info-box {
-    transition: border-color 0.35s ease, box-shadow 0.35s ease;
-}
+        .pill-item:hover {
+            color: var(--brand-red);
+        }
 
-.growth-col:hover .growth-info-box {
-    border-color: rgba(255, 10, 10, 0.8);
-    box-shadow: 0 0 20px rgba(255, 10, 10, 0.25);
-}
+        /* 响应式 */
+        @media (max-width: 1280px) {
+            .model-container {
+                width: 100%;
+                padding: 60px 24px;
+            }
 
-.growth-pill-item {
-    transition: color 0.25s ease;
-}
+            .grid-row {
+                flex-wrap: wrap;
+                gap: 40px;
+                justify-content: center;
+            }
 
-.growth-pill-item:hover {
-    color: var(--brand-red);
-}
+            .col:not(:last-child) .circle-node::after {
+                display: none;
+            }
 
-/* 响应式 */
-@media (max-width: 1280px) {
-    .growth-pixel-container {
-        width: 100%;
-        padding: 60px 24px;
-    }
+            .wrap-line-left,
+            .wrap-line-right,
+            .bottom-feedback-loop {
+                display: none;
+            }
 
-    .growth-grid-row {
-        flex-wrap: wrap;
-        gap: 40px;
-        justify-content: center;
-    }
+            .bottom-pill {
+                flex-wrap: wrap;
+                width: 100%;
+                height: auto;
+                padding: 18px;
+                gap: 12px;
+                border-radius: 20px;
+                justify-content: center;
+            }
 
-    .growth-col:not(:last-child) .growth-circle-node::after {
-        display: none;
-    }
+            .pill-item {
+                width: auto;
+            }
 
-    .growth-wrap-line-left,
-    .growth-wrap-line-right,
-    .growth-bottom-feedback-loop {
-        display: none;
-    }
+            .pill-item:not(:last-child)::after {
+                display: none;
+            }
+        }
 
-    .growth-bottom-pill {
-        flex-wrap: wrap;
-        height: auto;
-        padding: 18px;
-        gap: 12px;
-        border-radius: 20px;
-        justify-content: center;
-    }
+        @media (max-width: 768px) {
+            #growth {
+                padding: 96px 0;
+            }
 
-    .growth-pill-item:not(:last-child)::after {
-        display: none;
-    }
-}
+            .header {
+                margin-bottom: 40px;
+            }
 
-@media (max-width: 768px) {
-    #growth {
-        padding: 96px 0;
-    }
+            .growth-pixel-title {
+                font-size: 36px;
+            }
 
-    .growth-pixel-header {
-        margin-bottom: 40px;
-    }
+            .growth-pixel-subtitle {
+                font-size: 14px;
+            }
 
-    .growth-pixel-title {
-        font-size: 36px;
-    }
+            .circle-node {
+                width: 90px;
+                height: 90px;
+                margin-bottom: 26px;
+            }
 
-    .growth-pixel-subtitle {
-        font-size: 14px;
-    }
+            .circle-num {
+                font-size: 22px;
+            }
 
-    .growth-circle-node {
-        width: 90px;
-        height: 90px;
-        margin-bottom: 26px;
-    }
+            .circle-text {
+                font-size: 16px;
+            }
 
-    .growth-circle-num {
-        font-size: 22px;
-    }
+            .info-box {
+                width: 120px;
+                height: auto;
+                padding: 14px 10px;
+            }
 
-    .growth-circle-text {
-        font-size: 16px;
-    }
+            .info-box p {
+                font-size: 13px;
+            }
 
-    .growth-info-box {
-        width: 120px;
-        height: auto;
-        padding: 14px 10px;
-    }
+            .info-box::after {
+                height: 30px;
+                bottom: -30px;
+            }
 
-    .growth-info-box p {
-        font-size: 13px;
-    }
-
-    .growth-info-box::after {
-        height: 30px;
-        bottom: -30px;
-    }
-
-    .growth-pixel-note {
-        margin-top: 60px;
-        font-size: 13px;
-    }
-}
+            .growth-pixel-note {
+                margin-top: 60px;
+                font-size: 13px;
+            }
+        }
 
         /* 8. 案例作品库 */
         #works {
@@ -2182,112 +2167,114 @@
 
     <!-- 7. 城市价值增长模型 Section -->
         <section class="section section-full reveal" id="growth">
-        <div class="growth-pixel-container">
-            <div class="growth-pixel-header">
-                <h2 class="growth-pixel-title">城市价值增长模型</h2>
-                <p class="growth-pixel-subtitle">从内容触达，品牌信任到销售转化与复购传播，建立城市项目的长期增长链路。</p>
+        <div class="container">
+            <div class="model-container">
+                <div class="header">
+                    <h2 class="growth-pixel-title">城市价值增长模型</h2>
+                    <p class="growth-pixel-subtitle">从内容触达、品牌信任到销售转化与复购传播，建立城市项目的长期增长链路。</p>
+                </div>
+
+                <div class="diagram-wrapper">
+                    <div class="wrap-line-left"></div>
+                    <div class="wrap-line-right"></div>
+
+                    <div class="grid-row">
+                        <div class="col">
+                            <div class="circle-node">
+                                <span class="circle-num">01</span>
+                                <span class="circle-text">认知</span>
+                            </div>
+                            <div class="info-box">
+                                <p>内容曝光<br>城市触达</p>
+                            </div>
+                        </div>
+
+                        <div class="col">
+                            <div class="circle-node">
+                                <span class="circle-num">02</span>
+                                <span class="circle-text">兴趣</span>
+                            </div>
+                            <div class="info-box">
+                                <p>卖点种草<br>场景吸引</p>
+                            </div>
+                        </div>
+
+                        <div class="col">
+                            <div class="circle-node">
+                                <span class="circle-num">03</span>
+                                <span class="circle-text">信任</span>
+                            </div>
+                            <div class="info-box">
+                                <p>口碑背书<br>品牌认同</p>
+                            </div>
+                        </div>
+
+                        <div class="col">
+                            <div class="circle-node">
+                                <span class="circle-num">04</span>
+                                <span class="circle-text">到访</span>
+                            </div>
+                            <div class="info-box">
+                                <p>线索留资<br>到访转化</p>
+                            </div>
+                        </div>
+
+                        <div class="col">
+                            <div class="circle-node">
+                                <span class="circle-num">05</span>
+                                <span class="circle-text">成交</span>
+                            </div>
+                            <div class="info-box">
+                                <p>销售促进<br>决策成交</p>
+                            </div>
+                        </div>
+
+                        <div class="col">
+                            <div class="circle-node">
+                                <span class="circle-num">06</span>
+                                <span class="circle-text">复购传播</span>
+                            </div>
+                            <div class="info-box">
+                                <p>业主口碑<br>裂变传播</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bottom-pill">
+                        <div class="pill-item">
+                            <i class="ri-file-list-3-line"></i> 内容策略
+                        </div>
+                        <div class="pill-item">
+                            <i class="ri-share-line"></i> 平台分发
+                        </div>
+                        <div class="pill-item">
+                            <i class="ri-shield-check-line"></i> 品牌背书
+                        </div>
+                        <div class="pill-item">
+                            <i class="ri-user-received-2-line"></i> 转化承接
+                        </div>
+                        <div class="pill-item">
+                            <i class="ri-bar-chart-box-line"></i> 销售协同
+                        </div>
+                        <div class="pill-item">
+                            <i class="ri-database-2-line"></i> 用户资产沉淀
+                        </div>
+                    </div>
+
+                    <div class="bottom-feedback-loop">
+                        <div class="feedback-up-arrows">
+                            <div class="f-arrow"></div>
+                            <div class="f-arrow"></div>
+                            <div class="f-arrow"></div>
+                            <div class="f-arrow"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="growth-pixel-note">
+                    我们关注的不只是曝光，而是从内容触达到用户信任，再到销售转化和品牌资产沉淀的完整路径。
+                </p>
             </div>
-
-            <div class="growth-diagram-wrapper">
-                <div class="growth-wrap-line-left"></div>
-                <div class="growth-wrap-line-right"></div>
-
-                <div class="growth-grid-row">
-                    <div class="growth-col">
-                        <div class="growth-circle-node">
-                            <span class="growth-circle-num">01</span>
-                            <span class="growth-circle-text">认知</span>
-                        </div>
-                        <div class="growth-info-box">
-                            <p>内容曝光<br>城市触达</p>
-                        </div>
-                    </div>
-
-                    <div class="growth-col">
-                        <div class="growth-circle-node">
-                            <span class="growth-circle-num">02</span>
-                            <span class="growth-circle-text">兴趣</span>
-                        </div>
-                        <div class="growth-info-box">
-                            <p>卖点种草<br>场景吸引</p>
-                        </div>
-                    </div>
-
-                    <div class="growth-col">
-                        <div class="growth-circle-node">
-                            <span class="growth-circle-num">03</span>
-                            <span class="growth-circle-text">信任</span>
-                        </div>
-                        <div class="growth-info-box">
-                            <p>口碑背书<br>品牌认同</p>
-                        </div>
-                    </div>
-
-                    <div class="growth-col">
-                        <div class="growth-circle-node">
-                            <span class="growth-circle-num">04</span>
-                            <span class="growth-circle-text">到访</span>
-                        </div>
-                        <div class="growth-info-box">
-                            <p>线索留资<br>到访转化</p>
-                        </div>
-                    </div>
-
-                    <div class="growth-col">
-                        <div class="growth-circle-node">
-                            <span class="growth-circle-num">05</span>
-                            <span class="growth-circle-text">成交</span>
-                        </div>
-                        <div class="growth-info-box">
-                            <p>销售促进<br>决策成交</p>
-                        </div>
-                    </div>
-
-                    <div class="growth-col">
-                        <div class="growth-circle-node">
-                            <span class="growth-circle-num">06</span>
-                            <span class="growth-circle-text">复购传播</span>
-                        </div>
-                        <div class="growth-info-box">
-                            <p>业主口碑<br>裂变传播</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="growth-bottom-pill">
-                    <div class="growth-pill-item">
-                        <i class="ri-file-list-3-line"></i> 内容策略
-                    </div>
-                    <div class="growth-pill-item">
-                        <i class="ri-share-line"></i> 平台分发
-                    </div>
-                    <div class="growth-pill-item">
-                        <i class="ri-shield-check-line"></i> 品牌背书
-                    </div>
-                    <div class="growth-pill-item">
-                        <i class="ri-user-received-2-line"></i> 转化承接
-                    </div>
-                    <div class="growth-pill-item">
-                        <i class="ri-bar-chart-box-line"></i> 销售协同
-                    </div>
-                    <div class="growth-pill-item">
-                        <i class="ri-database-2-line"></i> 用户资产沉淀
-                    </div>
-                </div>
-
-                <div class="growth-bottom-feedback-loop">
-                    <div class="growth-fb-arrows">
-                        <div class="growth-f-arrow"></div>
-                        <div class="growth-f-arrow"></div>
-                        <div class="growth-f-arrow"></div>
-                        <div class="growth-f-arrow"></div>
-                    </div>
-                </div>
-            </div>
-
-            <p class="growth-pixel-note">
-                我们关注的不只是曝光，而是从内容触达到用户信任，再到销售转化和品牌资产沉淀的完整路径。
-            </p>
         </div>
     </section>
 
