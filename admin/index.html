@@ -1,0 +1,1274 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>巨象传播 · 作品管理后台</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --brand-red: #E10C0C;
+            --brand-red-dark: #800000;
+            --black: #000000;
+            --gray-900: #0A0A0A;
+            --gray-800: #111111;
+            --gray-700: #1C1C1C;
+            --gray-600: #2A2A2A;
+            --gray-400: #888888;
+            --gray-200: #CCCCCC;
+            --white: #FFFFFF;
+            --radius: 8px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--gray-900);
+            color: var(--white);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== 顶部导航 ===== */
+        .topbar {
+            height: 60px;
+            background: var(--gray-800);
+            border-bottom: 1px solid var(--gray-700);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-logo {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--white);
+        }
+
+        .topbar-logo span {
+            color: var(--brand-red);
+        }
+
+        .topbar-logo small {
+            font-size: 12px;
+            color: var(--gray-400);
+            font-weight: 400;
+            margin-left: 8px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-pills {
+            display: flex;
+            gap: 12px;
+        }
+
+        .stat-pill {
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--gray-700);
+            font-size: 13px;
+            color: var(--gray-200);
+        }
+
+        .stat-pill strong {
+            color: var(--brand-red);
+            font-weight: 700;
+        }
+
+        /* ===== 主布局 ===== */
+        .layout {
+            display: flex;
+            flex: 1;
+        }
+
+        /* ===== 侧边栏 ===== */
+        .sidebar {
+            width: 200px;
+            background: var(--gray-800);
+            border-right: 1px solid var(--gray-700);
+            padding: 20px 0;
+            flex-shrink: 0;
+        }
+
+        .sidebar-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gray-400);
+            padding: 0 20px 12px;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            font-size: 14px;
+            color: var(--gray-200);
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-item:hover {
+            background: var(--gray-700);
+            color: var(--white);
+        }
+
+        .sidebar-item.active {
+            background: rgba(225,12,12,0.1);
+            color: var(--brand-red);
+            border-left-color: var(--brand-red);
+        }
+
+        .sidebar-item i { font-size: 18px; }
+
+        /* ===== 主内容区 ===== */
+        .main {
+            flex: 1;
+            padding: 28px 32px;
+            overflow-y: auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        /* ===== 卡片列表 ===== */
+        .card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .work-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: var(--gray-800);
+            border: 1px solid var(--gray-700);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            transition: border-color 0.2s;
+        }
+
+        .work-row:hover {
+            border-color: var(--gray-400);
+        }
+
+        .work-thumb {
+            width: 100px;
+            height: 60px;
+            border-radius: 6px;
+            object-fit: cover;
+            background: var(--gray-700);
+            flex-shrink: 0;
+        }
+
+        .work-thumb-placeholder {
+            width: 100px;
+            height: 60px;
+            border-radius: 6px;
+            background: var(--gray-700);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-400);
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .work-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .work-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .work-meta {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .work-type-badge {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: rgba(225,12,12,0.15);
+            color: var(--brand-red);
+        }
+
+        .work-links-icons {
+            display: flex;
+            gap: 6px;
+        }
+
+        .link-icon {
+            font-size: 16px;
+            color: var(--gray-400);
+        }
+
+        .link-icon.has-link { color: #4CAF50; }
+
+        .work-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .btn-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 6px;
+            border: 1px solid var(--gray-600);
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-200);
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+
+        .btn-icon:hover { background: var(--gray-700); color: var(--white); }
+        .btn-icon.danger:hover { background: rgba(225,12,12,0.2); border-color: var(--brand-red); color: var(--brand-red); }
+
+        .toggle-switch {
+            width: 36px;
+            height: 20px;
+            border-radius: 10px;
+            background: var(--gray-600);
+            position: relative;
+            cursor: pointer;
+            transition: background 0.2s;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch.on { background: var(--brand-red); }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: white;
+            transition: transform 0.2s;
+        }
+
+        .toggle-switch.on::after { transform: translateX(16px); }
+
+        /* ===== 筛选栏 ===== */
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-pill {
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            color: var(--gray-200);
+            background: var(--gray-700);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .filter-pill:hover { border-color: var(--gray-400); }
+        .filter-pill.active { background: var(--brand-red); color: white; }
+
+        .search-box {
+            margin-left: auto;
+            position: relative;
+        }
+
+        .search-box input {
+            background: var(--gray-700);
+            border: 1px solid var(--gray-600);
+            border-radius: 999px;
+            padding: 7px 16px 7px 36px;
+            color: var(--white);
+            font-size: 13px;
+            width: 200px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-box input:focus { border-color: var(--brand-red); }
+
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-400);
+            font-size: 16px;
+        }
+
+        /* ===== 弹窗表单 ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.hidden { display: none; }
+
+        .modal {
+            background: var(--gray-800);
+            border: 1px solid var(--gray-600);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 680px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--gray-700);
+        }
+
+        .modal-header h2 { font-size: 18px; }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: none;
+            background: var(--gray-700);
+            cursor: pointer;
+            color: var(--gray-200);
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .modal-close:hover { background: var(--brand-red); color: white; }
+
+        .modal-body { padding: 24px; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-field.full { grid-column: 1 / -1; }
+
+        .form-field label {
+            font-size: 13px;
+            color: var(--gray-200);
+            font-weight: 500;
+        }
+
+        .form-field label .required { color: var(--brand-red); }
+
+        .form-field input,
+        .form-field select,
+        .form-field textarea {
+            background: var(--gray-700);
+            border: 1px solid var(--gray-600);
+            border-radius: var(--radius);
+            padding: 10px 14px;
+            color: var(--white);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+            font-family: inherit;
+            width: 100%;
+        }
+
+        .form-field textarea { resize: vertical; min-height: 80px; }
+
+        .form-field input:focus,
+        .form-field select:focus,
+        .form-field textarea:focus {
+            border-color: var(--brand-red);
+        }
+
+        .form-field input::placeholder,
+        .form-field textarea::placeholder { color: var(--gray-400); }
+
+        /* 图片上传区 */
+        .upload-zone {
+            border: 2px dashed var(--gray-600);
+            border-radius: var(--radius);
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            background: var(--gray-700);
+        }
+
+        .upload-zone:hover { border-color: var(--brand-red); }
+        .upload-zone.dragover { border-color: var(--brand-red); background: rgba(225,12,12,0.05); }
+
+        .upload-zone i { font-size: 28px; color: var(--gray-400); margin-bottom: 8px; display: block; }
+        .upload-zone p { font-size: 13px; color: var(--gray-400); }
+        .upload-zone p strong { color: var(--gray-200); }
+        .upload-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-preview {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            border-radius: var(--radius);
+            margin-top: 12px;
+        }
+
+        .upload-field-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .upload-field-group input { flex: 1; }
+        .upload-field-group .btn-icon { flex-shrink: 0; }
+
+        .link-fields {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .link-fields i { font-size: 20px; color: var(--gray-400); text-align: center; width: 24px; }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 16px 24px;
+            border-top: 1px solid var(--gray-700);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary { background: var(--brand-red); color: white; }
+        .btn-primary:hover { background: #c00808; }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .btn-ghost { background: transparent; color: var(--gray-200); border: 1px solid var(--gray-600); }
+        .btn-ghost:hover { background: var(--gray-700); }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--gray-400);
+        }
+
+        .empty-state i { font-size: 48px; margin-bottom: 16px; display: block; color: var(--gray-600); }
+        .empty-state p { font-size: 15px; }
+
+        /* 加载提示 */
+        .loading-mask {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            gap: 10px;
+        }
+
+        .loading-mask.hidden { display: none; }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--gray-600);
+            border-top-color: var(--brand-red);
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 12px 20px;
+            border-radius: var(--radius);
+            font-size: 14px;
+            z-index: 2000;
+            transform: translateY(80px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            max-width: 300px;
+        }
+
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.success { background: #1B5E20; border: 1px solid #4CAF50; color: #A5D6A7; }
+        .toast.error   { background: #B71C1C; border: 1px solid var(--brand-red); color: #FFCDD2; }
+
+        /* 确认弹窗 */
+        .confirm-box {
+            background: var(--gray-800);
+            border: 1px solid var(--gray-600);
+            border-radius: 12px;
+            padding: 32px;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .confirm-box h3 { margin-bottom: 12px; font-size: 17px; }
+        .confirm-box p { color: var(--gray-200); font-size: 14px; margin-bottom: 24px; }
+        .confirm-box .btn-group { display: flex; gap: 12px; justify-content: center; }
+    </style>
+</head>
+<body>
+
+<!-- 加载遮罩 -->
+<div class="loading-mask hidden" id="loading-mask">
+    <div class="spinner"></div>
+    <span id="loading-text">处理中...</span>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- 新增/编辑弹窗 -->
+<div class="modal-overlay hidden" id="modal-overlay">
+    <div class="modal" id="work-modal">
+        <div class="modal-header">
+            <h2 id="modal-title">新增案例</h2>
+            <button class="modal-close" onclick="closeModal()"><i class="ri-close-line"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="work-form">
+                <input type="hidden" id="work-id">
+
+                <div class="form-grid">
+                    <!-- 标题 -->
+                    <div class="form-field full">
+                        <label>案例标题 <span class="required">*</span></label>
+                        <input type="text" id="f-title" placeholder="例如：某标杆房企年度品牌战役" required>
+                    </div>
+
+                    <!-- 分类 -->
+                    <div class="form-field">
+                        <label>案例分类</label>
+                        <select id="f-type">
+                            <option value="品牌战略">品牌战略</option>
+                            <option value="公众号运营">公众号运营</option>
+                            <option value="短视频">短视频</option>
+                            <option value="小红书">小红书</option>
+                            <option value="抖音">抖音</option>
+                            <option value="H5互动">H5互动</option>
+                            <option value="H5预约">H5预约</option>
+                            <option value="小程序">小程序</option>
+                            <option value="CRM">CRM</option>
+                            <option value="AI搜索GEO">AI搜索GEO</option>
+                            <option value="活动传播">活动传播</option>
+                            <option value="IP打造">IP打造</option>
+                        </select>
+                    </div>
+
+                    <!-- 排序 -->
+                    <div class="form-field">
+                        <label>排序权重（数字越大越靠前）</label>
+                        <input type="number" id="f-sort_order" value="0" min="0">
+                    </div>
+
+                    <!-- 描述 -->
+                    <div class="form-field full">
+                        <label>案例描述</label>
+                        <textarea id="f-description" placeholder="简要描述案例核心亮点和成果"></textarea>
+                    </div>
+
+                    <!-- 封面图 -->
+                    <div class="form-field full">
+                        <label>封面图</label>
+                        <div class="upload-zone" id="thumb-zone"
+                             ondragover="event.preventDefault(); this.classList.add('dragover')"
+                             ondragleave="this.classList.remove('dragover')"
+                             ondrop="handleThumbDrop(event)">
+                            <i class="ri-image-add-line"></i>
+                            <p><strong>点击或拖拽上传封面图</strong><br><small>支持 JPG/PNG/WebP，最大 10MB，建议 16:9（1920×1080）</small></p>
+                            <input type="file" accept="image/*" onchange="handleThumbSelect(this)">
+                            <img class="upload-preview" id="thumb-preview" style="display:none;">
+                        </div>
+                        <input type="hidden" id="f-thumb_url">
+                    </div>
+
+                    <!-- 视频文件 -->
+                    <div class="form-field full">
+                        <label>视频文件（上传后自动填入链接）</label>
+                        <div class="upload-zone" id="video-zone"
+                             ondragover="event.preventDefault(); this.classList.add('dragover')"
+                             ondragleave="this.classList.remove('dragover')"
+                             ondrop="handleVideoDrop(event)">
+                            <div id="video-preview-wrap" style="display:none;margin-bottom:10px;">
+                                <video id="video-preview" controls style="width:100%;max-height:200px;border-radius:8px;background:#000;"></video>
+                                <p id="video-preview-name" style="font-size:12px;color:var(--gray-400);margin-top:6px;"></p>
+                            </div>
+                            <div id="video-placeholder">
+                                <i class="ri-video-add-line"></i>
+                                <p><strong>点击或拖拽上传视频</strong><br><small>支持 MP4/WebM，建议 1080p，文件小于 500MB</small></p>
+                            </div>
+                            <input type="file" accept="video/mp4,video/webm,video/quicktime" onchange="handleVideoSelect(this)">
+                        </div>
+                        <input type="hidden" id="f-video_url">
+                    </div>
+
+                    <!-- 小程序太阳码 -->
+                    <div class="form-field full">
+                        <label>小程序太阳码（用户扫码打开小程序）</label>
+                        <div class="upload-zone" id="qrcode-zone"
+                             ondragover="event.preventDefault(); this.classList.add('dragover')"
+                             ondragleave="this.classList.remove('dragover')"
+                             ondrop="handleQRCodeDrop(event)">
+                            <div id="qrcode-preview-wrap" style="display:none;margin-bottom:10px;">
+                                <img id="qrcode-preview" style="width:100%;max-height:150px;border-radius:8px;object-fit:contain;background:#f5f5f5;">
+                                <p id="qrcode-preview-name" style="font-size:12px;color:var(--gray-400);margin-top:6px;"></p>
+                            </div>
+                            <div id="qrcode-placeholder">
+                                <i class="ri-qr-code-fill"></i>
+                                <p><strong>点击或拖拽上传太阳码</strong><br><small>支持 JPG/PNG，建议 600x600px</small></p>
+                            </div>
+                            <input type="file" accept="image/jpeg,image/png,image/webp" onchange="handleQRCodeSelect(this)">
+                        </div>
+                        <input type="hidden" id="f-mini_qrcode">
+                    </div>
+
+                    <!-- 链接群 -->
+                    <div class="form-field full">
+                        <label>案例相关链接</label>
+                        <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+                            <div class="link-fields">
+                                <i class="ri-video-fill" style="color:#FF6B6B;"></i>
+                                <input type="url" id="f-link_video" placeholder="视频号分享链接（如 https://channels.weixin.qq.com/...）">
+                            </div>
+                            <div class="link-fields">
+                                <i class="ri-robot-fill" style="color:#E91E63;"></i>
+                                <input type="url" id="f-link_xhs" placeholder="小红书笔记链接">
+                            </div>
+                            <div class="link-fields">
+                                <i class="ri-tiktok-fill" style="color:#00BCD4;"></i>
+                                <input type="url" id="f-link_douyin" placeholder="抖音/小红书视频链接">
+                            </div>
+                            <div class="link-fields">
+                                <i class="ri-apps-fill" style="color:#4CAF50;"></i>
+                                <input type="url" id="f-link_mini" placeholder="小程序原始ID或页面路径（如 pages/index/index）">
+                            </div>
+                            <div class="link-fields">
+                                <i class="ri-link" style="color:#FFC107;"></i>
+                                <input type="url" id="f-link_other" placeholder="其他外链（官网、活动页等）">
+                                <input type="text" id="f-link_name" placeholder="链接名称（如 活动官网）" style="width:120px;flex-shrink:0;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+            <button class="btn btn-primary" id="modal-save-btn" onclick="submitWork()">
+                <i class="ri-save-line"></i> 保存
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 删除确认弹窗 -->
+<div class="modal-overlay hidden" id="confirm-overlay">
+    <div class="confirm-box">
+        <h3>确认删除</h3>
+        <p id="confirm-msg">确定要删除这个案例吗？此操作不可恢复。</p>
+        <div class="btn-group">
+            <button class="btn btn-ghost" onclick="closeConfirm()">取消</button>
+            <button class="btn btn-primary" style="background:#B71C1C;" onclick="confirmDelete()">确认删除</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 顶部导航 ===== -->
+<div class="topbar">
+    <div class="topbar-logo">
+        <span>巨象传播</span> <small>作品管理后台</small>
+    </div>
+    <div class="topbar-right">
+        <div class="stat-pills">
+            <div class="stat-pill">全部案例 <strong id="stat-total">0</strong></div>
+        </div>
+        <button class="btn btn-primary" onclick="openAddModal()">
+            <i class="ri-add-circle-line"></i> 新增案例
+        </button>
+    </div>
+</div>
+
+<!-- ===== 主布局 ===== -->
+<div class="layout">
+
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <div class="sidebar-title">筛选分类</div>
+        <div class="sidebar-item active" data-cat="全部" onclick="setFilter('全部', this)">
+            <i class="ri-apps-line"></i> 全部
+        </div>
+        <div class="sidebar-item" data-cat="品牌战略" onclick="setFilter('品牌战略', this)">
+            <i class="ri-lightning-fill"></i> 品牌战略
+        </div>
+        <div class="sidebar-item" data-cat="公众号运营" onclick="setFilter('公众号运营', this)">
+            <i class="ri-bubble-chart-fill"></i> 公众号运营
+        </div>
+        <div class="sidebar-item" data-cat="短视频" onclick="setFilter('短视频', this)">
+            <i class="ri-movie-2-fill"></i> 短视频
+        </div>
+        <div class="sidebar-item" data-cat="小红书" onclick="setFilter('小红书', this)">
+            <i class="ri-book-open-fill"></i> 小红书
+        </div>
+        <div class="sidebar-item" data-cat="抖音" onclick="setFilter('抖音', this)">
+            <i class="ri-video-fill"></i> 抖音
+        </div>
+        <div class="sidebar-item" data-cat="H5互动" onclick="setFilter('H5互动', this)">
+            <i class="ri-gamepad-fill"></i> H5互动
+        </div>
+        <div class="sidebar-item" data-cat="H5预约" onclick="setFilter('H5预约', this)">
+            <i class="ri-calendar-check-fill"></i> H5预约
+        </div>
+        <div class="sidebar-item" data-cat="小程序" onclick="setFilter('小程序', this)">
+            <i class="ri-apps-fill"></i> 小程序
+        </div>
+        <div class="sidebar-item" data-cat="CRM" onclick="setFilter('CRM', this)">
+            <i class="ri-team-fill"></i> CRM
+        </div>
+        <div class="sidebar-item" data-cat="AI搜索GEO" onclick="setFilter('AI搜索GEO', this)">
+            <i class="ri-robot-fill"></i> AI搜索GEO
+        </div>
+        <div class="sidebar-item" data-cat="活动传播" onclick="setFilter('活动传播', this)">
+            <i class="ri-calendar-event-fill"></i> 活动传播
+        </div>
+        <div class="sidebar-item" data-cat="IP打造" onclick="setFilter('IP打造', this)">
+            <i class="ri-vip-diamond-fill"></i> IP打造
+        </div>
+    </div>
+
+    <!-- 主内容 -->
+    <div class="main">
+        <!-- 搜索 -->
+        <div class="filter-bar">
+            <div class="search-box">
+                <i class="ri-search-line"></i>
+                <input type="text" id="search-input" placeholder="搜索案例标题..." oninput="handleSearch()">
+            </div>
+        </div>
+
+        <!-- 列表 -->
+        <div class="card-list" id="card-list">
+            <!-- JS 渲染 -->
+        </div>
+
+        <!-- 空状态 -->
+        <div class="empty-state" id="empty-state" style="display:none;">
+            <i class="ri-folder-open-line"></i>
+            <p>暂无案例，点击右上角「新增案例」开始添加</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===== 配置 =====
+    var API_BASE = window.location.origin;
+    var currentFilter = '全部';
+    var currentSearch = '';
+    var allWorks = [];
+    var pendingDeleteId = null;
+
+    // ===== 工具函数 =====
+    function showToast(msg, type) {
+        var toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.className = 'toast ' + type;
+        setTimeout(function() { toast.classList.add('show'); }, 10);
+        setTimeout(function() { toast.classList.remove('show'); }, 3000);
+    }
+
+    function showLoading(text) {
+        document.getElementById('loading-text').textContent = text || '处理中...';
+        document.getElementById('loading-mask').classList.remove('hidden');
+    }
+
+    function hideLoading() {
+        document.getElementById('loading-mask').classList.add('hidden');
+    }
+
+    async function api(url, options) {
+        var resp = await fetch(API_BASE + url, options);
+        var json = await resp.json();
+        if (!resp.ok) throw new Error(json.error || '请求失败');
+        return json;
+    }
+
+    function setIfExists(id, prop, value) {
+        var el = document.getElementById(id);
+        if (el) el[prop] = value;
+    }
+
+    function setStyleIfExists(id, prop, value) {
+        var el = document.getElementById(id);
+        if (el) el.style[prop] = value;
+    }
+
+    function resetUploadPreviews() {
+        setStyleIfExists('thumb-preview', 'display', 'none');
+        setIfExists('thumb-preview', 'src', '');
+        setIfExists('f-thumb_url', 'value', '');
+        setIfExists('f-video_url', 'value', '');
+        setStyleIfExists('video-preview-wrap', 'display', 'none');
+        setIfExists('video-preview', 'src', '');
+        setIfExists('video-preview-name', 'textContent', '');
+        setStyleIfExists('video-placeholder', 'display', '');
+        setIfExists('video-status', 'textContent', '');
+        setStyleIfExists('qrcode-preview-wrap', 'display', 'none');
+        setIfExists('qrcode-preview', 'src', '');
+        setIfExists('qrcode-preview-name', 'textContent', '');
+        setStyleIfExists('qrcode-placeholder', 'display', '');
+        setIfExists('f-mini_qrcode', 'value', '');
+    }
+
+    // ===== 数据加载 =====
+    async function loadWorks() {
+        try {
+            var data = await api('/api/works?enabled=1');
+            allWorks = data.works || [];
+        } catch (e) {
+            // API 未启动，显示本地演示数据提示
+            allWorks = [];
+        }
+        applyFilters();
+        updateStats();
+    }
+
+    function updateStats() {
+        var total = allWorks.length;
+        document.getElementById('stat-total').textContent = total;
+    }
+
+    // ===== 筛选 & 搜索 =====
+    function applyFilters() {
+        var filtered = allWorks;
+        if (currentFilter !== '全部') {
+            filtered = filtered.filter(function(w) { return w.type === currentFilter; });
+        }
+        if (currentSearch.trim()) {
+            var q = currentSearch.toLowerCase();
+            filtered = filtered.filter(function(w) {
+                return w.title.toLowerCase().includes(q) ||
+                       w.description.toLowerCase().includes(q);
+            });
+        }
+        renderList(filtered);
+    }
+
+    function setFilter(cat, el) {
+        currentFilter = cat;
+        document.querySelectorAll('.sidebar-item').forEach(function(i) { i.classList.remove('active'); });
+        if (el) el.classList.add('active');
+        applyFilters();
+    }
+
+    function handleSearch() {
+        currentSearch = document.getElementById('search-input').value;
+        applyFilters();
+    }
+
+    // ===== 列表渲染 =====
+    function renderList(works) {
+        var list = document.getElementById('card-list');
+        var empty = document.getElementById('empty-state');
+
+        if (works.length === 0) {
+            list.innerHTML = '';
+            empty.style.display = 'block';
+            return;
+        }
+
+        empty.style.display = 'none';
+        list.innerHTML = works.map(function(w) {
+            var thumbHtml = w.thumb_url
+                ? '<img class="work-thumb" src="' + w.thumb_url + '" alt="封面" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'
+                  + '<div class="work-thumb-placeholder" style="display:none;"><i class="ri-image-line"></i></div>'
+                : '<div class="work-thumb-placeholder"><i class="ri-image-line"></i></div>';
+
+            var linksHtml = '';
+            if (w.link_video)  linksHtml += '<i class="ri-video-fill link-icon has-link" title="视频号"></i>';
+            else              linksHtml += '<i class="ri-video-fill link-icon" title="视频号"></i>';
+            if (w.link_xhs)    linksHtml += '<i class="ri-robot-fill link-icon has-link" title="小红书"></i>';
+            else              linksHtml += '<i class="ri-robot-fill link-icon" title="小红书"></i>';
+            if (w.link_douyin) linksHtml += '<i class="ri-tiktok-fill link-icon has-link" title="抖音"></i>';
+            else              linksHtml += '<i class="ri-tiktok-fill link-icon" title="抖音"></i>';
+            if (w.link_mini)   linksHtml += '<i class="ri-apps-fill link-icon has-link" title="小程序"></i>';
+            else              linksHtml += '<i class="ri-apps-fill link-icon" title="小程序"></i>';
+            if (w.link_other)  linksHtml += '<i class="ri-link link-icon has-link" title="' + (w.link_name||'外链') + '"></i>';
+            else              linksHtml += '<i class="ri-link link-icon" title="外链"></i>';
+
+            var videoBadge = w.video_url ? '<span class="work-type-badge" style="background:rgba(76,175,80,0.15);color:#4CAF50;">有视频</span>' : '';
+
+            return '<div class="work-row">' +
+                thumbHtml +
+                '<div class="work-info">' +
+                    '<div class="work-title">' + w.title + '</div>' +
+                    '<div class="work-meta">' +
+                        '<span class="work-type-badge">' + w.type + '</span>' +
+                        videoBadge +
+                        '<div class="work-links-icons">' + linksHtml + '</div>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="work-actions">' +
+                    '<button class="btn-icon" title="编辑" onclick="openEditModal(\'' + w.id + '\')"><i class="ri-edit-2-line"></i></button>' +
+                    '<button class="btn-icon danger" title="删除" onclick="deleteWork(\'' + w.id + '\', \'' + w.title.replace(/'/g, "\\'") + '\')"><i class="ri-delete-bin-line"></i></button>' +
+                '</div>' +
+            '</div>';
+        }).join('');
+    }
+
+    // ===== 新增/编辑弹窗 =====
+    function openAddModal() {
+        document.getElementById('modal-title').textContent = '新增案例';
+        document.getElementById('work-id').value = '';
+        document.getElementById('work-form').reset();
+        resetUploadPreviews();
+        document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    async function openEditModal(id) {
+        showLoading('加载中...');
+        try {
+            var w = await api('/api/works/' + id);
+            var apiHost = API_BASE;
+            document.getElementById('modal-title').textContent = '编辑案例';
+            document.getElementById('work-id').value = w.id;
+            document.getElementById('f-title').value = w.title;
+            document.getElementById('f-type').value = w.type;
+            document.getElementById('f-sort_order').value = w.sort_order;
+            document.getElementById('f-description').value = w.description || '';
+            document.getElementById('f-thumb_url').value = w.thumb_url || '';
+            document.getElementById('f-video_url').value = w.video_url || '';
+            document.getElementById('f-link_video').value = w.link_video || '';
+            document.getElementById('f-link_xhs').value = w.link_xhs || '';
+            document.getElementById('f-link_douyin').value = w.link_douyin || '';
+            document.getElementById('f-link_mini').value = w.link_mini || '';
+            document.getElementById('f-link_other').value = w.link_other || '';
+            document.getElementById('f-link_name').value = w.link_name || '';
+            document.getElementById('f-mini_qrcode').value = w.mini_qrcode || '';
+
+            if (w.thumb_url) {
+                var preview = document.getElementById('thumb-preview');
+                preview.src = apiHost + w.thumb_url;
+                preview.style.display = 'block';
+            }
+            if (w.video_url) {
+                var vpWrap = document.getElementById('video-preview-wrap');
+                var vp = document.getElementById('video-preview');
+                var vn = document.getElementById('video-preview-name');
+                var ph = document.getElementById('video-placeholder');
+                vp.src = apiHost + w.video_url;
+                vn.textContent = w.video_url.split('/').pop();
+                vpWrap.style.display = 'block';
+                if (ph) ph.style.display = 'none';
+            }
+            if (w.mini_qrcode) {
+                var qpWrap = document.getElementById('qrcode-preview-wrap');
+                var qp = document.getElementById('qrcode-preview');
+                var qn = document.getElementById('qrcode-preview-name');
+                var qph = document.getElementById('qrcode-placeholder');
+                qp.src = apiHost + w.mini_qrcode;
+                qn.textContent = w.mini_qrcode.split('/').pop();
+                qpWrap.style.display = 'block';
+                if (qph) qph.style.display = 'none';
+            }
+
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        } catch (e) {
+            showToast('加载失败：' + e.message, 'error');
+        } finally {
+            hideLoading();
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    function clearUploadPreview() {
+        resetUploadPreviews();
+    }
+
+    // ===== 文件上传 =====
+    async function uploadFile(file, progressCb) {
+        var fd = new FormData();
+        fd.append('file', file);
+        var resp = await fetch(API_BASE + '/api/upload', { method: 'POST', body: fd });
+        var json = await resp.json();
+        if (!resp.ok) throw new Error(json.error || '上传失败');
+        return json;
+    }
+
+    async function handleThumbSelect(input) {
+        if (!input.files[0]) return;
+        showLoading('上传封面图...');
+        try {
+            var res = await uploadFile(input.files[0]);
+            document.getElementById('f-thumb_url').value = res.url;
+            var preview = document.getElementById('thumb-preview');
+            preview.src = API_BASE + res.url;
+            preview.style.display = 'block';
+            showToast('封面上传成功', 'success');
+        } catch (e) {
+            showToast('上传失败：' + e.message, 'error');
+        } finally {
+            hideLoading();
+        }
+    }
+
+    function handleThumbDrop(e) {
+        e.preventDefault();
+        e.target.closest('.upload-zone').classList.remove('dragover');
+        var file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith('image/')) {
+            var input = document.querySelector('#thumb-zone input[type="file"]');
+            var dt = new DataTransfer();
+            dt.items.add(file);
+            input.files = dt.files;
+            handleThumbSelect(input);
+        }
+    }
+
+    async function handleVideoSelect(input) {
+        if (!input.files[0]) return;
+        showLoading('上传视频（可能需要一些时间）...');
+        try {
+            var res = await uploadFile(input.files[0]);
+            document.getElementById('f-video_url').value = res.url;
+            var vpWrap = document.getElementById('video-preview-wrap');
+            var vp = document.getElementById('video-preview');
+            var vn = document.getElementById('video-preview-name');
+            var ph = document.getElementById('video-placeholder');
+            vp.src = API_BASE + res.url;
+            vn.textContent = res.filename || res.url.split('/').pop();
+            vpWrap.style.display = 'block';
+            if (ph) ph.style.display = 'none';
+            showToast('视频上传成功', 'success');
+        } catch (e) {
+            showToast('上传失败：' + e.message, 'error');
+        } finally {
+            hideLoading();
+        }
+    }
+
+    function handleVideoDrop(e) {
+        e.preventDefault();
+        e.target.closest('.upload-zone').classList.remove('dragover');
+        var file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith('video/')) {
+            var input = document.querySelector('#video-zone input[type="file"]');
+            var dt = new DataTransfer();
+            dt.items.add(file);
+            input.files = dt.files;
+            handleVideoSelect(input);
+        }
+    }
+
+    // ===== 小程序太阳码上传 =====
+    async function handleQRCodeSelect(input) {
+        if (!input.files[0]) return;
+        showLoading('上传太阳码...');
+        try {
+            var res = await uploadFile(input.files[0]);
+            document.getElementById('f-mini_qrcode').value = res.url;
+            var qpWrap = document.getElementById('qrcode-preview-wrap');
+            var qp = document.getElementById('qrcode-preview');
+            var qn = document.getElementById('qrcode-preview-name');
+            var qph = document.getElementById('qrcode-placeholder');
+            qp.src = API_BASE + res.url;
+            qn.textContent = res.filename;
+            qpWrap.style.display = 'block';
+            if (qph) qph.style.display = 'none';
+            showToast('太阳码上传成功', 'success');
+        } catch (e) {
+            showToast('上传失败：' + e.message, 'error');
+        } finally {
+            hideLoading();
+        }
+    }
+
+    function handleQRCodeDrop(e) {
+        e.preventDefault();
+        e.target.closest('.upload-zone').classList.remove('dragover');
+        var file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith('image/')) {
+            var input = document.querySelector('#qrcode-zone input[type="file"]');
+            var dt = new DataTransfer();
+            dt.items.add(file);
+            input.files = dt.files;
+            handleQRCodeSelect(input);
+        }
+    }
+
+    // ===== 保存 =====
+    async function submitWork() {
+        var id = document.getElementById('work-id').value;
+        var payload = {
+            title: document.getElementById('f-title').value.trim(),
+            type: document.getElementById('f-type').value,
+            sort_order: document.getElementById('f-sort_order').value,
+            description: document.getElementById('f-description').value,
+            thumb_url: document.getElementById('f-thumb_url').value,
+            video_url: document.getElementById('f-video_url').value,
+            link_video: document.getElementById('f-link_video').value,
+            link_xhs: document.getElementById('f-link_xhs').value,
+            link_douyin: document.getElementById('f-link_douyin').value,
+            link_mini: document.getElementById('f-link_mini').value,
+            link_other: document.getElementById('f-link_other').value,
+            link_name: document.getElementById('f-link_name').value,
+            mini_qrcode: document.getElementById('f-mini_qrcode').value
+        };
+
+        if (!payload.title) {
+            showToast('标题不能为空', 'error');
+            return;
+        }
+
+        showLoading('保存中...');
+        try {
+            if (id) {
+                await api('/api/works/' + id, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                showToast('案例已更新', 'success');
+            } else {
+                await api('/api/works', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                showToast('案例新增成功', 'success');
+            }
+            closeModal();
+            loadWorks();
+        } catch (e) {
+            showToast('保存失败：' + e.message, 'error');
+        } finally {
+            hideLoading();
+        }
+    }
+
+    // ===== 删除 =====
+    function deleteWork(id, title) {
+        pendingDeleteId = id;
+        document.getElementById('confirm-msg').textContent = '确定要删除「' + title + '」吗？此操作不可恢复。';
+        document.getElementById('confirm-overlay').classList.remove('hidden');
+    }
+
+    function closeConfirm() {
+        document.getElementById('confirm-overlay').classList.add('hidden');
+        pendingDeleteId = null;
+    }
+
+    async function confirmDelete() {
+        showLoading('删除中...');
+        try {
+            await api('/api/works/' + pendingDeleteId, { method: 'DELETE' });
+            showToast('案例已删除', 'success');
+            closeConfirm();
+            loadWorks();
+        } catch (e) {
+            showToast('删除失败：' + e.message, 'error');
+        } finally {
+            hideLoading();
+        }
+    }
+
+    // ===== 初始化 =====
+    document.addEventListener('DOMContentLoaded', loadWorks);
+
+    // ESC 关闭弹窗
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeModal();
+            closeConfirm();
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip list *)",
+      "Bash(python -m minimax_mcp --help)",
+      "Bash(python3 -c ' *)",
+      "mcp__MiniMax__web_search",
+      "WebFetch(domain:github.com)",
+      "Read(//d/ClaudeCode/.claude/skills/using-superpowers/**)",
+      "Read(//c/Users/Administrator/.claude/**)",
+      "Read(//d/ClaudeCode/.claude/**)",
+      "Bash(powershell -Command \"npm install 2>&1 | Select-Object -Last 5\")",
+      "Bash(powershell -Command \"npm install 2>&1\")",
+      "Bash(powershell -Command \"Start-Process powershell -ArgumentList '-NoExit','-Command','node admin/server.js' -WindowStyle Normal\")"
+    ]
+  }
+}

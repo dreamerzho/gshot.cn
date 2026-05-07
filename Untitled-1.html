@@ -2322,6 +2322,566 @@
             color: var(--gray-200);
         }
 
+        /* ===== 画板弹窗（从标签弹出）===== */
+        .works-drawer {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .works-drawer.active {
+            pointer-events: all;
+            opacity: 1;
+        }
+
+        .works-drawer-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(6px);
+        }
+
+        .works-drawer-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.88);
+            width: 92vw;
+            max-width: 1100px;
+            max-height: 88vh;
+            background: var(--gray-800);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.05);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+            opacity: 0;
+        }
+
+        .works-drawer.active .works-drawer-content {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+
+        .works-drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 28px;
+            border-bottom: 1px solid var(--gray-700);
+            flex-shrink: 0;
+        }
+
+        .works-drawer-header .drawer-header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .works-drawer-header h3 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--white);
+        }
+
+        .drawer-back-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: none;
+            background: var(--gray-700);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-200);
+            font-size: 20px;
+            transition: all 0.2s;
+        }
+
+        .drawer-back-btn:hover {
+            background: var(--brand-red);
+            color: white;
+        }
+
+        .drawer-close {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gray-700);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-200);
+            font-size: 20px;
+            transition: background 0.2s;
+            flex-shrink: 0;
+        }
+
+        .drawer-close:hover {
+            background: var(--brand-red);
+            color: var(--white);
+        }
+
+        .drawer-filter-tags {
+            display: flex;
+            gap: 8px;
+            padding: 16px 28px;
+            overflow-x: auto;
+            flex-shrink: 0;
+            border-bottom: 1px solid var(--gray-700);
+        }
+
+        .drawer-filter-tag {
+            padding: 6px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            color: var(--gray-200);
+            background: var(--gray-700);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .drawer-filter-tag.active, .drawer-filter-tag:hover {
+            background: var(--brand-red);
+            color: var(--white);
+        }
+
+        .drawer-body {
+            flex: 1;
+            padding: 24px 28px;
+            overflow-y: auto;
+        }
+
+        .drawer-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .drawer-card {
+            background: var(--gray-700);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid transparent;
+            transition: border-color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .drawer-card:hover {
+            border-color: var(--brand-red);
+        }
+
+        .drawer-card-img {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%;
+            background: #333;
+            overflow: hidden;
+        }
+
+        .drawer-card-img img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .drawer-card .play-btn-overlay {
+            opacity: 0;
+        }
+
+        .drawer-card:hover .play-btn-overlay {
+            opacity: 1;
+        }
+
+        .drawer-card.is-video .play-btn-overlay {
+            opacity: 0.7;
+        }
+
+        .drawer-card-info {
+            padding: 16px;
+        }
+
+        .drawer-card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .drawer-card-type {
+            display: inline-block;
+            background: rgba(225, 12, 12, 0.12);
+            color: var(--brand-red);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            margin-bottom: 8px;
+        }
+
+        .drawer-card-desc {
+            font-size: 13px;
+            color: var(--gray-300);
+            line-height: 1.6;
+        }
+
+        /* 视频播放器容器（点击播放后展开） */
+        .video-expand-wrap {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%;
+            background: #000;
+            display: none;
+        }
+
+        .video-expand-wrap video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-close-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.6);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            z-index: 10;
+            transition: background 0.2s;
+        }
+
+        .video-close-btn:hover {
+            background: rgba(225,12,12,0.8);
+        }
+
+        .drawer-card.is-playing .drawer-card-img {
+            display: none;
+        }
+
+        .drawer-card.is-playing .video-expand-wrap {
+            display: block;
+        }
+
+        .drawer-footer {
+            padding: 16px 28px 24px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .drawer-empty {
+            text-align: center;
+            padding: 60px 0;
+            color: var(--gray-400);
+            font-size: 15px;
+        }
+
+        .see-more-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 50px;
+            padding: 12px 32px;
+            border: 2px solid var(--brand-red);
+            border-radius: 999px;
+            color: var(--brand-red);
+            background: transparent;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .see-more-btn:hover {
+            background: var(--brand-red);
+            color: var(--white);
+        }
+
+        .see-more-btn i {
+            font-size: 18px;
+            transition: transform 0.3s ease;
+        }
+
+        .see-more-btn:hover i {
+            transform: translateX(4px);
+        }
+
+        /* 主页分类筛选时显示"查看全部"按钮 */
+        #main-more-wrap {
+            margin-top: 36px;
+        }
+
+        .view-all-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 28px;
+            border: 2px solid var(--brand-red);
+            border-radius: 999px;
+            color: var(--brand-red);
+            background: transparent;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .view-all-btn:hover {
+            background: var(--brand-red);
+            color: var(--white);
+        }
+
+        .view-all-btn i {
+            font-size: 18px;
+            transition: transform 0.3s ease;
+        }
+
+        .view-all-btn:hover i {
+            transform: translateX(4px);
+        }
+
+        .view-all-count {
+            font-size: 12px;
+            color: var(--gray-400);
+            margin-left: 4px;
+        }
+
+        .view-all-btn:hover .view-all-count {
+            color: rgba(255,255,255,0.7);
+        }
+
+        /* 主页网格视频播放器 */
+        .main-video-wrap {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%;
+            background: #000;
+        }
+
+        .main-video-wrap video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .main-video-close {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.6);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            z-index: 10;
+            transition: background 0.2s;
+        }
+
+        .main-video-close:hover {
+            background: rgba(225,12,12,0.8);
+        }
+
+        /* ===== 视频大屏弹窗 ===== */
+        .video-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+        }
+        .video-modal.active { display: block; }
+        .video-modal-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.92);
+            backdrop-filter: blur(4px);
+            cursor: pointer;
+        }
+        .video-modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90vw;
+            max-width: 1000px;
+        }
+        .video-modal-content video {
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+        }
+        .video-modal-close {
+            position: absolute;
+            top: -48px;
+            right: 0;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 22px;
+            transition: background 0.2s;
+        }
+        .video-modal-close:hover { background: var(--brand-red); }
+
+        /* ===== 文章弹窗（公众号运营） ===== */
+        .article-modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90vw;
+            max-width: 680px;
+            max-height: 88vh;
+            background: var(--gray-800);
+            border-radius: 16px;
+            overflow-y: auto;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.7);
+        }
+        .article-modal-cover {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            border-radius: 16px 16px 0 0;
+        }
+        .article-modal-cover-placeholder {
+            width: 100%;
+            height: 200px;
+            background: #222;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-400);
+            font-size: 40px;
+        }
+        .article-modal-body {
+            padding: 20px 28px 28px;
+        }
+        .article-modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.4;
+            margin-bottom: 10px;
+        }
+        .article-modal-desc {
+            font-size: 13px;
+            color: var(--gray-300);
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+        .article-modal-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 24px;
+            background: var(--brand-red);
+            color: white;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+        .article-modal-link:hover { background: #c00808; }
+        .article-modal-close {
+            position: absolute;
+            top: -48px;
+            right: 0;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 22px;
+            transition: background 0.2s;
+        }
+        .article-modal-close:hover { background: var(--brand-red); }
+
+        /* ===== 小程序太阳码弹窗 ===== */
+        .qrcode-modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 320px;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.5);
+        }
+        .qrcode-modal-title {
+            text-align: center;
+            padding: 20px 16px 0;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+        .qrcode-modal-body {
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+        }
+        .qrcode-modal-body img {
+            width: 240px;
+            height: 240px;
+            object-fit: contain;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+        .qrcode-modal-tip {
+            text-align: center;
+            padding: 0 16px 20px;
+            font-size: 13px;
+            color: var(--gray-400);
+        }
+        .qrcode-modal-content .video-modal-close {
+            background: var(--gray-700);
+            border-color: var(--gray-600);
+            color: white;
+            top: -48px;
+        }
+        .qrcode-modal-content .video-modal-close:hover {
+            background: var(--brand-red);
+        }
+
         /* 8b. 合作品牌墙 */
         .brand-wall-section {
             background:
@@ -3061,6 +3621,12 @@
             flex: 1;
             max-width: 250px;
             text-align: center;
+            cursor: pointer;
+            transition: transform 0.25s ease;
+        }
+
+        .interactive-item:hover {
+            transform: translateY(-4px);
         }
 
         .mockup {
@@ -3832,154 +4398,123 @@
     <section class="section reveal" id="works">
         <div class="container">
             <h2 class="section-title">作品，让价值被看见</h2>
-            
-            <div class="filter-tags">
-                <div class="filter-tag active">全部</div>
-                <div class="filter-tag">品牌战略</div>
-                <div class="filter-tag">新媒体运营</div>
-                <div class="filter-tag">短视频</div>
-                <div class="filter-tag">小红书</div>
-                <div class="filter-tag">抖音</div>
-                <div class="filter-tag">H5互动</div>
-                <div class="filter-tag">小程序</div>
-                <div class="filter-tag">AI搜索GEO</div>
-                <div class="filter-tag">活动传播</div>
-                <div class="filter-tag">IP打造</div>
-            </div>
-            
-            <div class="works-grid">
-                <!-- 卡片1 -->
-                <div class="work-card">
-                    <div class="work-img-wrap">
-                        <div class="play-btn-overlay"><i class="ri-play-fill"></i></div>
-                    </div>
-                    <div class="work-info">
-                        <h3 class="work-title">某标杆房企年度品牌战役</h3>
-                        <span class="work-type">品牌战略</span>
-                        <div class="work-desc">重塑品牌表达系统，实现全网5000万+曝光，品牌声量登顶行业TOP3。</div>
-                    </div>
-                </div>
-                
-                <!-- 卡片2 -->
-                <div class="work-card">
-                    <div class="work-img-wrap">
-                        <div class="play-btn-overlay"><i class="ri-play-fill"></i></div>
-                    </div>
-                    <div class="work-info">
-                        <h3 class="work-title">高端改善盘小红书种草矩阵</h3>
-                        <span class="work-type">小红书</span>
-                        <div class="work-desc">打造高颜值生活方式内容，精准触达高净值人群，获取高潜线索800+。</div>
-                    </div>
-                </div>
-                
-                <!-- 卡片3 -->
-                <div class="work-card">
-                    <div class="work-img-wrap">
-                        <div class="play-btn-overlay"><i class="ri-play-fill"></i></div>
-                    </div>
-                    <div class="work-info">
-                        <h3 class="work-title">文旅地产抖音直播获客</h3>
-                        <span class="work-type">抖音</span>
-                        <div class="work-desc">结合本地生活玩法，单场直播留资转化率提升300%，有效降低获客成本。</div>
-                    </div>
-                </div>
-                
-                <!-- 卡片4 -->
-                <div class="work-card">
-                    <div class="work-img-wrap">
-                        <div class="play-btn-overlay"><i class="ri-play-fill"></i></div>
-                    </div>
-                    <div class="work-info">
-                        <h3 class="work-title">AI搜索品牌名片占位</h3>
-                        <span class="work-type">AI搜索GEO</span>
-                        <div class="work-desc">全面优化主流AI引擎品牌回答，构建正面品牌背书，提升用户信任度。</div>
-                    </div>
-                </div>
-                
-                <!-- 卡片5 -->
-                <div class="work-card">
-                    <div class="work-img-wrap">
-                        <div class="play-btn-overlay"><i class="ri-play-fill"></i></div>
-                    </div>
-                    <div class="work-info">
-                        <h3 class="work-title">元宇宙全景看房小程序</h3>
-                        <span class="work-type">小程序</span>
-                        <div class="work-desc">结合3D技术，提供沉浸式看房体验，日均活跃用户破万，线索转化提升50%。</div>
-                    </div>
-                </div>
-                
-                <!-- 卡片6 -->
-                <div class="work-card">
-                    <div class="work-img-wrap">
-                        <div class="play-btn-overlay"><i class="ri-play-fill"></i></div>
-                    </div>
-                    <div class="work-info">
-                        <h3 class="work-title">项目交付节点整合传播</h3>
-                        <span class="work-type">活动传播</span>
-                        <div class="work-desc">线上话题炒作+线下业主盛典，打造区域级传播事件，引爆业主朋友圈。</div>
-                    </div>
-                </div>
-            </div>
+
+            <!-- 主页分类标签（JS 动态生成） -->
+            <div class="filter-tags" id="main-filter-tags"></div>
+
+            <!-- 主页案例网格（JS 动态渲染） -->
+            <div class="works-grid" id="main-works-grid"></div>
+
+            <!-- 底部：分类案例过多时出现"查看全部"按钮 -->
+            <div id="main-more-wrap" style="text-align:center;"></div>
         </div>
     </section>
 
-    <!-- 9. 视频作品专区 Section -->
-    <section class="section section-full reveal" id="video">
-        <div class="container">
-            <h2 class="section-title">让内容自己说话</h2>
-            
-            <div class="video-layout">
-                <div class="video-main">
-                    <div class="video-play-big"><i class="ri-play-fill"></i></div>
+    <!-- 画板弹窗：全部案例 -->
+    <div id="works-drawer" class="works-drawer">
+        <div class="works-drawer-overlay" id="drawer-overlay"></div>
+        <div class="works-drawer-content">
+            <div class="works-drawer-header">
+                <div class="drawer-header-left">
+                    <button class="drawer-back-btn" id="drawer-back-btn" style="display:none;">
+                        <i class="ri-arrow-left-s-line"></i>
+                    </button>
+                    <h3 id="drawer-title">全部案例</h3>
                 </div>
-                
-                <div class="video-list">
-                    <div class="video-item">
-                        <div class="video-play-small"><i class="ri-play-fill"></i></div>
-                    </div>
-                    <div class="video-item">
-                        <div class="video-play-small"><i class="ri-play-fill"></i></div>
-                    </div>
-                    <div class="video-item">
-                        <div class="video-play-small"><i class="ri-play-fill"></i></div>
-                    </div>
+                <button class="drawer-close" id="drawer-close">
+                    <i class="ri-close-line"></i>
+                </button>
+            </div>
+            <div class="drawer-filter-tags" id="drawer-filter-tags">
+                <!-- JS 动态生成 -->
+            </div>
+            <div class="drawer-body">
+                <div class="drawer-grid" id="drawer-grid">
+                    <!-- JS 动态生成 -->
                 </div>
+                <div class="drawer-empty" id="drawer-empty" style="display:none;">暂无该分类案例</div>
+            </div>
+            <div class="drawer-footer">
+                <button class="btn btn-outline" id="drawer-load-more">加载更多</button>
             </div>
         </div>
-    </section>
+    </div>
+
+    <!-- 视频大屏弹窗 -->
+    <div id="video-modal" class="video-modal">
+        <div class="video-modal-overlay" id="video-modal-overlay"></div>
+        <div class="video-modal-content">
+            <video id="video-modal-player" controls playsinline></video>
+            <button class="video-modal-close" id="video-modal-close">
+                <i class="ri-close-line"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 文章弹窗（公众号运营） -->
+    <div id="article-modal" class="video-modal">
+        <div class="video-modal-overlay" id="article-modal-overlay"></div>
+        <div class="article-modal-content">
+            <div id="article-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- 小程序太阳码弹窗 -->
+    <div id="qrcode-modal" class="video-modal">
+        <div class="video-modal-overlay" id="qrcode-modal-overlay"></div>
+        <div class="qrcode-modal-content">
+            <button class="video-modal-close" id="qrcode-modal-close">
+                <i class="ri-close-line"></i>
+            </button>
+            <h3 class="qrcode-modal-title" id="qrcode-modal-title">小程序</h3>
+            <div class="qrcode-modal-body">
+                <img id="qrcode-modal-img" src="" alt="小程序太阳码">
+            </div>
+            <p class="qrcode-modal-tip">用微信扫一扫 · 手机端长按识别</p>
+        </div>
+    </div>
+
+    <!-- 9. 视频作品专区 Section -->
 
     <!-- 10. 互动程序作品 Section -->
     <section class="section reveal" id="interactive">
         <div class="container">
             <h2 class="section-title">让传播可以被体验</h2>
             
-            <div class="interactive-list">
-                <div class="interactive-item">
+            <div class="interactive-list" id="interactive-list">
+                <div class="interactive-item" data-link="">
                     <div class="mockup"></div>
                     <div class="interactive-type">H5互动</div>
-                    <h3 class="interactive-title">趣味测试裂变</h3>
+                    <h3 class="interactive-title">趣味测试裂变 <i class="ri-external-link-line" style="font-size:14px;opacity:0.5;margin-left:4px;vertical-align:middle;"></i></h3>
                     <div class="interactive-desc">通过社交裂变机制快速获取品牌曝光与潜客。</div>
                 </div>
-                
-                <div class="interactive-item">
+
+                <div class="interactive-item" data-link="">
                     <div class="mockup"></div>
                     <div class="interactive-type">小程序</div>
-                    <h3 class="interactive-title">线上售楼处</h3>
+                    <h3 class="interactive-title">线上售楼处 <i class="ri-external-link-line" style="font-size:14px;opacity:0.5;margin-left:4px;vertical-align:middle;"></i></h3>
                     <div class="interactive-desc">集看房、咨询、活动于一体的一站式服务平台。</div>
                 </div>
-                
-                <div class="interactive-item">
+
+                <div class="interactive-item" data-link="">
                     <div class="mockup"></div>
                     <div class="interactive-type">CRM</div>
-                    <h3 class="interactive-title">全民营销系统</h3>
+                    <h3 class="interactive-title">全民营销系统 <i class="ri-external-link-line" style="font-size:14px;opacity:0.5;margin-left:4px;vertical-align:middle;"></i></h3>
                     <div class="interactive-desc">赋能老带新，实现佣金在线结算与线索追踪。</div>
                 </div>
-                
-                <div class="interactive-item">
+
+                <div class="interactive-item" data-link="">
                     <div class="mockup"></div>
                     <div class="interactive-type">GEO</div>
-                    <h3 class="interactive-title">AI智能问答</h3>
+                    <h3 class="interactive-title">AI智能问答 <i class="ri-external-link-line" style="font-size:14px;opacity:0.5;margin-left:4px;vertical-align:middle;"></i></h3>
                     <div class="interactive-desc">基于大模型的7x24小时智能客服与品牌百科。</div>
+                </div>
+
+                <div class="interactive-item" data-link="">
+                    <div class="mockup"></div>
+                    <div class="interactive-type">H5预约</div>
+                    <h3 class="interactive-title">来访登记预约系统 <i class="ri-external-link-line" style="font-size:14px;opacity:0.5;margin-left:4px;vertical-align:middle;"></i></h3>
+                    <div class="interactive-desc">客户自助预约到访时段，访客信息在线登记与管理。</div>
                 </div>
             </div>
         </div>
@@ -4416,6 +4951,537 @@
                         '<div class="project-name-en">' + item[1] + '</div>' +
                     '</div>';
                 projectGrid.appendChild(card);
+            });
+        })();
+
+// ===== 作品案例数据（动态 API + 演示降级）=====
+        var WORKS_DATA = [
+            { title: '某标杆房企年度品牌战役', type: '品牌战略', desc: '重塑品牌表达系统，实现全网5000万+曝光，品牌声量登顶行业TOP3。', thumb: '', videoUrl: '' },
+            { title: '高端改善盘小红书种草矩阵', type: '小红书', desc: '打造高颜值生活方式内容，精准触达高净值人群，获取高潜线索800+。', thumb: '', videoUrl: '' },
+            { title: '文旅地产抖音直播获客', type: '抖音', desc: '结合本地生活玩法，单场直播留资转化率提升300%，有效降低获客成本。', thumb: '', videoUrl: '' },
+            { title: 'AI搜索品牌名片占位', type: 'AI搜索GEO', desc: '全面优化主流AI引擎品牌回答，构建正面品牌背书，提升用户信任度。', thumb: '', videoUrl: '' },
+            { title: '元宇宙全景看房小程序', type: '小程序', desc: '结合3D技术，提供沉浸式看房体验，日均活跃用户破万，线索转化提升50%。', thumb: '', videoUrl: '' },
+            { title: '项目交付节点整合传播', type: '活动传播', desc: '线上话题炒作+线下业主盛典，打造区域级传播事件，引爆业主朋友圈。', thumb: '', videoUrl: '' },
+            { title: '连锁品牌全国新媒体矩阵搭建', type: '公众号运营', desc: '统一内容调性，分层运营抖音+小红书+微信，3个月粉丝增长200万。', thumb: '', videoUrl: '' },
+            { title: '新品上市抖音短视频种草', type: '短视频', desc: '多场景剧情短视频，配合KOL矩阵，GMV突破500万。', thumb: '', videoUrl: '' },
+            { title: '地产项目IP打造全案', type: 'IP打造', desc: '从人格化IP塑造到内容运营，建立项目独特标签，提升辨识度。', thumb: '', videoUrl: '' },
+            { title: '品牌年度整合传播方案', type: '品牌战略', desc: '全年传播日历规划，覆盖线上线下全渠道，品牌资产持续沉淀。', thumb: '', videoUrl: '' },
+            { title: 'H5互动营销游戏', type: 'H5互动', desc: '定制互动游戏，植入品牌元素，实现用户自发传播，PV破百万。', thumb: '', videoUrl: '' },
+            { title: '小红书素人种草计划', type: '小红书', desc: '精选素人矩阵，真实体验分享，精准触达目标人群，提升转化。', thumb: '', videoUrl: '' },
+            { title: '抖音本地生活商家运营', type: '抖音', desc: '商家POI运营+直播带客，助力门店获客提升150%。', thumb: '', videoUrl: '' },
+            { title: '微信生态私域运营方案', type: '公众号运营', desc: '从公域引流到私域沉淀，构建完整用户运营闭环。', thumb: '', videoUrl: '' },
+            { title: '品牌LOGO及VI系统设计', type: '品牌战略', desc: '全新品牌视觉系统，统一输出规范，强化品牌识别度。', thumb: '', videoUrl: '' },
+            { title: '项目开盘活动传播', type: '活动传播', desc: '线上预热+线下活动，开盘即引爆，去化率超预期120%。', thumb: '', videoUrl: '' },
+        ];
+        var WORKS_CATEGORIES = ['全部', '品牌战略', '公众号运营', '短视频', '小红书', '抖音', 'H5互动', '小程序', 'AI搜索GEO', '活动传播', 'IP打造'];
+        var WORKS_PAGE_SIZE = 9;
+        var worksCurrentPage = 0;
+        var worksCurrentCategory = '全部';
+        var worksFiltered = [];
+        var worksApiLoaded = false;
+
+        async function loadWorksFromApi() {
+            // 同源 fetch，API 由 Express 服务器同时托管主站页面
+            var resp = await fetch('/api/works');
+            if (!resp.ok) throw new Error('API not available');
+            var data = await resp.json();
+            WORKS_DATA = (data.works || []).map(function(w) {
+                return {
+                    title: w.title, type: w.type, desc: w.description || '',
+                    thumb: w.thumb_url || '', videoUrl: w.video_url || '',
+                    link_xhs: w.link_xhs || '', link_douyin: w.link_douyin || '',
+                    link_video: w.link_video || '', link_mini: w.link_mini || '',
+                    link_other: w.link_other || '', link_name: w.link_name || '',
+                    mini_qrcode: w.mini_qrcode || ''
+                };
+            });
+            WORKS_CATEGORIES = [WORKS_CATEGORIES[0]].concat(Array.from(new Set(WORKS_DATA.map(function(w) {
+                return w.type;
+            }).filter(Boolean))));
+            worksApiLoaded = true;
+        }
+
+        function getWorksFiltered() {
+            if (worksCurrentCategory === '全部') return WORKS_DATA;
+            return WORKS_DATA.filter(function(w) { return w.type === worksCurrentCategory; });
+        }
+
+        function renderDrawerTags() {
+            var container = document.getElementById('drawer-filter-tags');
+            if (!container) return;
+            var html = '';
+            WORKS_CATEGORIES.forEach(function(cat) {
+                var active = cat === worksCurrentCategory ? ' active' : '';
+                html += '<div class="drawer-filter-tag' + active + '" data-cat="' + cat + '">' + cat + '</div>';
+            });
+            container.innerHTML = html;
+            container.querySelectorAll('.drawer-filter-tag').forEach(function(tag) {
+                tag.addEventListener('click', function() {
+                    worksCurrentCategory = this.getAttribute('data-cat');
+                    worksCurrentPage = 0;
+                    worksFiltered = getWorksFiltered();
+                    renderDrawerGrid();
+                    renderDrawerTags();
+                });
+            });
+        }
+
+        function renderDrawerGrid() {
+            var grid = document.getElementById('drawer-grid');
+            var empty = document.getElementById('drawer-empty');
+            var loadMoreBtn = document.getElementById('drawer-load-more');
+            if (!grid) return;
+
+            var start = worksCurrentPage * WORKS_PAGE_SIZE;
+            var end = start + WORKS_PAGE_SIZE;
+
+            if (worksCurrentPage === 0) {
+                grid.innerHTML = '';
+            }
+
+            var items = worksFiltered.slice(start, end);
+            if (items.length === 0 && worksCurrentPage === 0) {
+                grid.style.display = 'none';
+                empty.style.display = 'block';
+                if (loadMoreBtn) loadMoreBtn.style.display = 'none';
+                return;
+            }
+
+            grid.style.display = 'grid';
+            empty.style.display = 'none';
+
+            var html = '';
+            items.forEach(function(w) {
+                var isVideo = w.videoUrl && w.videoUrl.length > 0;
+                var isArticle = w.type === '公众号运营';
+                var isMini = !!(w.mini_qrcode && (w.link_mini || (w.type || '').indexOf('程序') !== -1));
+                var cardClass = 'drawer-card' + (isVideo && !isMini ? ' is-video' : '') + (isArticle ? ' is-article' : '') + (isMini ? ' is-mini' : '');
+                var thumbImg = w.thumb
+                    ? '<img src="' + w.thumb + '" alt="封面" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">'
+                    : '';
+                html +=
+                    '<div class="' + cardClass + '" data-video="' + (w.videoUrl || '') + '" data-title="' + (w.title || '') + '" data-desc="' + (w.desc || '') + '" data-thumb="' + (w.thumb || '') + '" data-link="' + (w.link_other || '') + '" data-qrcode="' + (w.mini_qrcode || '') + '">' +
+                        '<div class="drawer-card-img">' + thumbImg +
+                            (isVideo && !isMini ? '<div class="play-btn-overlay"><i class="ri-play-fill"></i></div>' : '') +
+                        '</div>' +
+                        '<div class="drawer-card-info">' +
+                            '<h3 class="drawer-card-title">' + w.title + '</h3>' +
+                            '<span class="drawer-card-type">' + w.type + '</span>' +
+                            '<p class="drawer-card-desc">' + (w.desc || '') + '</p>' +
+                        '</div>' +
+                    '</div>';
+            });
+
+            if (worksCurrentPage === 0) {
+                grid.innerHTML = html;
+            } else {
+                grid.insertAdjacentHTML('beforeend', html);
+            }
+
+            grid.querySelectorAll('.drawer-card:not([data-bound])').forEach(function(card) {
+                card.setAttribute('data-bound', '1');
+                // 视频卡片
+                if (card.classList.contains('is-video')) {
+                    card.querySelector('.play-btn-overlay').addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        var videoUrl = card.getAttribute('data-video');
+                        if (videoUrl) openVideoModal(videoUrl);
+                    });
+                }
+                // 文章卡片（公众号运营）
+                if (card.classList.contains('is-article')) {
+                    card.addEventListener('click', function() {
+                        var title = card.getAttribute('data-title');
+                        var desc = card.getAttribute('data-desc');
+                        var thumb = card.getAttribute('data-thumb');
+                        var link = card.getAttribute('data-link');
+                        openArticleModal({ title: title, desc: desc, thumb: thumb, link: link });
+                    });
+                }
+                // 小程序卡片 - 显示太阳码
+                if (card.classList.contains('is-mini')) {
+                    card.addEventListener('click', function() {
+                        var title = card.getAttribute('data-title');
+                        var qrcode = card.getAttribute('data-qrcode');
+                        if (qrcode) openQRCodeModal(title, qrcode);
+                    });
+                }
+                // 其他有外链的卡片
+                var link = card.getAttribute('data-link');
+                if (link && !card.classList.contains('is-video') && !card.classList.contains('is-article') && !card.classList.contains('is-mini')) {
+                    card.addEventListener('click', function() {
+                        window.open(link, '_blank', 'noopener,noreferrer');
+                    });
+                }
+            });
+
+            if (loadMoreBtn) {
+                loadMoreBtn.style.display = (end >= worksFiltered.length) ? 'none' : 'inline-block';
+            }
+        }
+
+        function closeWorksDrawer() {
+            document.getElementById('works-drawer').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // ===== 视频大屏弹窗 =====
+        function openVideoModal(url) {
+            var modal = document.getElementById('video-modal');
+            var player = document.getElementById('video-modal-player');
+            if (!modal || !player) return;
+            player.src = url;
+            modal.classList.add('active');
+            player.play().catch(function() {});
+        }
+
+        function closeVideoModal() {
+            var modal = document.getElementById('video-modal');
+            var player = document.getElementById('video-modal-player');
+            if (modal) modal.classList.remove('active');
+            if (player) {
+                player.pause();
+                player.src = '';
+            }
+        }
+
+        document.getElementById('video-modal-close').addEventListener('click', closeVideoModal);
+        document.getElementById('video-modal-overlay').addEventListener('click', closeVideoModal);
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeVideoModal();
+                closeArticleModal();
+            }
+        });
+
+        // ===== 文章弹窗（公众号运营）=====
+        function openArticleModal(data) {
+            var modal = document.getElementById('article-modal');
+            var body = document.getElementById('article-modal-body');
+            if (!modal || !body) return;
+
+            var coverHtml = data.thumb
+                ? '<img class="article-modal-cover" src="' + data.thumb + '" alt="封面" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><div class="article-modal-cover-placeholder" style="display:none;"><i class="ri-image-line"></i></div>'
+                : '<div class="article-modal-cover-placeholder"><i class="ri-image-line"></i></div>';
+
+            var linkHtml = data.link
+                ? '<a class="article-modal-link" href="' + data.link + '" target="_blank" rel="noopener noreferrer"><i class="ri-external-link-line"></i> 阅读原文</a>'
+                : '';
+
+            body.innerHTML =
+                coverHtml +
+                '<div class="article-modal-body">' +
+                    '<h2 class="article-modal-title">' + (data.title || '') + '</h2>' +
+                    '<p class="article-modal-desc">' + (data.desc || '') + '</p>' +
+                    linkHtml +
+                '</div>' +
+                '<button class="article-modal-close" onclick="closeArticleModal()"><i class="ri-close-line"></i></button>';
+
+            modal.classList.add('active');
+        }
+
+        function closeArticleModal() {
+            var modal = document.getElementById('article-modal');
+            if (modal) modal.classList.remove('active');
+        }
+
+        document.getElementById('article-modal-overlay').addEventListener('click', closeArticleModal);
+
+        document.getElementById('drawer-close').addEventListener('click', closeWorksDrawer);
+        document.getElementById('drawer-overlay').addEventListener('click', closeWorksDrawer);
+        document.getElementById('drawer-load-more').addEventListener('click', function() {
+            worksCurrentPage++;
+            var start = worksCurrentPage * WORKS_PAGE_SIZE;
+            var end = start + WORKS_PAGE_SIZE;
+            var items = worksFiltered.slice(start, end);
+            var grid = document.getElementById('drawer-grid');
+            var loadMoreBtn = document.getElementById('drawer-load-more');
+
+            items.forEach(function(w) {
+                var isVideo = w.videoUrl && w.videoUrl.length > 0;
+                var isArticle = w.type === '公众号运营';
+                var isMini = w.type === '小程序' && w.mini_qrcode;
+                var cardClass = 'drawer-card' + (isVideo && !isMini ? ' is-video' : '') + (isArticle ? ' is-article' : '') + (isMini ? ' is-mini' : '');
+                var thumbImg = w.thumb
+                    ? '<img src="' + w.thumb + '" alt="封面" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">'
+                    : '';
+                var card = document.createElement('div');
+                card.className = cardClass;
+                card.setAttribute('data-video', w.videoUrl || '');
+                card.setAttribute('data-title', w.title || '');
+                card.setAttribute('data-desc', w.desc || '');
+                card.setAttribute('data-thumb', w.thumb || '');
+                card.setAttribute('data-link', w.link_other || '');
+                card.setAttribute('data-qrcode', w.mini_qrcode || '');
+                var playBtnHtml = (isVideo && !isMini) ? '<div class="play-btn-overlay"><i class="ri-play-fill"></i></div>' : '';
+                card.innerHTML =
+                    '<div class="drawer-card-img">' + thumbImg + playBtnHtml + '</div>' +
+                    '<div class="drawer-card-info">' +
+                        '<h3 class="drawer-card-title">' + w.title + '</h3>' +
+                        '<span class="drawer-card-type">' + w.type + '</span>' +
+                        '<p class="drawer-card-desc">' + (w.desc || '') + '</p>' +
+                    '</div>';
+                grid.appendChild(card);
+
+                if (isVideo && !isMini) {
+                    card.querySelector('.play-btn-overlay').addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        openVideoModal(w.videoUrl);
+                    });
+                }
+                if (isArticle) {
+                    card.addEventListener('click', function() {
+                        openArticleModal({ title: w.title, desc: w.desc, thumb: w.thumb, link: w.link_other });
+                    });
+                }
+            });
+
+            if (end >= worksFiltered.length) {
+                loadMoreBtn.style.display = 'none';
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeWorksDrawer();
+        });
+
+        // ===== 主页分类标签点击（混合模式）=====
+        var MAIN_PREVIEW_SIZE = 6; // 主页每分类最多预览 6 个
+
+        function renderMainTags() {
+            var container = document.getElementById('main-filter-tags');
+            if (!container) return;
+            var html = '';
+            WORKS_CATEGORIES.forEach(function(cat) {
+                var active = cat === mainCurrentCategory ? ' active' : '';
+                html += '<div class="filter-tag' + active + '" data-cat="' + cat + '">' + cat + '</div>';
+            });
+            container.innerHTML = html;
+
+            container.querySelectorAll('.filter-tag').forEach(function(tag) {
+                tag.addEventListener('click', function() {
+                    mainCurrentCategory = this.getAttribute('data-cat');
+                    renderMainTags();
+                    renderMainGrid();
+                });
+            });
+        }
+
+        function renderMainGrid() {
+            var grid = document.getElementById('main-works-grid');
+            var moreWrap = document.getElementById('main-more-wrap');
+            if (!grid) return;
+
+            var items = mainCurrentCategory === '全部'
+                ? WORKS_DATA
+                : WORKS_DATA.filter(function(w) { return w.type === mainCurrentCategory; });
+
+            var previewItems = items.slice(0, MAIN_PREVIEW_SIZE);
+            var hasMore = items.length > MAIN_PREVIEW_SIZE;
+
+            grid.innerHTML = previewItems.map(function(w) {
+                var isVideo = w.videoUrl && w.videoUrl.length > 0;
+                var isMini = w.type === '小程序' && w.mini_qrcode;
+                var cardClass = 'work-card' + (isVideo && !isMini ? ' is-video' : '') + (isMini ? ' is-mini' : '');
+                var videoAttr = (isVideo && !isMini) ? ' data-video="' + w.videoUrl + '"' : '';
+                var thumbAttr = w.thumb ? ' data-thumb="' + w.thumb + '"' : '';
+                var qrcodeAttr = isMini ? ' data-qrcode="' + w.mini_qrcode + '"' : '';
+                var playBtnHtml = (isVideo && !isMini) ? '<div class="play-btn-overlay"><i class="ri-play-fill"></i></div>' : '';
+                return '<div class="' + cardClass + '" data-type="' + w.type + '"' + videoAttr + thumbAttr + qrcodeAttr + '>' +
+                    '<div class="work-img-wrap">' +
+                        (w.thumb ? '<img src="' + w.thumb + '" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\'">' : '') +
+                        playBtnHtml +
+                    '</div>' +
+                    '<div class="work-info">' +
+                        '<h3 class="work-title">' + w.title + '</h3>' +
+                        '<span class="work-type">' + w.type + '</span>' +
+                        '<div class="work-desc">' + w.desc + '</div>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+
+            // 绑定视频卡片播放按钮 → 打开中央弹窗播放
+            grid.querySelectorAll('.work-card.is-video').forEach(function(card) {
+                var overlay = card.querySelector('.play-btn-overlay');
+                if (overlay) {
+                    overlay.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        var videoUrl = card.getAttribute('data-video');
+                        if (!videoUrl) return;
+                        openVideoModal(videoUrl);
+                    });
+                }
+            });
+
+            // 绑定小程序卡片点击 → 显示太阳码
+            grid.querySelectorAll('.work-card.is-mini').forEach(function(card) {
+                card.addEventListener('click', function() {
+                    var title = card.querySelector('.work-title')?.textContent || '';
+                    var qrcode = card.getAttribute('data-qrcode');
+                    if (qrcode) openQRCodeModal(title, qrcode);
+                });
+            });
+
+            // 显示/隐藏"查看全部"按钮
+            if (hasMore) {
+                var catLabel = mainCurrentCategory === '全部' ? '' : '「' + mainCurrentCategory + '」';
+                moreWrap.innerHTML =
+                    '<button class="view-all-btn" id="view-all-btn">' +
+                        '<span>查看全部 ' + items.length + ' 个' + catLabel + ' 案例</span>' +
+                        '<i class="ri-arrow-right-s-line"></i>' +
+                    '</button>';
+                document.getElementById('view-all-btn').addEventListener('click', function() {
+                    openWorksDrawer(mainCurrentCategory);
+                });
+            } else {
+                moreWrap.innerHTML = '';
+            }
+        }
+
+        var mainCurrentCategory = '全部';
+
+        async function openWorksDrawer(initCategory) {
+            worksCurrentPage = 0;
+            worksCurrentCategory = initCategory || '全部';
+
+            // 确保 API 数据已加载
+            if (!worksApiLoaded) {
+                await loadWorksFromApi();
+            }
+
+            worksFiltered = getWorksFiltered();
+            renderDrawerTags();
+            renderDrawerGrid();
+            document.getElementById('works-drawer').classList.add('active');
+            document.body.style.overflow = 'hidden';
+
+            // 更新抽屉标题 + 返回按钮
+            var drawerTitle = document.getElementById('drawer-title');
+            var backBtn = document.getElementById('drawer-back-btn');
+            if (worksCurrentCategory !== '全部') {
+                drawerTitle.textContent = worksCurrentCategory;
+                backBtn.style.display = 'flex';
+            } else {
+                drawerTitle.textContent = '全部案例';
+                backBtn.style.display = 'none';
+            }
+        }
+
+        // 抽屉内标签点击 → 更新分类
+        // 抽屉返回按钮 → 返回"全部"
+        document.getElementById('drawer-back-btn').addEventListener('click', function() {
+            worksCurrentCategory = '全部';
+            worksCurrentPage = 0;
+            worksFiltered = getWorksFiltered();
+            renderDrawerTags();
+            renderDrawerGrid();
+            document.getElementById('drawer-title').textContent = '全部案例';
+            document.getElementById('drawer-back-btn').style.display = 'none';
+        });
+
+        // 主页初始化（API 加载后）
+        async function initMainPage() {
+            renderMainTags();
+            renderMainGrid();
+            initInteractiveSection();
+            // 静默预加载 API 数据
+            if (!worksApiLoaded) {
+                try {
+                    await loadWorksFromApi();
+                    renderMainTags();
+                    renderMainGrid();
+                    initInteractiveSection();
+                } catch (e) {
+                    // API 不可用时静默使用演示数据
+                }
+            }
+        }
+
+        // DOM 加载完成后初始化主页
+        document.addEventListener('DOMContentLoaded', function() {
+            initMainPage();
+            initInteractiveSection();
+        });
+
+        // 抽屉关闭时 → 同步主页分类高亮（如果抽屉修改了分类）
+
+        // ===== 互动区 H5/小程序 链接跳转 =====
+        function initInteractiveSection() {
+            var list = document.getElementById('interactive-list');
+            if (!list) return;
+            var items = list.querySelectorAll('.interactive-item');
+            var h5Works = WORKS_DATA.filter(function(w) {
+                return w.type === 'H5互动' && (w.link_other || w.link_mini);
+            });
+            var miniWorks = WORKS_DATA.filter(function(w) {
+                return w.type === '小程序' && (w.link_mini || w.link_other || w.mini_qrcode);
+            });
+            var crmWorks = WORKS_DATA.filter(function(w) {
+                return w.type === 'CRM' && (w.link_other || w.link_mini);
+            });
+            var geoWorks = WORKS_DATA.filter(function(w) {
+                return w.type === 'AI搜索GEO' && (w.link_other || w.link_mini);
+            });
+            var appointmentWorks = WORKS_DATA.filter(function(w) {
+                return w.type === 'H5预约' && (w.link_other || w.link_mini);
+            });
+
+            var linkMap = {
+                0: h5Works[0] ? (h5Works[0].link_mini || h5Works[0].link_other) : '',
+                1: miniWorks[0] ? (miniWorks[0].link_mini || miniWorks[0].link_other) : '',
+                2: crmWorks[0] ? (crmWorks[0].link_other || '') : '',
+                3: geoWorks[0] ? (geoWorks[0].link_other || '') : '',
+                4: appointmentWorks[0] ? (appointmentWorks[0].link_other || appointmentWorks[0].link_mini) : ''
+            };
+            var qrcodeMap = {
+                1: miniWorks[0] ? miniWorks[0].mini_qrcode : ''
+            };
+
+            items.forEach(function(item, i) {
+                var link = linkMap[i];
+                var qrcode = qrcodeMap[i];
+                if (qrcode) {
+                    item.addEventListener('click', function() {
+                        openQRCodeModal(miniWorks[0].title, qrcode);
+                    });
+                } else if (link) {
+                    item.setAttribute('data-link', link);
+                    item.addEventListener('click', function() {
+                        window.open(link, '_blank', 'noopener,noreferrer');
+                    });
+                }
+            });
+        }
+
+        // ===== 小程序太阳码弹窗 =====
+        function openQRCodeModal(title, qrcodeUrl) {
+            var modal = document.getElementById('qrcode-modal');
+            var img = document.getElementById('qrcode-modal-img');
+            var titleEl = document.getElementById('qrcode-modal-title');
+            if (modal && img) {
+                img.src = qrcodeUrl;
+                if (titleEl) titleEl.textContent = title || '小程序';
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeQRCodeModal() {
+            var modal = document.getElementById('qrcode-modal');
+            if (modal) {
+                modal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        }
+
+        (function() {
+            var modal = document.getElementById('qrcode-modal');
+            var closeBtn = document.getElementById('qrcode-modal-close');
+            var overlay = document.getElementById('qrcode-modal-overlay');
+            if (closeBtn) closeBtn.addEventListener('click', closeQRCodeModal);
+            if (overlay) overlay.addEventListener('click', closeQRCodeModal);
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeQRCodeModal();
             });
         })();
 

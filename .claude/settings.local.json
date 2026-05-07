@@ -10,7 +10,8 @@
       "WebFetch(domain:fonts.alibaba.com)",
       "Bash(git commit *)",
       "Bash(node -e ' *)",
-      "Bash(python3 -c ' *)"
+      "Bash(python3 -c ' *)",
+      "Bash(powershell -Command \"\\(Get-Content 'd:\\\\projects\\\\index\\\\Untitled-1.html'\\).Count\")"
     ]
   }
 }
