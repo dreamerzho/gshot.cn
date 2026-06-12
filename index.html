@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>巨象传播 G-SHOT.CN - 房地产新媒体品牌增长服务商</title>
+  <meta name="description" content="巨象传播是杭州据象网络科技有限公司的对外推广名称，专注为地产与城市品牌提供内容创作、新媒体运营、影像制作、H5与小程序数字资产服务。">
+  <meta name="keywords" content="巨象传播,杭州据象网络科技,房地产新媒体,地产短视频,地产小程序,H5互动,品牌增长">
+  <style>
+    :root {
+      --red: #e10c0c;
+      --red-dark: #8d0606;
+      --ink: #050505;
+      --panel: #0d0d0d;
+      --panel-2: #151515;
+      --line: rgba(255,255,255,.12);
+      --line-strong: rgba(225,12,12,.45);
+      --text: #f5f5f5;
+      --muted: #a8a8a8;
+      --subtle: #686868;
+      --white: #fff;
+      --max: 1180px;
+      --font: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--ink);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -2;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(255,255,255,.025) 1px, transparent 1px),
+        #050505;
+      background-size: 96px 96px;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      background:
+        linear-gradient(135deg, rgba(225,12,12,.13), transparent 28%),
+        linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.9) 80%);
+    }
+    img, video { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      height: 76px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      background: rgba(5,5,5,.72);
+      backdrop-filter: blur(18px);
+    }
+    .nav-inner {
+      width: min(var(--max), calc(100% - 40px));
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 150px;
+      font-weight: 800;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line-strong);
+      background: var(--red);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      color: rgba(255,255,255,.78);
+      font-size: 14px;
+    }
+    .nav-links a:hover { color: #fff; }
+    .nav-cta, .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 20px;
+      border: 1px solid var(--line-strong);
+      background: var(--red);
+      color: #fff;
+      cursor: pointer;
+      transition: transform .2s ease, background .2s ease, border-color .2s ease;
+    }
+    .nav-cta:hover, .btn:hover { transform: translateY(-2px); background: #ff1515; }
+    .btn.secondary {
+      background: transparent;
+      border-color: rgba(255,255,255,.22);
+    }
+    .btn.secondary:hover { border-color: var(--red); background: rgba(225,12,12,.12); }
+
+    main { min-height: 100vh; }
+    .section {
+      padding: 112px 0;
+      border-top: 1px solid rgba(255,255,255,.06);
+    }
+    #brands {
+      padding: 48px 0;
+    }
+    .wrap {
+      width: min(var(--max), calc(100% - 40px));
+      margin: 0 auto;
+    }
+    .eyebrow {
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
+      gap: 48px;
+      align-items: end;
+      margin-bottom: 44px;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1 {
+      font-size: 64px;
+      line-height: 1.02;
+      font-weight: 900;
+    }
+    h2 {
+      font-size: 40px;
+      line-height: 1.12;
+      font-weight: 900;
+    }
+    h3 { font-size: 20px; line-height: 1.3; }
+    .lead { color: var(--muted); font-size: 17px; }
+
+    .hero {
+      min-height: 92vh;
+      padding: 116px 0 56px;
+      display: flex;
+      align-items: stretch;
+    }
+    .hero-grid {
+      width: min(var(--max), calc(100% - 40px));
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, .92fr) minmax(420px, 1fr);
+      gap: 42px;
+      align-items: center;
+    }
+    .hero-copy {
+      position: relative;
+      z-index: 2;
+    }
+    .hero-brandline {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      color: var(--muted);
+      margin-bottom: 26px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      background: var(--red);
+      box-shadow: 0 0 0 6px rgba(225,12,12,.16);
+    }
+    .hero h1 span {
+      display: block;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,.68);
+    }
+    .hero-keywords {
+      margin: 28px 0 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .hero-keywords b {
+      padding: 7px 11px;
+      background: rgba(225,12,12,.14);
+      border: 1px solid rgba(225,12,12,.34);
+      color: #fff;
+      font-size: 13px;
+    }
+    .hero-text {
+      max-width: 560px;
+      color: var(--muted);
+      font-size: 18px;
+      margin-bottom: 34px;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+    .hero-media {
+      position: relative;
+      min-height: 600px;
+      border: 1px solid rgba(255,255,255,.14);
+      overflow: hidden;
+      background: #111;
+    }
+    .hero-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(.9) contrast(1.08);
+    }
+    .hero-media::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,.1), rgba(0,0,0,.88));
+      z-index: 1;
+    }
+    .hero-media::after {
+      content: "G-SHOT CASE / IOC";
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      z-index: 2;
+      color: rgba(255,255,255,.72);
+      border: 1px solid rgba(255,255,255,.25);
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(0,0,0,.42);
+    }
+    .metric-row {
+      margin-top: 34px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+    }
+    .metric {
+      padding: 22px 18px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,.025);
+    }
+    .metric strong {
+      display: block;
+      color: #fff;
+      font-size: 28px;
+      line-height: 1;
+    }
+    .metric span {
+      display: block;
+      margin-top: 8px;
+      color: var(--subtle);
+      font-size: 12px;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: .8fr 1.2fr;
+      gap: 54px;
+      align-items: start;
+    }
+    .about-panel {
+      border: 1px solid rgba(255,255,255,.12);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      padding: 32px;
+    }
+    .about-panel p + p { margin-top: 18px; }
+    .values {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .value {
+      min-height: 150px;
+      padding: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+    }
+    .value b {
+      color: var(--red);
+      font-size: 13px;
+    }
+    .value p {
+      color: var(--muted);
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .service {
+      position: relative;
+      min-height: 270px;
+      padding: 26px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .service::before {
+      content: attr(data-index);
+      position: absolute;
+      right: 18px;
+      bottom: -8px;
+      color: rgba(255,255,255,.05);
+      font-size: 88px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .service h3 { margin: 14px 0 12px; }
+    .service ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .service li + li { margin-top: 8px; }
+    .tag {
+      display: inline-flex;
+      border: 1px solid rgba(225,12,12,.34);
+      color: var(--red);
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .model {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+    }
+    .model-step {
+      min-height: 180px;
+      padding: 22px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,.025);
+    }
+    .model-step strong {
+      display: block;
+      color: var(--red);
+      margin-bottom: 18px;
+    }
+    .model-step p { color: var(--muted); font-size: 14px; margin-top: 8px; }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+    .filter-btn {
+      min-height: 36px;
+      padding: 0 14px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .filter-btn.active,
+    .filter-btn:hover {
+      color: #fff;
+      background: var(--red);
+      border-color: var(--red);
+    }
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .work-card {
+      position: relative;
+      min-height: 390px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      overflow: hidden;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .work-image {
+      height: 255px;
+      overflow: hidden;
+      background: #111;
+    }
+    .work-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .55s ease;
+    }
+    .work-card:hover .work-image img { transform: scale(1.045); }
+    .work-body {
+      padding: 18px;
+    }
+    .work-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--subtle);
+      font-size: 12px;
+      margin-bottom: 9px;
+    }
+    .work-title {
+      font-size: 18px;
+      min-height: 48px;
+    }
+    .work-desc {
+      color: var(--muted);
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr .85fr;
+      gap: 18px;
+    }
+    .video-card {
+      position: relative;
+      min-height: 320px;
+      border: 1px solid var(--line);
+      background: #111;
+      overflow: hidden;
+      cursor: pointer;
+      border-radius: 6px;
+      color: #fff;
+      text-align: left;
+      padding: 0;
+    }
+    .video-card:first-child { min-height: 430px; }
+    .video-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      inset: 0;
+      transition: transform .55s ease;
+    }
+    .video-card:hover img { transform: scale(1.04); }
+    .video-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.9));
+    }
+    .video-content {
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      bottom: 22px;
+      z-index: 2;
+    }
+    .play {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      background: var(--red);
+      color: #fff;
+      font-weight: 900;
+      clip-path: polygon(25% 15%, 25% 85%, 82% 50%);
+    }
+    .video-content p {
+      color: rgba(255,255,255,.72);
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    .logo-wall {
+      display: grid;
+      gap: 20px;
+    }
+    .logo-panel {
+      border-top: 1px solid var(--line);
+    }
+    .logo-panel-head {
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 16px 0;
+      color: rgba(255,255,255,.76);
+      font-size: 13px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .logo-panel-head strong {
+      color: #fff;
+      font-size: 16px;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .logo-count {
+      color: var(--subtle);
+      white-space: nowrap;
+    }
+    .logo-grid {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+    }
+    .logo-cell {
+      min-height: 78px;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,.028);
+    }
+    .logo-cell img {
+      display: block;
+      width: 100%;
+      max-width: 104px;
+      height: 42px;
+      object-fit: contain;
+      filter: saturate(.96) contrast(1.03);
+    }
+    .logo-grid.compact .logo-cell.is-overflow {
+      display: none;
+    }
+    .logo-panel-actions {
+      display: flex;
+      justify-content: center;
+      padding-top: 18px;
+    }
+    .logo-toggle {
+      min-height: 42px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 999px;
+      padding: 0 20px;
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 800;
+    }
+    .logo-toggle:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .cta {
+      padding: 108px 0 56px;
+      background:
+        linear-gradient(135deg, rgba(225,12,12,.24), transparent 34%),
+        linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.01));
+      border-top: 1px solid rgba(225,12,12,.32);
+    }
+    .cta-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 48px;
+      align-items: end;
+    }
+    .contact {
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.34);
+      padding: 24px;
+    }
+    .contact p {
+      color: var(--muted);
+      margin-top: 8px;
+      word-break: break-all;
+    }
+    .footer {
+      padding-top: 48px;
+      color: var(--subtle);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(0,0,0,.86);
+    }
+    .modal.open { display: flex; }
+    .modal-panel {
+      width: min(980px, 100%);
+      background: #000;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(255,255,255,.2);
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+      font-size: 24px;
+      line-height: 1;
+    }
+    .modal video {
+      width: 100%;
+      max-height: 72vh;
+      background: #000;
+    }
+    .detail-cover {
+      width: 100%;
+      max-height: 58vh;
+      object-fit: cover;
+      background: #111;
+    }
+    .detail-body {
+      padding: 22px;
+    }
+    .detail-type {
+      display: inline-flex;
+      margin-bottom: 12px;
+      padding: 3px 8px;
+      color: var(--red);
+      border: 1px solid rgba(225,12,12,.34);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .detail-desc {
+      margin-top: 12px;
+      color: var(--muted);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    @media (max-width: 980px) {
+      .nav { height: 68px; }
+      .nav-links a:not(.nav-cta) { display: none; }
+      .hero { padding-top: 92px; }
+      .hero-grid,
+      .section-head,
+      .about-grid,
+      .cta-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-media { min-height: 440px; }
+      h1 { font-size: 46px; }
+      h2 { font-size: 32px; }
+      .service-grid,
+      .work-grid,
+      .video-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .video-card:first-child { grid-column: 1 / -1; }
+      .model { grid-template-columns: repeat(3, 1fr); }
+      .logo-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .wrap, .hero-grid, .nav-inner { width: min(100% - 28px, var(--max)); }
+      .nav-cta { display: none; }
+      .brand small { display: none; }
+      .section { padding: 76px 0; }
+      .hero { min-height: auto; padding-bottom: 34px; }
+      h1 { font-size: 38px; }
+      h2 { font-size: 28px; }
+      .hero-text, .lead { font-size: 15px; }
+      .hero-media { min-height: 360px; }
+      .metric-row,
+      .values,
+      .service-grid,
+      .work-grid,
+      .video-grid,
+      .model {
+        grid-template-columns: 1fr;
+      }
+      .logo-panel-head { align-items: flex-start; flex-direction: column; }
+      .logo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .logo-cell { min-height: 78px; padding: 12px; }
+      .logo-cell img { height: 40px; }
+      .work-card { min-height: auto; }
+      .work-image { height: 230px; }
+      .video-card, .video-card:first-child { min-height: 330px; }
+      .contact { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a href="#top" class="brand" aria-label="巨象传播首页">
+        <span class="brand-mark">G</span>
+        <span>巨象传播<small>G-SHOT.CN</small></span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#about">关于巨象</a>
+        <a href="#services">服务体系</a>
+        <a href="#works">案例作品</a>
+        <a href="#videos">视频作品</a>
+        <a href="#contact" class="nav-cta">预约沟通</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-grid">
+        <div class="hero-copy reveal visible">
+          <div class="hero-brandline"><span class="pulse-dot"></span>杭州据象网络科技有限公司</div>
+          <h1>巨象传播 <span>G-SHOT.CN</span></h1>
+          <div class="hero-keywords">
+            <b>进化</b><b>想象</b><b>价值</b><b>传播</b>
+          </div>
+          <p class="hero-text">用系统化增长能力，帮助地产与城市品牌持续被看见、被理解、被选择。我们把内容、影像、社媒运营与数字化体验整合成可复用的品牌资产。</p>
+          <div class="hero-actions">
+            <a class="btn" href="#works">查看案例</a>
+            <a class="btn secondary" href="#contact">联系合作</a>
+          </div>
+          <div class="metric-row" aria-label="服务数据">
+            <div class="metric"><strong>9年</strong><span>移动互联网经验</span></div>
+            <div class="metric"><strong>8年</strong><span>深耕地产场景</span></div>
+            <div class="metric"><strong>300+</strong><span>项目服务经验</span></div>
+            <div class="metric"><strong>23+</strong><span>城市覆盖</span></div>
+          </div>
+        </div>
+        <div class="hero-media reveal visible">
+          <img src="assets/site/hero-ioc.png" alt="IOC潮鸣样板房实拍案例画面">
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="wrap">
+        <div class="about-grid">
+          <div>
+            <div class="eyebrow">ABOUT JUXIANG</div>
+            <h2>从一次传播，走向长期品牌增长。</h2>
+          </div>
+          <div class="about-panel reveal">
+            <p>巨象传播是杭州据象网络科技有限公司的对外推广名称，专注为品牌提供新媒体增长服务。</p>
+            <p>我们以移动互联网推广经验为底层能力，深耕地产及快消行业场景，提供一站式内容创作、全平台代运营、流量策略顾问、营销应用开发与 AI 搜索 GEO 服务。</p>
+            <p>我们不只是一次性交付的广告供应商，而是陪伴品牌长期进化、持续增长的战略型合作伙伴。</p>
+          </div>
+        </div>
+        <div class="values" style="margin-top: 22px;">
+          <div class="value reveal"><b>01 EVOLUTION</b><h3>进化</h3><p>从单点传播执行，走向长期增长系统。</p></div>
+          <div class="value reveal"><b>02 IMAGINATION</b><h3>想象</h3><p>用创意建立差异化表达，让内容成为可记忆资产。</p></div>
+          <div class="value reveal"><b>03 VALUE</b><h3>价值</h3><p>帮助品牌形成认知、认同与溢价积累。</p></div>
+          <div class="value reveal"><b>04 AMPLIFICATION</b><h3>传播</h3><p>让好内容被看见、被相信、被转化。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="services">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">SERVICE SYSTEM</div>
+            <h2>四大服务模型</h2>
+          </div>
+          <p class="lead">围绕品牌、内容、流量与数字资产，构建可持续增长的服务系统。页面表达更克制，重点让真实作品承载审美判断。</p>
+        </div>
+        <div class="service-grid">
+          <article class="service reveal" data-index="01">
+            <span class="tag">STRATEGY</span>
+            <h3>品牌战略</h3>
+            <ul><li>品牌定位</li><li>年度传播策略</li><li>项目表达系统</li><li>城市价值包装</li></ul>
+          </article>
+          <article class="service reveal" data-index="02">
+            <span class="tag">CONTENT</span>
+            <h3>内容增长</h3>
+            <ul><li>公众号矩阵</li><li>小红书种草</li><li>抖音短视频</li><li>视频号内容</li></ul>
+          </article>
+          <article class="service reveal" data-index="03">
+            <span class="tag">FILM</span>
+            <h3>影像制作</h3>
+            <ul><li>品牌宣传片</li><li>项目短片</li><li>样板房实拍</li><li>MG / C4D / 三维</li></ul>
+          </article>
+          <article class="service reveal" data-index="04">
+            <span class="tag">DIGITAL</span>
+            <h3>数字资产</h3>
+            <ul><li>H5互动</li><li>小程序</li><li>AI搜索GEO</li><li>内容资产库</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">GROWTH MODEL</div>
+            <h2>城市项目增长链路</h2>
+          </div>
+          <p class="lead">从内容触达、品牌信任到销售转化与复购传播，让每一次内容动作进入更完整的增长路径。</p>
+        </div>
+        <div class="model">
+          <div class="model-step reveal"><strong>01</strong><h3>认知</h3><p>内容曝光<br>城市触达</p></div>
+          <div class="model-step reveal"><strong>02</strong><h3>兴趣</h3><p>卖点种草<br>场景吸引</p></div>
+          <div class="model-step reveal"><strong>03</strong><h3>信任</h3><p>口碑背书<br>品牌认同</p></div>
+          <div class="model-step reveal"><strong>04</strong><h3>到访</h3><p>线索留资<br>到访转化</p></div>
+          <div class="model-step reveal"><strong>05</strong><h3>成交</h3><p>销售促进<br>决策成交</p></div>
+          <div class="model-step reveal"><strong>06</strong><h3>沉淀</h3><p>内容复用<br>用户资产</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="works">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">SELECTED WORKS</div>
+            <h2>作品，让价值被看见</h2>
+          </div>
+          <p class="lead">精选来自小程序与后台的真实案例素材，覆盖小程序、H5互动、视频、活动视觉与品牌内容。</p>
+        </div>
+        <div class="filter-bar" id="filters" aria-label="案例筛选"></div>
+        <div class="work-grid" id="work-grid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="videos">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">VIDEO WORKS</div>
+            <h2>让内容自己说话</h2>
+          </div>
+          <p class="lead">保留少量真实视频用于官网预览，部署包轻量，仍能展示影像制作和节点传播能力。</p>
+        </div>
+        <div class="video-grid">
+          <button class="video-card reveal" data-video="assets/site/video-junnan-delivery.mp4" data-title="中天·珺楠府交付">
+            <img src="assets/site/case-junnan-delivery.png" alt="中天珺楠府交付视频封面">
+            <span class="video-content"><span class="play"></span><h3>中天·珺楠府交付</h3><p>交付节点影像内容</p></span>
+          </button>
+          <button class="video-card reveal" data-video="assets/site/video-yuncui-landscape.mp4" data-title="云翠金澜府景观设计师">
+            <img src="assets/site/case-huyan-launch.png" alt="云翠金澜府视频封面">
+            <span class="video-content"><span class="play"></span><h3>云翠金澜府景观设计师</h3><p>项目价值访谈表达</p></span>
+          </button>
+          <button class="video-card reveal" data-video="assets/site/video-zhongliang-stopmotion.mp4" data-title="中梁定格动画片">
+            <img src="assets/site/case-zhongtian-motion.png" alt="中梁定格动画片视频封面">
+            <span class="video-content"><span class="play"></span><h3>中梁定格动画片</h3><p>创意动效内容</p></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="brands">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">CLIENT MATRIX</div>
+            <h2>合作品牌与项目</h2>
+          </div>
+          <p class="lead">真实案例素材覆盖多家地产与城市生活品牌，官网现阶段以品牌与项目 Logo 矩阵呈现合作背书。</p>
+        </div>
+        <div class="logo-wall reveal">
+          <div class="logo-panel">
+            <div class="logo-panel-head">
+              <strong>品牌 Logo</strong>
+              <span class="logo-count" id="brand-logo-count"></span>
+            </div>
+            <div class="logo-grid compact" id="brand-logo-grid" aria-label="合作品牌 Logo"></div>
+            <div class="logo-panel-actions">
+              <button class="logo-toggle" id="brand-logo-toggle" type="button" aria-expanded="false">展开全部品牌 Logo</button>
+            </div>
+          </div>
+          <div class="logo-panel">
+            <div class="logo-panel-head">
+              <strong>项目 Logo</strong>
+              <span class="logo-count" id="project-logo-count"></span>
+            </div>
+            <div class="logo-grid compact" id="project-logo-grid" aria-label="合作项目 Logo"></div>
+            <div class="logo-panel-actions">
+              <button class="logo-toggle" id="project-logo-toggle" type="button" aria-expanded="false">展开全部项目 Logo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" id="contact">
+      <div class="wrap">
+        <div class="cta-grid">
+          <div>
+            <div class="eyebrow">CONTACT</div>
+            <h2>让品牌持续进化</h2>
+            <p class="lead" style="margin-top: 18px;">与巨象传播一起，建立属于你的品牌增长系统。</p>
+            <div class="hero-actions" style="margin-top: 28px;">
+              <a class="btn" href="tel:18612708681">电话沟通</a>
+              <a class="btn secondary" href="mailto:172388733@qq.com">发送邮件</a>
+            </div>
+          </div>
+          <div class="contact">
+            <h3>巨象传播 / G-SHOT.CN</h3>
+            <p>杭州据象网络科技有限公司</p>
+            <p>18612708681</p>
+            <p>172388733@qq.com</p>
+            <p>杭州市拱墅区招商网谷10-1003</p>
+          </div>
+        </div>
+        <footer class="footer">
+          <span>© 2017 杭州据象网络科技有限公司. All Rights Reserved.</span>
+          <span>G-SHOT.CN / Brand New Media Growth Partner</span>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="video-modal" aria-hidden="true">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <strong id="modal-title">视频作品</strong>
+        <button class="modal-close" id="modal-close" aria-label="关闭视频">×</button>
+      </div>
+      <video id="modal-video" controls playsinline></video>
+    </div>
+  </div>
+
+  <div class="modal" id="detail-modal" aria-hidden="true">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <strong id="detail-heading">案例详情</strong>
+        <button class="modal-close" id="detail-close" aria-label="关闭案例详情">×</button>
+      </div>
+      <img class="detail-cover" id="detail-cover" alt="">
+      <div class="detail-body">
+        <span class="detail-type" id="detail-type"></span>
+        <h3 id="detail-title"></h3>
+        <p class="detail-desc" id="detail-desc"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const brandLogoSources = Array.from({ length: 38 }, (_, index) => `assets/site/logos/2606/brands/brand-${String(index + 1).padStart(3, "0")}.jpg`);
+    const projectLogoSources = Array.from({ length: 111 }, (_, index) => `assets/site/logos/2606/projects/project-${String(index + 1).padStart(3, "0")}.jpg`);
+    const brandPreviewCount = 10;
+    const projectPreviewCount = 20;
+
+    function renderLogoGrid(gridId, sources, altPrefix, previewCount) {
+      const grid = document.getElementById(gridId);
+      if (!grid) return;
+      grid.innerHTML = sources.map((src, index) => `
+        <div class="logo-cell ${index >= previewCount ? "is-overflow" : ""}">
+          <img src="${src}" alt="${altPrefix} ${String(index + 1).padStart(2, "0")}" loading="lazy">
+        </div>
+      `).join("");
+    }
+
+    function setupLogoToggle({ gridId, buttonId, countId, sources, label, previewCount }) {
+      const grid = document.getElementById(gridId);
+      const button = document.getElementById(buttonId);
+      const count = document.getElementById(countId);
+      if (!grid || !button) return;
+
+      function sync(isExpanded) {
+        button.setAttribute("aria-expanded", String(isExpanded));
+        button.textContent = isExpanded ? `收起${label} Logo` : `展开全部${label} Logo`;
+        if (count) {
+          count.textContent = isExpanded
+            ? `${sources.length} 个`
+            : `预览 ${Math.min(previewCount, sources.length)} / ${sources.length} 个`;
+        }
+      }
+
+      sync(false);
+      button.addEventListener("click", () => {
+        const isExpanded = !grid.classList.toggle("compact");
+        sync(isExpanded);
+      });
+    }
+
+    renderLogoGrid("brand-logo-grid", brandLogoSources, "合作品牌 Logo", brandPreviewCount);
+    renderLogoGrid("project-logo-grid", projectLogoSources, "合作项目 Logo", projectPreviewCount);
+    setupLogoToggle({ gridId: "brand-logo-grid", buttonId: "brand-logo-toggle", countId: "brand-logo-count", sources: brandLogoSources, label: "品牌", previewCount: brandPreviewCount });
+    setupLogoToggle({ gridId: "project-logo-grid", buttonId: "project-logo-toggle", countId: "project-logo-count", sources: projectLogoSources, label: "项目", previewCount: projectPreviewCount });
+
+    const works = [
+      { title: "瑞CLUB｜以瑞系尊享 致塔尖人物", type: "小程序", capability: "高端圈层 / 会员体验", img: "assets/site/case-rui-club.jpeg", desc: "以高端视觉语言承接圈层运营与项目价值表达。" },
+      { title: "南京香港置地城市艺术节", type: "H5互动", capability: "城市活动 / 互动传播", img: "assets/site/case-hongkong-land-art.png", desc: "将城市活动内容转化为可体验、可传播的线上触点。" },
+      { title: "元社CLUB", type: "H5互动", capability: "社群资产 / 项目会所", img: "assets/site/case-yuanshe-club.png", desc: "围绕会所生活方式建立线上内容入口。" },
+      { title: "滨江建杭上品荟", type: "小程序", capability: "项目展示 / 用户承接", img: "assets/site/case-jianhang.jpeg", desc: "让项目浏览、活动与咨询承接沉淀为数字资产。" },
+      { title: "中天有度生活实拍手绘动效", type: "视频", capability: "实拍手绘 / 动效表达", img: "assets/site/case-zhongtian-motion.png", desc: "用手绘动效叠加实景影像，强化生活场景记忆点。" },
+      { title: "中天·珺楠府交付", type: "视频", capability: "交付实拍 / 节点传播", img: "assets/site/case-junnan-delivery.png", desc: "围绕交付节点建立品牌口碑与业主情绪表达。" },
+      { title: "招商南京品牌片", type: "视频", capability: "品牌片 / 城市叙事", img: "assets/site/case-cmhk-brand.png", desc: "以影像叙事构建品牌在城市语境中的辨识度。" },
+      { title: "南京龙湖六大新品发布会", type: "活动传播", capability: "发布会 / 整合传播", img: "assets/site/case-longfor-launch.png", desc: "从发布节点到内容扩散，形成阶段性品牌声量。" },
+      { title: "招商·湖岩臻品府案名发布", type: "视频", capability: "案名发布 / 氛围片", img: "assets/site/case-huyan-launch.png", desc: "用短视频承接案名发布的审美调性与传播节奏。" },
+      { title: "香港置地活动视觉", type: "活动传播", capability: "活动海报 / 节点内容", img: "assets/site/case-hongkong-land-event.gif", desc: "面向节点活动的系列化视觉与社媒内容表达。" },
+      { title: "绿城新年邮局", type: "IP打造", capability: "节日内容 / IP视觉", img: "assets/site/case-greentown-post.gif", desc: "以节日内容包装品牌温度，提升社交传播识别度。" },
+      { title: "和平德信中心", type: "品牌视觉", capability: "商业项目 / 视觉包装", img: "assets/site/case-dexin.jpeg", desc: "面向商业项目的视觉资产和内容包装。" }
+    ];
+
+    const categories = ["全部", "小程序", "H5互动", "视频", "活动传播", "IP打造", "品牌视觉"];
+    const filters = document.getElementById("filters");
+    const grid = document.getElementById("work-grid");
+
+    function renderFilters(active = "全部") {
+      filters.innerHTML = categories.map(cat => (
+        `<button class="filter-btn ${cat === active ? "active" : ""}" data-cat="${cat}">${cat}</button>`
+      )).join("");
+    }
+
+    function renderWorks(active = "全部") {
+      const list = active === "全部" ? works : works.filter(item => item.type === active);
+      grid.innerHTML = list.map((item, index) => `
+        <article class="work-card reveal visible" tabindex="0" data-index="${works.indexOf(item)}">
+          <div class="work-image"><img src="${item.img}" alt="${item.title}案例封面" loading="lazy"></div>
+          <div class="work-body">
+            <div class="work-meta"><span>${item.type}</span><span>${item.capability}</span></div>
+            <h3 class="work-title">${item.title}</h3>
+            <p class="work-desc">${item.desc}</p>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    filters.addEventListener("click", event => {
+      const btn = event.target.closest(".filter-btn");
+      if (!btn) return;
+      const cat = btn.dataset.cat;
+      renderFilters(cat);
+      renderWorks(cat);
+    });
+
+    renderFilters();
+    renderWorks();
+
+    const modal = document.getElementById("video-modal");
+    const modalVideo = document.getElementById("modal-video");
+    const modalTitle = document.getElementById("modal-title");
+    const closeBtn = document.getElementById("modal-close");
+    const detailModal = document.getElementById("detail-modal");
+    const detailClose = document.getElementById("detail-close");
+
+    function openDetail(item) {
+      if (!item) return;
+      document.getElementById("detail-heading").textContent = item.title;
+      document.getElementById("detail-cover").src = item.img;
+      document.getElementById("detail-cover").alt = item.title + "案例封面";
+      document.getElementById("detail-type").textContent = item.type + " / " + item.capability;
+      document.getElementById("detail-title").textContent = item.title;
+      document.getElementById("detail-desc").textContent = item.desc;
+      detailModal.classList.add("open");
+      detailModal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeDetail() {
+      detailModal.classList.remove("open");
+      detailModal.setAttribute("aria-hidden", "true");
+    }
+
+    grid.addEventListener("click", event => {
+      const card = event.target.closest(".work-card");
+      if (!card) return;
+      openDetail(works[Number(card.dataset.index)]);
+    });
+    grid.addEventListener("keydown", event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const card = event.target.closest(".work-card");
+      if (!card) return;
+      event.preventDefault();
+      openDetail(works[Number(card.dataset.index)]);
+    });
+
+    document.querySelectorAll(".video-card").forEach(card => {
+      card.addEventListener("click", () => {
+        modalTitle.textContent = card.dataset.title || "视频作品";
+        modalVideo.src = card.dataset.video;
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+        modalVideo.play().catch(() => {});
+      });
+    });
+
+    function closeModal() {
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+      modalVideo.pause();
+      modalVideo.removeAttribute("src");
+      modalVideo.load();
+    }
+
+    closeBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", event => {
+      if (event.target === modal) closeModal();
+    });
+    detailClose.addEventListener("click", closeDetail);
+    detailModal.addEventListener("click", event => {
+      if (event.target === detailModal) closeDetail();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && modal.classList.contains("open")) closeModal();
+      if (event.key === "Escape" && detailModal.classList.contains("open")) closeDetail();
+    });
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: .12 });
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>

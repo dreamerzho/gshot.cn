@@ -622,22 +622,20 @@
                         <input type="text" id="f-title" placeholder="例如：某标杆房企年度品牌战役" required>
                     </div>
 
+                    <div class="form-field full">
+                        <label>对应项目</label>
+                        <input type="text" id="f-project_name" placeholder="例如：香港置地 / 建杭上品 / 绿城房屋4S">
+                    </div>
+
                     <!-- 分类 -->
                     <div class="form-field">
                         <label>案例分类</label>
                         <select id="f-type">
-                            <option value="品牌战略">品牌战略</option>
-                            <option value="公众号运营">公众号运营</option>
-                            <option value="短视频">短视频</option>
-                            <option value="小红书">小红书</option>
-                            <option value="抖音">抖音</option>
-                            <option value="H5互动">H5互动</option>
-                            <option value="H5预约">H5预约</option>
-                            <option value="小程序">小程序</option>
-                            <option value="CRM">CRM</option>
-                            <option value="AI搜索GEO">AI搜索GEO</option>
-                            <option value="活动传播">活动传播</option>
-                            <option value="IP打造">IP打造</option>
+                            <option value="互动开发">互动开发</option>
+                            <option value="视觉设计">视觉设计</option>
+                            <option value="IP插画">IP插画</option>
+                            <option value="视频影像">视频影像</option>
+                            <option value="内容推文">内容推文</option>
                         </select>
                     </div>
 
@@ -735,6 +733,10 @@
                             </div>
                         </div>
                     </div>
+
+                    <input type="hidden" id="f-source_table">
+                    <input type="hidden" id="f-source_id">
+                    <input type="hidden" id="f-source_meta">
                 </div>
             </form>
         </div>
@@ -866,6 +868,16 @@
         document.getElementById('loading-mask').classList.remove('hidden');
     }
 
+    function escapeHtml(value) {
+        return String(value || '').replace(/[&<>"']/g, function(ch) {
+            return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch];
+        });
+    }
+
+    function escapeAttr(value) {
+        return escapeHtml(value);
+    }
+
     function hideLoading() {
         document.getElementById('loading-mask').classList.add('hidden');
     }
@@ -887,6 +899,12 @@
         if (el) el.style[prop] = value;
     }
 
+    function mediaUrl(url) {
+        if (!url) return '';
+        if (/^https?:\/\//i.test(url) || /^data:/i.test(url)) return url;
+        return API_BASE + url;
+    }
+
     function resetUploadPreviews() {
         setStyleIfExists('thumb-preview', 'display', 'none');
         setIfExists('thumb-preview', 'src', '');
@@ -902,6 +920,10 @@
         setIfExists('qrcode-preview-name', 'textContent', '');
         setStyleIfExists('qrcode-placeholder', 'display', '');
         setIfExists('f-mini_qrcode', 'value', '');
+        setIfExists('f-project_name', 'value', '');
+        setIfExists('f-source_table', 'value', '');
+        setIfExists('f-source_id', 'value', '');
+        setIfExists('f-source_meta', 'value', '');
     }
 
     // ===== 数据加载 =====
@@ -964,7 +986,7 @@
         empty.style.display = 'none';
         list.innerHTML = works.map(function(w) {
             var thumbHtml = w.thumb_url
-                ? '<img class="work-thumb" src="' + w.thumb_url + '" alt="封面" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'
+                ? '<img class="work-thumb" src="' + escapeAttr(w.thumb_url) + '" alt="封面" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'
                   + '<div class="work-thumb-placeholder" style="display:none;"><i class="ri-image-line"></i></div>'
                 : '<div class="work-thumb-placeholder"><i class="ri-image-line"></i></div>';
 
@@ -977,7 +999,7 @@
             else              linksHtml += '<i class="ri-tiktok-fill link-icon" title="抖音"></i>';
             if (w.link_mini)   linksHtml += '<i class="ri-apps-fill link-icon has-link" title="小程序"></i>';
             else              linksHtml += '<i class="ri-apps-fill link-icon" title="小程序"></i>';
-            if (w.link_other)  linksHtml += '<i class="ri-link link-icon has-link" title="' + (w.link_name||'外链') + '"></i>';
+            if (w.link_other)  linksHtml += '<i class="ri-link link-icon has-link" title="' + escapeAttr(w.link_name||'外链') + '"></i>';
             else              linksHtml += '<i class="ri-link link-icon" title="外链"></i>';
 
             var videoBadge = w.video_url ? '<span class="work-type-badge" style="background:rgba(76,175,80,0.15);color:#4CAF50;">有视频</span>' : '';
@@ -985,16 +1007,17 @@
             return '<div class="work-row">' +
                 thumbHtml +
                 '<div class="work-info">' +
-                    '<div class="work-title">' + w.title + '</div>' +
+                    '<div class="work-title">' + escapeHtml(w.title) + '</div>' +
+                    (w.project_name ? '<div class="work-meta" style="margin-top:4px;color:var(--gray-400);">项目：' + escapeHtml(w.project_name) + '</div>' : '') +
                     '<div class="work-meta">' +
-                        '<span class="work-type-badge">' + w.type + '</span>' +
+                        '<span class="work-type-badge">' + escapeHtml(w.type) + '</span>' +
                         videoBadge +
                         '<div class="work-links-icons">' + linksHtml + '</div>' +
                     '</div>' +
                 '</div>' +
                 '<div class="work-actions">' +
-                    '<button class="btn-icon" title="编辑" onclick="openEditModal(\'' + w.id + '\')"><i class="ri-edit-2-line"></i></button>' +
-                    '<button class="btn-icon danger" title="删除" onclick="deleteWork(\'' + w.id + '\', \'' + w.title.replace(/'/g, "\\'") + '\')"><i class="ri-delete-bin-line"></i></button>' +
+                    '<button class="btn-icon" title="编辑" onclick="openEditModal(\'' + escapeAttr(w.id) + '\')"><i class="ri-edit-2-line"></i></button>' +
+                    '<button class="btn-icon danger" title="删除" onclick="deleteWork(\'' + escapeAttr(w.id) + '\', \'' + escapeAttr(w.title).replace(/'/g, "\\'") + '\')"><i class="ri-delete-bin-line"></i></button>' +
                 '</div>' +
             '</div>';
         }).join('');
@@ -1029,10 +1052,14 @@
             document.getElementById('f-link_other').value = w.link_other || '';
             document.getElementById('f-link_name').value = w.link_name || '';
             document.getElementById('f-mini_qrcode').value = w.mini_qrcode || '';
+            document.getElementById('f-project_name').value = w.project_name || '';
+            document.getElementById('f-source_table').value = w.source_table || '';
+            document.getElementById('f-source_id').value = w.source_id || '';
+            document.getElementById('f-source_meta').value = w.source_meta || '';
 
             if (w.thumb_url) {
                 var preview = document.getElementById('thumb-preview');
-                preview.src = apiHost + w.thumb_url;
+                preview.src = mediaUrl(w.thumb_url);
                 preview.style.display = 'block';
             }
             if (w.video_url) {
@@ -1040,7 +1067,7 @@
                 var vp = document.getElementById('video-preview');
                 var vn = document.getElementById('video-preview-name');
                 var ph = document.getElementById('video-placeholder');
-                vp.src = apiHost + w.video_url;
+                vp.src = mediaUrl(w.video_url);
                 vn.textContent = w.video_url.split('/').pop();
                 vpWrap.style.display = 'block';
                 if (ph) ph.style.display = 'none';
@@ -1050,7 +1077,7 @@
                 var qp = document.getElementById('qrcode-preview');
                 var qn = document.getElementById('qrcode-preview-name');
                 var qph = document.getElementById('qrcode-placeholder');
-                qp.src = apiHost + w.mini_qrcode;
+                qp.src = mediaUrl(w.mini_qrcode);
                 qn.textContent = w.mini_qrcode.split('/').pop();
                 qpWrap.style.display = 'block';
                 if (qph) qph.style.display = 'none';
@@ -1199,7 +1226,11 @@
             link_mini: document.getElementById('f-link_mini').value,
             link_other: document.getElementById('f-link_other').value,
             link_name: document.getElementById('f-link_name').value,
-            mini_qrcode: document.getElementById('f-mini_qrcode').value
+            mini_qrcode: document.getElementById('f-mini_qrcode').value,
+            project_name: document.getElementById('f-project_name').value,
+            source_table: document.getElementById('f-source_table').value,
+            source_id: document.getElementById('f-source_id').value,
+            source_meta: document.getElementById('f-source_meta').value
         };
 
         if (!payload.title) {

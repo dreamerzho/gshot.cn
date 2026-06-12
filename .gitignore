@@ -7,3 +7,13 @@ admin/uploads/
 
 # Generated offline export.
 offline-demo/
+
+# Large local source/material archives used only during migration.
+outputs/
+2606logo合集/
+小程序/
+小程序源码/
+*.rar
+uploads/
+assets/site/logos/projects/aux.png
+assets/site/logos/projects/aux-logo.png

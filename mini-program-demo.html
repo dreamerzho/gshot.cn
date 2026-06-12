@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小程序源码预览 - 据象网络科技</title>
+    <style>
+        :root {
+            --bg: #050505;
+            --panel: #111116;
+            --line: rgba(255,255,255,.12);
+            --text: #f8f8f8;
+            --muted: rgba(248,248,248,.62);
+            --red: #ff2b2b;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background:
+                radial-gradient(circle at 14% 8%, rgba(255, 43, 43, .16), transparent 28%),
+                linear-gradient(180deg, #050505, #101015);
+            color: var(--text);
+        }
+
+        .shell {
+            width: min(1240px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 36px 0 54px;
+            display: grid;
+            grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
+            gap: 52px;
+            align-items: start;
+        }
+
+        .phone {
+            width: min(390px, 100%);
+            margin: 0 auto;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, .18);
+            border-radius: 38px;
+            background: linear-gradient(160deg, #202027, #070708 48%, #15151b);
+            box-shadow: 0 30px 90px rgba(0, 0, 0, .48), 0 0 0 1px rgba(255, 43, 43, .18);
+            position: sticky;
+            top: 24px;
+        }
+
+        .screen {
+            overflow: hidden;
+            height: 760px;
+            border-radius: 30px;
+            background: #ededed;
+            color: #111;
+            position: relative;
+        }
+
+        .status {
+            height: 36px;
+            padding: 10px 20px 0;
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 700;
+            background: #fff;
+        }
+
+        .nav {
+            height: 48px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 16px;
+            background: #fff;
+            border-bottom: 1px solid rgba(0, 0, 0, .06);
+        }
+
+        .back { font-size: 24px; line-height: 1; }
+        .nav-title { font-size: 15px; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .capsule { margin-left: auto; width: 72px; height: 28px; border: 1px solid rgba(0,0,0,.12); border-radius: 999px; display: flex; align-items: center; justify-content: space-around; color: #555; }
+
+        .source-frame {
+            width: 100%;
+            height: calc(100% - 84px);
+            border: 0;
+            background: #ededed;
+            display: block;
+        }
+
+        .content h1 {
+            margin: 0 0 18px;
+            font-size: clamp(34px, 5vw, 68px);
+            line-height: .98;
+            letter-spacing: 0;
+        }
+
+        .eyebrow {
+            width: fit-content;
+            margin-bottom: 18px;
+            padding: 7px 11px;
+            border: 1px solid rgba(255, 43, 43, .55);
+            color: #ff6b6b;
+            font-size: 12px;
+        }
+
+        .content p {
+            max-width: 660px;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.85;
+        }
+
+        .meta {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin: 28px 0;
+        }
+
+        .meta-card {
+            padding: 15px;
+            border: 1px solid var(--line);
+            background: rgba(255,255,255,.035);
+            border-radius: 8px;
+        }
+
+        .meta-card span {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .meta-card strong {
+            display: block;
+            overflow-wrap: anywhere;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .page-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 18px 0 26px;
+            align-items: center;
+        }
+
+        .page-list-label {
+            width: 100%;
+            color: var(--muted);
+            font-size: 12px;
+            letter-spacing: 0;
+        }
+
+        .page-btn {
+            border: 1px solid rgba(255,255,255,.16);
+            background: rgba(255,255,255,.04);
+            color: rgba(255,255,255,.78);
+            min-height: 36px;
+            padding: 0 13px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .page-btn.active {
+            border-color: var(--red);
+            background: rgba(255,43,43,.18);
+            color: #fff;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: 0 18px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, .2);
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .btn.primary {
+            border-color: var(--red);
+            background: var(--red);
+        }
+
+        .notice {
+            margin-top: 18px;
+            color: rgba(255,255,255,.48);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .error {
+            width: min(680px, calc(100% - 40px));
+            margin: 80px auto;
+            padding: 28px;
+            border: 1px solid rgba(255, 43, 43, .4);
+            background: rgba(255, 43, 43, .08);
+            border-radius: 8px;
+        }
+
+        @media (max-width: 900px) {
+            .shell {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+
+            .content { order: -1; }
+            .phone { position: static; }
+            .screen { height: 690px; }
+            .meta { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <main id="app" class="shell" hidden>
+        <section class="phone" aria-label="小程序源码预览">
+            <div class="screen">
+                <div class="status"><span>9:41</span><span>5G 100%</span></div>
+                <div class="nav">
+                    <span class="back">‹</span>
+                    <span id="mini-nav-title" class="nav-title"></span>
+                    <span class="capsule"><span>· · ·</span><span>○</span></span>
+                </div>
+                <iframe id="source-frame" class="source-frame" title="小程序源码结构预览" sandbox="allow-same-origin allow-scripts"></iframe>
+            </div>
+        </section>
+
+        <section class="content">
+            <div class="eyebrow">SOURCE-BASED MINI PROGRAM PREVIEW</div>
+            <h1 id="page-title"></h1>
+            <p id="page-desc"></p>
+            <div class="meta">
+                <div class="meta-card"><span>官网案例</span><strong id="work-title"></strong></div>
+                <div class="meta-card"><span>匹配工程</span><strong id="source-project"></strong></div>
+                <div class="meta-card"><span>小程序 AppID</span><strong id="mini-appid"></strong></div>
+                <div class="meta-card"><span>当前页面</span><strong id="mini-path"></strong></div>
+            </div>
+            <div id="page-list" class="page-list" hidden></div>
+            <div class="btn-row">
+                <a class="btn primary" href="index-original-style.html#works">返回案例</a>
+            </div>
+            <div class="notice">该预览由本地小程序源码和原始 OSS/本地素材模拟生成，用于官网展示历史界面结构，不会修改原小程序，也不依赖过期的小程序线上访问状态。</div>
+        </section>
+    </main>
+
+    <div id="error" class="error" hidden>
+        <h1>未找到可预览的小程序源码</h1>
+        <p id="error-text">请确认该案例的 AppID 与本地源码工程匹配。</p>
+    </div>
+
+    <script src="/assets/miniprogram-demos/wan-ke-kun-wu-renderer.js"></script>
+    <script src="/assets/miniprogram-demos/jing-shun-yin-pu-renderer.js"></script>
+    <script>
+        var state = {
+            work: null,
+            meta: null,
+            sourceIndex: null,
+            project: null,
+            activePage: ''
+        };
+
+        window.addEventListener('message', function(event) {
+            var data = event.data || {};
+            if (!data || data.type !== 'mini-demo-route') return;
+            if (data.path) {
+                state.activePage = data.path;
+                setText('mini-path', data.path);
+                renderPageList();
+            }
+            if (data.title) setText('mini-nav-title', data.title);
+        });
+
+        function getParam(name) {
+            return new URLSearchParams(location.search).get(name) || '';
+        }
+
+        function parseMeta(value) {
+            try { return value ? JSON.parse(value) : {}; } catch (_) { return {}; }
+        }
+
+        function setText(id, value) {
+            var el = document.getElementById(id);
+            if (el) el.textContent = value || '未记录';
+        }
+
+        function safeUrl(url) {
+            return /^https?:\/\//i.test(url || '') || /^\//.test(url || '') ? url : '';
+        }
+
+        function pickWork(works) {
+            var sourceTable = getParam('source_table');
+            var sourceId = getParam('source_id');
+            var workId = getParam('work');
+            return works.find(function(item) {
+                if (workId && item.id === workId) return true;
+                return item.source_table === sourceTable && String(item.source_id) === String(sourceId);
+            });
+        }
+
+        function findProject(sourceIndex, meta, work) {
+            var appid = meta.raw_appid || '';
+            var projectName = sourceIndex.byAppid && sourceIndex.byAppid[appid];
+            if (projectName) {
+                return sourceIndex.projects.find(function(project) { return project.name === projectName; }) || null;
+            }
+            return sourceIndex.projects.find(function(project) {
+                return work.title && project.name.indexOf(work.title.replace(/小程序|CLUB|会/g, '').trim()) !== -1;
+            }) || null;
+        }
+
+        function choosePage(project, preferredPath) {
+            if (!project || !project.pagesData) return '';
+            if (preferredPath && project.pagesData[preferredPath]) return preferredPath;
+            if (project.pagesData['pages/index/index']) return 'pages/index/index';
+            return Object.keys(project.pagesData)[0] || '';
+        }
+
+        function escapeHtml(value) {
+            return String(value || '').replace(/[&<>"']/g, function(ch) {
+                return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch];
+            });
+        }
+
+        function isBaiNianCuiLiProject(project) {
+            return project && (project.appid === 'wx85e7ffbd251c1f99' || /百年翠丽|baiNianCuiLI/i.test(project.name || ''));
+        }
+
+        function renderBaiNianCuiLiPage(pagePath) {
+            var project = state.project;
+            if (!project) return;
+            state.activePage = pagePath || 'pages/index/index';
+
+            var stores = [
+                {
+                    id: 0,
+                    title: '红星全球家居1号展厅',
+                    titleTxt: ['西湖区古墩路 888 号', '红星美凯龙浙江全球家居 1号店', '一楼 A8038-A8053'],
+                    textTim: ['营业时间：周一至周日  9:00-17:30'],
+                    tel: ['0571-86033799', '0571-86962002'],
+                    backImg: 'https://g-shot.oss-cn-hangzhou.aliyuncs.com/baiNianCuiLi/img/site1_02.png',
+                    detailImg: 'https://g-shot.oss-cn-hangzhou.aliyuncs.com/baiNianCuiLi/img/details1_04.png'
+                },
+                {
+                    id: 1,
+                    title: '新时代家居展厅',
+                    titleTxt: ['西湖区古墩路 808 号', '新时代家居生活广场 E座 1楼01号'],
+                    textTim: ['营业时间：周一至周日  8:30-17:00'],
+                    tel: ['0571-88957669'],
+                    backImg: 'https://g-shot.oss-cn-hangzhou.aliyuncs.com/baiNianCuiLi/img/site2_02.png',
+                    detailImg: 'https://g-shot.oss-cn-hangzhou.aliyuncs.com/baiNianCuiLi/img/dateils2_02.png'
+                },
+                {
+                    id: 2,
+                    title: '滨江第六空间展厅',
+                    titleTxt: ['滨江区江南大道 1088 号', '第六空间大都会建材馆 C1-C6'],
+                    textTim: ['营业时间：周一至周五  8:30-17:00', '周六周日  8:30-17:30'],
+                    tel: ['0571-85808215'],
+                    backImg: 'https://g-shot.oss-cn-hangzhou.aliyuncs.com/baiNianCuiLi/img/site3_02.png',
+                    detailImg: 'https://g-shot.oss-cn-hangzhou.aliyuncs.com/baiNianCuiLi/img/details3_02.png'
+                },
+                {
+                    id: 3,
+                    title: '萧山第六空间展厅',
+                    titleTxt: ['萧山区商城南路 1111 号', '第六空间商场 1层 X126'],
+                    textTim: ['营业时间：周一至周五  9:00-17:30'],
+                    tel: ['0571-88125926'],
+                    backImg: 'https://g-shot.oss-cn-hangzhou.aliyuncs.com/baiNianCuiLi/img/site4_02.png',
+                    detailImg: 'https://g-shot.oss-cn-hangzhou.aliyuncs.com/baiNianCuiLi/img/details4_02.png'
+                },
+                {
+                    id: 7,
+                    title: '欧亚达家居展厅',
+                    titleTxt: ['上城区秋涛北路72号', '欧亚达家居一楼 B区 78-88号'],
+                    textTim: ['营业时间：周一至周五  9:00-17:30', '周六/周日  9:00-18:30'],
+                    tel: ['0571-88308136'],
+                    backImg: 'https://g-shot.oss-cn-hangzhou.aliyuncs.com/baiNianCuiLi/img/site7_2_02.jpg',
+                    detailImg: 'https://g-shot.oss-cn-hangzhou.aliyuncs.com/baiNianCuiLi/img/details7_2_02.jpg'
+                },
+                {
+                    id: 5,
+                    title: 'SieMatic & GAGGENAU旗舰展厅',
+                    titleTxt: ['西湖区古墩路 888 号', '红星美凯龙浙江全球家居 1 号店', '一楼 A8036-A8037'],
+                    textTim: ['营业时间：周一至周五  9:00-17:30', '周六周日  9:00-18:00'],
+                    tel: ['0571-86751536'],
+                    backImg: 'https://g-shot.oss-cn-hangzhou.aliyuncs.com/baiNianCuiLi/img/site6_02.png',
+                    detailImg: 'https://g-shot.oss-cn-hangzhou.aliyuncs.com/baiNianCuiLi/img/details6_02.png'
+                },
+                {
+                    id: 6,
+                    title: '百年翠丽（奥莱特卖）',
+                    titleTxt: ['浙江省杭州市萧山区枫桥村盛家溪 39 号'],
+                    textTim: ['营业时间：周一至周日  9:00-17:30'],
+                    tel: ['0571-82867393'],
+                    backImg: 'https://g-shot.oss-cn-hangzhou.aliyuncs.com/baiNianCuiLi/img/site7_02.png',
+                    detailImg: 'https://g-shot.oss-cn-hangzhou.aliyuncs.com/baiNianCuiLi/img/details7_02.png'
+                }
+            ];
+
+            var initialView = 'home';
+            if (/pages\/else\/else/.test(state.activePage)) initialView = 'list';
+            if (/pages\/details\/details/.test(state.activePage)) initialView = 'detail';
+
+            var data = JSON.stringify({ stores: stores, initialView: initialView }).replace(/</g, '\\u003c');
+            var srcdoc = `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f2f0ed;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#510709}
+button{border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+.mp{position:relative;width:100%;height:100%;overflow:hidden;background:#f2f0ed}
+.home-bg{position:absolute;left:0;top:90px;width:100%;height:336px;overflow:hidden}
+.home-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .55s ease,transform .55s ease;opacity:0;transform:scale(1.03)}
+.home-bg img.active{opacity:1;transform:scale(1)}
+.head{position:absolute;left:0;top:25px;width:100%;height:34px;z-index:4}
+.rest{position:absolute;left:40px;top:0;width:118px;height:34px;padding:0}
+.rest img{width:100%;height:auto;display:block}
+.city{position:absolute;right:25px;top:0;height:34px;min-width:64px;padding-left:22px;background:url("https://g-shot.oss-cn-hangzhou.aliyuncs.com/baiNianCuiLi/img/icon_1_03.png") left center/auto 50% no-repeat;color:#a6a19a;font-size:15px;line-height:34px;text-align:right}
+.end{position:absolute;left:0;top:87%;width:100%;z-index:1;pointer-events:none}
+.card-wrap{position:absolute;left:0;right:0;top:45vh;height:250px;z-index:5;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+.card{position:relative;width:304px;height:202px;padding:31px 20px 30px 23px;background:#fff;box-shadow:0 5px 12px rgba(0,0,0,.12);transition:transform .22s ease,opacity .22s ease}
+.card.switching{transform:translateY(8px);opacity:.58}
+.store-title{display:block;color:#510709;font-size:20px;font-weight:700;line-height:1.25;letter-spacing:.5px;overflow-wrap:anywhere}
+.store-title.long{font-size:17px;letter-spacing:0}
+.addr{margin-top:15px;color:#695f54;font-size:12px;line-height:1.85;letter-spacing:.5px}
+.more{position:absolute;right:17px;bottom:17px;width:82px;height:30px;border:1px solid #9f8a84;border-radius:7px;color:#510709;text-align:center;line-height:28px;font-size:13px;letter-spacing:1px;background:#fff}
+.arrow{position:absolute;top:57%;z-index:7;width:34px;height:48px;margin-top:-24px;border-radius:18px;background:rgba(255,255,255,.72);box-shadow:0 5px 18px rgba(0,0,0,.12);font-size:30px;line-height:44px;color:#7f6b61}
+.prev{left:12px}.next{right:12px}
+.dots{position:absolute;left:0;right:0;bottom:36px;z-index:8;display:flex;justify-content:center;gap:7px}
+.dot{width:6px;height:6px;border-radius:50%;background:#c9c1b7}.dot.active{width:18px;border-radius:999px;background:#510709}
+.panel{position:absolute;inset:0;z-index:12;display:none;background:#f2f0ed;overflow-x:hidden;overflow-y:auto;padding:28px 24px 34px}
+.panel.show{display:block}
+.panel-head{display:flex;align-items:center;gap:12px;margin-bottom:18px;color:#510709}
+.back-btn{width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.08);font-size:24px;line-height:33px}
+.panel-title{font-size:22px;font-weight:800;letter-spacing:1px}
+.list-card{padding:18px 0;border-bottom:1px solid rgba(81,7,9,.13)}
+.list-card h3{margin:0 0 10px;font-size:18px;color:#510709}
+.list-card p{margin:0;color:#695f54;font-size:13px;line-height:1.75}
+.list-actions{display:flex;gap:10px;margin-top:14px}
+.mini-btn{height:32px;padding:0 14px;border:1px solid #9f8a84;border-radius:6px;background:#fff;color:#510709;font-size:13px}
+.detail-image{width:100%;border-radius:0;display:block;box-shadow:0 8px 22px rgba(0,0,0,.12)}
+.detail-title{margin:22px 0 10px;font-size:22px;color:#510709;font-weight:800;line-height:1.25}
+.detail-copy{margin:0;color:#695f54;font-size:13px;line-height:1.9}
+.detail-time{margin-top:14px;color:#695f54;font-size:13px;line-height:1.9}
+.tel-box{margin-top:18px;padding:14px;background:#fff;color:#510709;box-shadow:0 4px 14px rgba(0,0,0,.07);font-size:14px;line-height:1.8}
+.toast{position:absolute;left:50%;bottom:70px;z-index:30;min-width:160px;max-width:280px;transform:translateX(-50%) translateY(16px);padding:10px 14px;border-radius:999px;background:rgba(0,0,0,.74);color:#fff;font-size:13px;text-align:center;opacity:0;pointer-events:none;transition:.2s ease}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="mp" id="mp">
+  <div class="home-bg" id="homeBg"></div>
+  <div class="head">
+    <button class="rest" id="restBtn" aria-label="其他门店"><img src="https://g-shot.oss-cn-hangzhou.aliyuncs.com/baiNianCuiLi/img/restBtn_03.png" alt=""></button>
+    <div class="city">中国</div>
+  </div>
+  <img class="end" src="https://g-shot.oss-cn-hangzhou.aliyuncs.com/baiNianCuiLi/img/endIm_02.png" alt="">
+  <button class="arrow prev" id="prevBtn" aria-label="上一家">‹</button>
+  <button class="arrow next" id="nextBtn" aria-label="下一家">›</button>
+  <div class="card-wrap" id="cardWrap"><div class="card" id="card"></div></div>
+  <div class="dots" id="dots"></div>
+  <section class="panel" id="listPanel" aria-label="其他门店"></section>
+  <section class="panel" id="detailPanel" aria-label="门店详情"></section>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+const SOURCE = ${data};
+const stores = SOURCE.stores;
+let active = 0;
+let view = SOURCE.initialView || 'home';
+const bg = document.getElementById('homeBg');
+const card = document.getElementById('card');
+const dots = document.getElementById('dots');
+const listPanel = document.getElementById('listPanel');
+const detailPanel = document.getElementById('detailPanel');
+const toast = document.getElementById('toast');
+
+function html(text){return String(text || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function current(){return stores[active] || stores[0];}
+function setActive(next){
+  active = (next + stores.length) % stores.length;
+  card.classList.add('switching');
+  setTimeout(() => { renderHome(); card.classList.remove('switching'); }, 90);
+}
+function renderHome(){
+  bg.innerHTML = stores.map((item, index) => '<img class="' + (index === active ? 'active' : '') + '" src="' + item.backImg + '" alt="">').join('');
+  const item = current();
+  card.innerHTML = '<span class="store-title ' + (item.title.length > 15 ? 'long' : '') + '">' + html(item.title) + '</span>' +
+    '<div class="addr">' + item.titleTxt.map(line => '<div>' + html(line) + '</div>').join('') + '</div>' +
+    '<button class="more" id="moreBtn">了解更多</button>';
+  document.getElementById('moreBtn').onclick = () => showDetail(active);
+  dots.innerHTML = stores.map((_, index) => '<span class="dot ' + (index === active ? 'active' : '') + '"></span>').join('');
+}
+function renderList(){
+  listPanel.innerHTML = '<div class="panel-head"><button class="back-btn" data-home>‹</button><div class="panel-title">其他门店</div></div>' +
+    stores.map((item, index) => '<article class="list-card"><h3>' + html(item.title) + '</h3><p>' + item.titleTxt.map(html).join('<br>') + '</p><div class="list-actions"><button class="mini-btn" data-detail="' + index + '">查看详情</button><button class="mini-btn" data-tel="' + index + '">联系门店</button></div></article>').join('');
+}
+function renderDetail(){
+  const item = current();
+  detailPanel.innerHTML = '<div class="panel-head"><button class="back-btn" data-home>‹</button><div class="panel-title">门店详情</div></div>' +
+    '<img class="detail-image" src="' + item.detailImg + '" alt="">' +
+    '<h2 class="detail-title">' + html(item.title) + '</h2>' +
+    '<p class="detail-copy">' + item.titleTxt.map(html).join('<br>') + '</p>' +
+    '<div class="detail-time">' + item.textTim.map(html).join('<br>') + '</div>' +
+    '<div class="tel-box">门店电话<br>' + item.tel.map(html).join('<br>') + '</div>';
+}
+function setView(next){
+  view = next;
+  renderList();
+  renderDetail();
+  listPanel.classList.toggle('show', view === 'list');
+  detailPanel.classList.toggle('show', view === 'detail');
+}
+function showDetail(index){
+  active = index;
+  renderHome();
+  setView('detail');
+}
+function showToast(text){
+  toast.textContent = text;
+  toast.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 1500);
+}
+document.getElementById('prevBtn').onclick = () => setActive(active - 1);
+document.getElementById('nextBtn').onclick = () => setActive(active + 1);
+document.getElementById('restBtn').onclick = () => setView('list');
+document.addEventListener('click', event => {
+  const detailIndex = event.target.getAttribute('data-detail');
+  const telIndex = event.target.getAttribute('data-tel');
+  if (event.target.hasAttribute('data-home')) setView('home');
+  if (detailIndex !== null) showDetail(Number(detailIndex));
+  if (telIndex !== null) showToast(stores[Number(telIndex)].tel.join(' / '));
+});
+let startX = 0;
+document.getElementById('cardWrap').addEventListener('touchstart', event => { startX = event.changedTouches[0].clientX; }, {passive:true});
+document.getElementById('cardWrap').addEventListener('touchend', event => {
+  const dx = event.changedTouches[0].clientX - startX;
+  if (Math.abs(dx) > 38) setActive(active + (dx < 0 ? 1 : -1));
+}, {passive:true});
+renderHome();
+setView(view);
+<\/script>
+</body>
+</html>`;
+
+            document.getElementById('source-frame').srcdoc = srcdoc;
+            setText('mini-nav-title', '百年翠丽门店巡礼');
+            setText('mini-path', state.activePage);
+            renderPageList();
+        }
+
+        function renderSourcePage(pagePath) {
+            var project = state.project;
+            if (!project || !pagePath || !project.pagesData[pagePath]) return;
+            if (isBaiNianCuiLiProject(project)) {
+                renderBaiNianCuiLiPage(pagePath);
+                return;
+            }
+            if (window.isWanKeKunWuProject && window.isWanKeKunWuProject(project)) {
+                window.renderWanKeKunWuDemo({
+                    pagePath: pagePath,
+                    project: project,
+                    work: state.work,
+                    state: state,
+                    setText: setText,
+                    renderPageList: renderPageList
+                });
+                return;
+            }
+            if (window.isJingShunYinPuProject && window.isJingShunYinPuProject(project)) {
+                window.renderJingShunYinPuDemo({
+                    pagePath: pagePath,
+                    project: project,
+                    work: state.work,
+                    state: state,
+                    setText: setText,
+                    renderPageList: renderPageList
+                });
+                return;
+            }
+            state.activePage = pagePath;
+            var page = project.pagesData[pagePath];
+            var cover = safeUrl(state.work.thumb_url || '');
+            var html = String(page.html || '').replaceAll('__CASE_COVER__', cover);
+            var baseHref = location.origin + '/' + project.root.split('/').map(encodeURIComponent).join('/') + '/';
+            var srcdoc = [
+                '<!doctype html><html><head><meta charset="utf-8">',
+                '<base href="' + baseHref + '">',
+                '<style>',
+                '*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#ededed;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif;color:#111;}',
+                'img{max-width:100%;height:auto;display:block}button{font:inherit}.mp-input{height:36px;line-height:36px;border-radius:18px;background:#fff;color:#999;text-align:center}.mp-swiper{overflow:hidden}.mp-swiper-item{display:block}',
+                '.psoRt{position:relative}.top{position:absolute}.bottom{position:absolute}.container{min-height:100vh;overflow:hidden}.content{min-height:100vh}',
+                '.getPhoneModel,.getPhoneAlert,.loginModel,.loginAlert,.authModel,.authModal,.authorizeModel,.authorizeModal,.phoneModel,.phoneAlert{display:none!important}',
+                String(page.css || '').replace(/<\/style/gi, '<\\/style'),
+                '</style></head><body>',
+                html || '<div style="padding:24px;">该页面结构为空</div>',
+                '</body></html>'
+            ].join('');
+            document.getElementById('source-frame').srcdoc = srcdoc;
+            setText('mini-nav-title', page.title || project.title || state.work.title);
+            setText('mini-path', pagePath);
+            renderPageList();
+        }
+
+        function compactPageLabel(pagePath, page) {
+            if (page && page.title) return page.title;
+            var key = String(pagePath || '').split('/').slice(-2).join('/');
+            var labelMap = {
+                'index/index': '首屏',
+                'main/main': '首页',
+                'home/home': '个人中心',
+                'two/two': '对话大师',
+                'three/three': '精彩活动',
+                'wxArticle/wxArticle': '最新资讯',
+                'five/five': '一键预约',
+                'four/four': '积分商城',
+                'listShow/listShow': '图文详情',
+                'mySwiper/mySwiper': '户型浏览',
+                'imgAll/imgAll': '图库',
+                'inputPeer/inputPeer': '同行预约',
+                'inputUser/inputUser': '客户预约',
+                'activitySbt/activitySbt': '活动报名',
+                'activityShow/activityShow': '活动详情',
+                'acivityShow/acivityShow': '活动详情',
+                'giftDetails/giftDetails': '礼品详情',
+                'myGift/myGift': '我的礼品',
+                'myActivity/myActivity': '我的活动',
+                'updateUser/updateUser': '用户信息',
+                'details/details': '门店详情',
+                'else/else': '其他门店'
+            };
+            if (labelMap[key]) return labelMap[key];
+            var last = String(pagePath || '').split('/').filter(Boolean).pop() || '页面';
+            return last.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^\w/, function(ch) { return ch.toUpperCase(); });
+        }
+
+        function getDemoPageEntries(project) {
+            var pagesData = project.pagesData || {};
+            var has = function(path) { return Boolean(pagesData[path]); };
+            var make = function(path, label) {
+                return has(path) ? { path: path, label: label || compactPageLabel(path, pagesData[path]) } : null;
+            };
+            var entries = [];
+
+            if (window.isWanKeKunWuProject && window.isWanKeKunWuProject(project)) {
+                [
+                    ['pages/index/index', '首屏'],
+                    ['pages/main/main', '首页'],
+                    ['pages/two/two', '对话大师'],
+                    ['pages/three/three', '精彩活动'],
+                    ['pages/wxArticle/wxArticle', '最新资讯'],
+                    ['pages/five/five', '一键预约'],
+                    ['pages/listShow/listShow', '图库详情']
+                ].forEach(function(item) {
+                    var entry = make(item[0], item[1]);
+                    if (entry) entries.push(entry);
+                });
+                return entries;
+            }
+
+            if (isBaiNianCuiLiProject(project)) {
+                [
+                    ['pages/index/index', '门店首页'],
+                    ['pages/else/else', '其他门店'],
+                    ['pages/details/details', '门店详情']
+                ].forEach(function(item) {
+                    var entry = make(item[0], item[1]);
+                    if (entry) entries.push(entry);
+                });
+                if (entries.length) return entries;
+            }
+
+            var preferred = [];
+            if (has('pages/index/index')) preferred.push('pages/index/index');
+            (project.tabBar || []).forEach(function(item) {
+                if (item && item.pagePath) preferred.push(item.pagePath);
+            });
+            Object.keys(pagesData).forEach(function(path) {
+                var key = path.split('/').slice(-2).join('/');
+                if (
+                    /^(main|home|two|three|four|five|listShow|mySwiper|imgAll|wxArticle|details|else)\//.test(key) ||
+                    (pagesData[path] && pagesData[path].title)
+                ) {
+                    preferred.push(path);
+                }
+            });
+
+            var seen = {};
+            preferred.forEach(function(path) {
+                if (!has(path) || seen[path]) return;
+                seen[path] = true;
+                entries.push({ path: path, label: compactPageLabel(path, pagesData[path]) });
+            });
+            return entries.slice(0, 10);
+        }
+
+        function renderPageList() {
+            var wrap = document.getElementById('page-list');
+            if (!wrap) return;
+            wrap.hidden = true;
+            wrap.innerHTML = '';
+        }
+
+        async function boot() {
+            try {
+                var worksResp = await fetch('/api/works?enabled=1', { cache: 'no-store' });
+                var sourceResp = await fetch('/assets/miniprogram-demos/source-index.json', { cache: 'no-store' });
+                if (!worksResp.ok || !sourceResp.ok) throw new Error('DATA_LOAD_FAILED');
+
+                var worksData = await worksResp.json();
+                var sourceIndex = await sourceResp.json();
+                var work = pickWork(Array.isArray(worksData.works) ? worksData.works : []);
+                if (!work) throw new Error('WORK_NOT_FOUND');
+
+                var meta = parseMeta(work.source_meta);
+                var project = findProject(sourceIndex, meta, work);
+                if (!project) throw new Error('SOURCE_PROJECT_NOT_FOUND');
+
+                state.work = work;
+                state.meta = meta;
+                state.sourceIndex = sourceIndex;
+                state.project = project;
+
+                setText('page-title', work.title);
+                setText('page-desc', work.description);
+                setText('work-title', work.title);
+                setText('source-project', project.name);
+                setText('mini-appid', meta.raw_appid || project.appid || '');
+
+                document.getElementById('app').hidden = false;
+                renderSourcePage(choosePage(project, meta.raw_path));
+            } catch (err) {
+                document.getElementById('error').hidden = false;
+                document.getElementById('error-text').textContent = err.message || '加载失败';
+            }
+        }
+
+        boot();
+    </script>
+</body>
+</html>
