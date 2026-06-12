@@ -122,6 +122,10 @@ const BASIC_AUTH = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
         if (miniDemoWork) {
             await page.goto(`${BASE_URL}${miniDemoWork.link_other}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
             await page.waitForSelector('.phone .screen', { timeout: 8000 });
+            await page.waitForFunction(() => {
+                const title = document.querySelector('#page-title')?.textContent.trim() || '';
+                return title.length > 0;
+            }, { timeout: 8000 });
             const demoTitle = await page.$eval('#page-title', el => el.textContent.trim());
             log(demoTitle === miniDemoWork.title ? 'PASS' : 'FAIL', `Mini-program demo renders: ${demoTitle}`);
             await page.goto(`${BASE_URL}${FRONT_PATH}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
