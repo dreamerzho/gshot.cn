@@ -2786,7 +2786,7 @@
         }
 
         .article-modal-content.is-h5-case {
-            max-width: 900px;
+            max-width: 1020px;
             overflow: visible;
             background:
                 linear-gradient(135deg, rgba(225,12,12,0.14), transparent 35%),
@@ -2795,7 +2795,7 @@
 
         .h5-case-modal {
             display: grid;
-            grid-template-columns: minmax(220px, 330px) 1fr;
+            grid-template-columns: minmax(220px, 430px) 1fr;
             gap: 34px;
             padding: 28px;
             align-items: center;
@@ -2807,14 +2807,64 @@
 
         .h5-source-cover {
             position: relative;
-            width: min(100%, 340px);
+            width: min(100%, 300px);
             aspect-ratio: 390 / 640;
             margin: 0 auto;
             border-radius: 28px;
-            background: #121212;
-            border: 10px solid rgba(255,255,255,0.08);
-            box-shadow: 0 24px 70px rgba(0,0,0,0.55);
+            background:
+                linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.03)),
+                #070707;
+            border: 11px solid #111;
+            box-shadow:
+                inset 0 0 0 1px rgba(255,255,255,0.12),
+                0 24px 70px rgba(0,0,0,0.55);
             overflow: hidden;
+        }
+
+        .h5-source-cover.is-landscape {
+            width: min(100%, 430px);
+            aspect-ratio: 640 / 390;
+            border-radius: 30px;
+        }
+
+        .h5-source-cover::before {
+            content: '';
+            position: absolute;
+            top: 9px;
+            left: 50%;
+            width: 68px;
+            height: 5px;
+            transform: translateX(-50%);
+            border-radius: 999px;
+            background: rgba(255,255,255,0.28);
+            z-index: 5;
+        }
+
+        .h5-source-cover::after {
+            content: '';
+            position: absolute;
+            bottom: 9px;
+            left: 50%;
+            width: 54px;
+            height: 4px;
+            transform: translateX(-50%);
+            border-radius: 999px;
+            background: rgba(255,255,255,0.22);
+            z-index: 5;
+        }
+
+        .h5-source-cover.is-landscape::before {
+            top: 50%;
+            left: 10px;
+            transform: translateY(-50%) rotate(90deg);
+        }
+
+        .h5-source-cover.is-landscape::after {
+            top: 50%;
+            right: 10px;
+            bottom: auto;
+            left: auto;
+            transform: translateY(-50%) rotate(90deg);
         }
 
         .h5-source-cover img {
@@ -2866,6 +2916,7 @@
             display: flex;
             align-items: flex-end;
             padding: 18px;
+            z-index: 2;
         }
 
         .h5-source-badge {
@@ -2883,6 +2934,7 @@
             font-size: 11px;
             font-weight: 700;
             backdrop-filter: blur(8px);
+            z-index: 4;
         }
 
         .h5-source-cover-label {
@@ -3003,6 +3055,28 @@
 
             .h5-source-cover {
                 width: min(76vw, 260px);
+                aspect-ratio: 390 / 640;
+                border-radius: 28px;
+            }
+
+            .h5-source-cover.is-landscape {
+                width: min(76vw, 260px);
+                aspect-ratio: 390 / 640;
+                border-radius: 28px;
+            }
+
+            .h5-source-cover.is-landscape::before {
+                top: 9px;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+
+            .h5-source-cover.is-landscape::after {
+                top: auto;
+                right: auto;
+                bottom: 9px;
+                left: 50%;
+                transform: translateX(-50%);
             }
 
             .h5-case-title {
@@ -6179,8 +6253,8 @@
 // ===== 作品案例数据（动态 API + 演示降级）=====
         var WORKS_DATA = [
             { title: '瑞CLUB｜以瑞系尊享 致塔尖人物', type: '开发类', desc: '以高端视觉语言承接圈层运营与项目价值表达。', thumb: 'assets/site/case-rui-club.jpeg', videoUrl: '', link_mini: '', link_other: '', mini_qrcode: '', case_kind: 'mini' },
-            { title: '南京香港置地城市艺术节', type: '开发类', desc: '将城市活动内容转化为可体验、可传播的线上触点。', thumb: 'assets/site/case-hongkong-land-art.png', videoUrl: '', link_mini: '', link_other: 'https://h5.g-shot.cn/html/932a7a1b2714ee78/', link_name: '打开原 H5', mini_qrcode: '', case_kind: 'h5', source_table: 'de_program', source_id: '40' },
-            { title: '元社CLUB', type: '开发类', desc: '围绕会所生活方式建立线上内容入口。', thumb: 'assets/site/case-yuanshe-club.png', videoUrl: '', link_mini: '', link_other: 'https://h5.g-shot.cn/html/a0e1f2bd3c24b7db3/', link_name: '打开原 H5', mini_qrcode: '', case_kind: 'h5', source_table: 'de_program', source_id: '39' },
+            { title: '南京香港置地城市艺术节', type: '开发类', desc: '将城市活动内容转化为可体验、可传播的线上触点。', thumb: 'assets/site/case-hongkong-land-art.png', videoUrl: '', link_mini: '', link_other: 'https://h5.g-shot.cn/html/932a7a1b2714ee78/', link_name: '打开原 H5', mini_qrcode: '', case_kind: 'h5', source_table: 'de_program', source_id: '40', h5_orientation: 'landscape' },
+            { title: '元社CLUB', type: '开发类', desc: '围绕会所生活方式建立线上内容入口。', thumb: 'assets/site/case-yuanshe-club.png', videoUrl: '', link_mini: '', link_other: 'https://h5.g-shot.cn/html/a0e1f2bd3c24b7db3/', link_name: '打开原 H5', mini_qrcode: '', case_kind: 'h5', source_table: 'de_program', source_id: '39', h5_orientation: 'portrait' },
             { title: '滨江建杭上品荟', type: '小程序', desc: '让项目浏览、活动与咨询承接沉淀为数字资产。', thumb: 'assets/site/case-jianhang.jpeg', videoUrl: '', link_mini: '', link_other: '', mini_qrcode: '' },
             { title: '中天有度生活实拍手绘动效', type: '短视频', desc: '用手绘动效叠加实景影像，强化生活场景记忆点。', thumb: 'assets/site/case-zhongtian-motion.png', videoUrl: '', link_mini: '', link_other: '', mini_qrcode: '' },
             { title: '中天·珺楠府交付', type: '短视频', desc: '围绕交付节点建立品牌口碑与业主情绪表达。', thumb: 'assets/site/case-junnan-delivery.png', videoUrl: 'assets/site/video-junnan-delivery.mp4', link_mini: '', link_other: '', mini_qrcode: '' },
@@ -6236,6 +6310,12 @@
             '40': '普通浏览器、移动 UA、微信 UA 均验证为连接关闭；保留原链接用于微信内或客户环境复核。'
         };
 
+        var H5_SOURCE_ORIENTATIONS = {
+            '29': 'landscape',
+            '39': 'portrait',
+            '40': 'landscape'
+        };
+
         function parseSourceMeta(value) {
             if (!value) return {};
             if (typeof value === 'object') return value;
@@ -6261,6 +6341,13 @@
                 shots = [{ src: fallbackThumb, label: '迁移封面', note: '原展示小程序封面' }];
             }
             return shots.filter(function(item) { return item && item.src; });
+        }
+
+        function normalizeH5Orientation(value, sourceId) {
+            if (value === 'landscape' || value === 'portrait') return value;
+            var sourceValue = H5_SOURCE_ORIENTATIONS[String(sourceId || '')] || '';
+            if (sourceValue === 'landscape' || sourceValue === 'portrait') return sourceValue;
+            return 'portrait';
         }
 
         function isH5Work(w) {
@@ -6430,6 +6517,7 @@
                         raw_type: String(rawType || ''),
                         raw_label: rawLabel,
                         raw_h5_url: meta.raw_h5_url || '',
+                        h5_orientation: normalizeH5Orientation(w.h5_orientation || meta.h5_orientation || '', sourceId),
                         sort_order: Number(w.sort_order) || 0,
                         case_kind: (sourceTable === 'de_program' && rawType === '1') ? 'h5' : ((sourceTable === 'de_program' && rawType === '2') ? 'mini' : '')
                     };
@@ -6514,7 +6602,7 @@
                 var cardTag = target ? 'a' : 'div';
                 var hrefAttr = target ? ' href="' + escapeAttr(target) + '"' : '';
                 html +=
-                    '<' + cardTag + hrefAttr + ' class="' + cardClass + '" data-type="' + escapeAttr(w.type || '') + '" data-image-viewer="' + (isImageViewer ? '1' : '0') + '" data-group-key="' + escapeAttr(w.__group_key || getDesignGroupKey(w)) + '" data-video="' + escapeAttr(w.videoUrl || '') + '" data-title="' + escapeAttr(w.title || '') + '" data-desc="' + escapeAttr(w.desc || '') + '" data-thumb="' + escapeAttr(w.thumb || '') + '" data-link="' + escapeAttr(w.link_other || '') + '" data-link-name="' + escapeAttr(w.link_name || '') + '" data-qrcode="' + escapeAttr(w.mini_qrcode || '') + '" data-project="' + escapeAttr(w.project_name || '') + '" data-case-kind="' + escapeAttr(isH5 ? 'h5' : (w.case_kind || '')) + '" data-source-table="' + escapeAttr(w.source_table || '') + '" data-source-id="' + escapeAttr(w.source_id || '') + '" data-raw-label="' + escapeAttr(w.raw_label || '') + '">' +
+                    '<' + cardTag + hrefAttr + ' class="' + cardClass + '" data-type="' + escapeAttr(w.type || '') + '" data-image-viewer="' + (isImageViewer ? '1' : '0') + '" data-group-key="' + escapeAttr(w.__group_key || getDesignGroupKey(w)) + '" data-video="' + escapeAttr(w.videoUrl || '') + '" data-title="' + escapeAttr(w.title || '') + '" data-desc="' + escapeAttr(w.desc || '') + '" data-thumb="' + escapeAttr(w.thumb || '') + '" data-link="' + escapeAttr(w.link_other || '') + '" data-link-name="' + escapeAttr(w.link_name || '') + '" data-qrcode="' + escapeAttr(w.mini_qrcode || '') + '" data-project="' + escapeAttr(w.project_name || '') + '" data-case-kind="' + escapeAttr(isH5 ? 'h5' : (w.case_kind || '')) + '" data-source-table="' + escapeAttr(w.source_table || '') + '" data-source-id="' + escapeAttr(w.source_id || '') + '" data-raw-label="' + escapeAttr(w.raw_label || '') + '" data-h5-orientation="' + escapeAttr(w.h5_orientation || '') + '">' +
                         '<div class="drawer-card-img">' + thumbImg +
                             renderWorkGroupCount(w) +
                             (isVideo && !isMini ? '<div class="play-btn-overlay"><i class="ri-play-fill"></i></div>' : '') +
@@ -6580,7 +6668,8 @@
                             case_kind: card.getAttribute('data-case-kind') || '',
                             source_table: card.getAttribute('data-source-table') || '',
                             source_id: card.getAttribute('data-source-id') || '',
-                            raw_label: card.getAttribute('data-raw-label') || ''
+                            raw_label: card.getAttribute('data-raw-label') || '',
+                            h5_orientation: card.getAttribute('data-h5-orientation') || ''
                         });
                     }
                 });
@@ -6929,6 +7018,8 @@
                 var h5Shots = getH5Screenshots(data.source_id, data.thumb || '');
                 var h5Thumb = h5Shots.length ? h5Shots[0].src : (data.thumb || '');
                 var h5ShotLabel = h5Shots.length ? (h5Shots[0].label || '截图') : '截图';
+                var h5Orientation = normalizeH5Orientation(data.h5_orientation || '', data.source_id);
+                var h5OrientationLabel = h5Orientation === 'landscape' ? '横版' : '竖版';
                 var h5CoverHtml = h5Thumb
                     ? '<img id="h5-active-shot" src="' + escapeAttr(h5Thumb) + '" alt="H5 截图" onerror="this.style.display=\'none\'">'
                     : '';
@@ -6943,7 +7034,7 @@
                 body.innerHTML =
                     '<div class="h5-case-modal">' +
                         '<div class="h5-case-media">' +
-                            '<div class="h5-source-cover">' +
+                            '<div class="h5-source-cover is-' + escapeAttr(h5Orientation) + '">' +
                                 h5CoverHtml +
                                 '<span class="h5-source-badge"><i class="ri-smartphone-line"></i> H5 截图集</span>' +
                                 '<div class="h5-source-cover-shade"><span class="h5-source-cover-label"><i class="ri-image-line"></i> ' + escapeHtml(h5ShotLabel) + ' / 待补真实首屏</span></div>' +
@@ -6956,6 +7047,7 @@
                             '<div class="h5-case-meta">' +
                                 '<span>' + escapeHtml(h5Project) + '</span>' +
                                 '<span>' + escapeHtml(h5Label) + '</span>' +
+                                '<span>' + escapeHtml(h5OrientationLabel) + '</span>' +
                                 (data.source_id ? '<span>source_id=' + escapeHtml(data.source_id) + '</span>' : '') +
                             '</div>' +
                             '<p class="h5-case-desc">' + escapeHtml(h5Desc) + '</p>' +
@@ -7116,7 +7208,7 @@
                 var target = getWorkDirectTarget(w);
                 var cardTag = target ? 'a' : 'div';
                 var hrefAttr = target ? ' href="' + escapeAttr(target) + '"' : '';
-                return '<' + cardTag + hrefAttr + ' class="' + cardClass + '" data-type="' + escapeAttr(w.type) + '" data-image-viewer="' + (isImageViewer ? '1' : '0') + '" data-group-key="' + escapeAttr(w.__group_key || getDesignGroupKey(w)) + '" data-title="' + escapeAttr(w.title) + '" data-desc="' + escapeAttr(w.desc || '') + '" data-project="' + escapeAttr(w.project_name || '') + '" data-case-kind="' + escapeAttr(isH5 ? 'h5' : (w.case_kind || '')) + '" data-source-table="' + escapeAttr(w.source_table || '') + '" data-source-id="' + escapeAttr(w.source_id || '') + '" data-raw-label="' + escapeAttr(w.raw_label || '') + '"' + videoAttr + thumbAttr + linkAttr + linkNameAttr + qrcodeAttr + '>' +
+                return '<' + cardTag + hrefAttr + ' class="' + cardClass + '" data-type="' + escapeAttr(w.type) + '" data-image-viewer="' + (isImageViewer ? '1' : '0') + '" data-group-key="' + escapeAttr(w.__group_key || getDesignGroupKey(w)) + '" data-title="' + escapeAttr(w.title) + '" data-desc="' + escapeAttr(w.desc || '') + '" data-project="' + escapeAttr(w.project_name || '') + '" data-case-kind="' + escapeAttr(isH5 ? 'h5' : (w.case_kind || '')) + '" data-source-table="' + escapeAttr(w.source_table || '') + '" data-source-id="' + escapeAttr(w.source_id || '') + '" data-raw-label="' + escapeAttr(w.raw_label || '') + '" data-h5-orientation="' + escapeAttr(w.h5_orientation || '') + '"' + videoAttr + thumbAttr + linkAttr + linkNameAttr + qrcodeAttr + '>' +
                     '<div class="work-img-wrap">' +
                         (w.thumb ? '<img src="' + escapeAttr(w.thumb) + '" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\'">' : '') +
                         renderWorkGroupCount(w) +
@@ -7181,7 +7273,8 @@
                             case_kind: card.getAttribute('data-case-kind') || '',
                             source_table: card.getAttribute('data-source-table') || '',
                             source_id: card.getAttribute('data-source-id') || '',
-                            raw_label: card.getAttribute('data-raw-label') || ''
+                            raw_label: card.getAttribute('data-raw-label') || '',
+                            h5_orientation: card.getAttribute('data-h5-orientation') || ''
                         });
                     }
                 });
@@ -7334,7 +7427,8 @@
                             case_kind: 'h5',
                             source_table: h5.source_table,
                             source_id: h5.source_id,
-                            raw_label: h5.raw_label
+                            raw_label: h5.raw_label,
+                            h5_orientation: h5.h5_orientation || ''
                         });
                     };
                 } else if (qrcode) {

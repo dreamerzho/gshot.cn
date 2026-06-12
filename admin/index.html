@@ -434,6 +434,12 @@
 
         .form-field textarea { resize: vertical; min-height: 80px; }
 
+        .field-note {
+            color: var(--gray-400);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
         .form-field input:focus,
         .form-field select:focus,
         .form-field textarea:focus {
@@ -643,6 +649,16 @@
                     <div class="form-field">
                         <label>排序权重（数字越大越靠前）</label>
                         <input type="number" id="f-sort_order" value="0" min="0">
+                    </div>
+
+                    <div class="form-field">
+                        <label>H5展示方向</label>
+                        <select id="f-h5_orientation">
+                            <option value="">默认竖版</option>
+                            <option value="portrait">竖版手机</option>
+                            <option value="landscape">横版手机</option>
+                        </select>
+                        <div class="field-note">仅影响电脑端 H5 案例弹层；上传封面图时会按图片宽高自动识别。</div>
                     </div>
 
                     <!-- 描述 -->
@@ -920,10 +936,32 @@
         setIfExists('qrcode-preview-name', 'textContent', '');
         setStyleIfExists('qrcode-placeholder', 'display', '');
         setIfExists('f-mini_qrcode', 'value', '');
+        setIfExists('f-h5_orientation', 'value', '');
         setIfExists('f-project_name', 'value', '');
         setIfExists('f-source_table', 'value', '');
         setIfExists('f-source_id', 'value', '');
         setIfExists('f-source_meta', 'value', '');
+    }
+
+    function normalizeH5Orientation(value) {
+        return value === 'landscape' ? 'landscape' : (value === 'portrait' ? 'portrait' : '');
+    }
+
+    function setH5OrientationFromImage(file) {
+        if (!file || !file.type || !file.type.startsWith('image/')) return;
+        var select = document.getElementById('f-h5_orientation');
+        if (!select) return;
+        var objectUrl = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function() {
+            var nextValue = img.naturalWidth > img.naturalHeight ? 'landscape' : 'portrait';
+            select.value = nextValue;
+            URL.revokeObjectURL(objectUrl);
+        };
+        img.onerror = function() {
+            URL.revokeObjectURL(objectUrl);
+        };
+        img.src = objectUrl;
     }
 
     // ===== 数据加载 =====
@@ -1052,6 +1090,7 @@
             document.getElementById('f-link_other').value = w.link_other || '';
             document.getElementById('f-link_name').value = w.link_name || '';
             document.getElementById('f-mini_qrcode').value = w.mini_qrcode || '';
+            document.getElementById('f-h5_orientation').value = normalizeH5Orientation(w.h5_orientation || '');
             document.getElementById('f-project_name').value = w.project_name || '';
             document.getElementById('f-source_table').value = w.source_table || '';
             document.getElementById('f-source_id').value = w.source_id || '';
@@ -1115,6 +1154,7 @@
         try {
             var res = await uploadFile(input.files[0]);
             document.getElementById('f-thumb_url').value = res.url;
+            setH5OrientationFromImage(input.files[0]);
             var preview = document.getElementById('thumb-preview');
             preview.src = API_BASE + res.url;
             preview.style.display = 'block';
@@ -1227,6 +1267,7 @@
             link_other: document.getElementById('f-link_other').value,
             link_name: document.getElementById('f-link_name').value,
             mini_qrcode: document.getElementById('f-mini_qrcode').value,
+            h5_orientation: normalizeH5Orientation(document.getElementById('f-h5_orientation').value),
             project_name: document.getElementById('f-project_name').value,
             source_table: document.getElementById('f-source_table').value,
             source_id: document.getElementById('f-source_id').value,

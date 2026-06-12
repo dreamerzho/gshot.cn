@@ -126,6 +126,9 @@ function buildWork(table, row) {
   const thumbUrl = publicUrlFromRaw(row.img, 'image') || thumbLocal;
   const videoUrl = table === 'de_video' ? (publicUrlFromRaw(row.video, 'video') || videoLocal) : '';
   const h5Url = table === 'de_program' && row.type === '1' ? cleanUrl(row.h5_url) : '';
+  const h5Orientation = table === 'de_program' && row.type === '1'
+    ? (['29', '40'].includes(String(row.id)) ? 'landscape' : 'portrait')
+    : '';
   const miniPath = table === 'de_program' && row.type === '2'
     ? [cleanText(row.appid, 80), cleanText(row.path, 200)].filter(Boolean).join(' | ')
     : '';
@@ -166,6 +169,7 @@ function buildWork(table, row) {
     link_other: externalUrl,
     link_name: externalUrl ? (table === 'de_article' ? '公众号原文' : (demoUrl ? '模拟预览' : 'H5链接')) : '',
     mini_qrcode: '',
+    h5_orientation: h5Orientation,
     project_name: project,
     source_table: table,
     source_id: String(row.id),
@@ -192,6 +196,7 @@ function ensureSchema(db) {
       link_other TEXT DEFAULT '',
       link_name TEXT DEFAULT '',
       mini_qrcode TEXT DEFAULT '',
+      h5_orientation TEXT DEFAULT '',
       project_name TEXT DEFAULT '',
       source_table TEXT DEFAULT '',
       source_id TEXT DEFAULT '',
@@ -204,6 +209,7 @@ function ensureSchema(db) {
   `);
   for (const ddl of [
     "ALTER TABLE works ADD COLUMN mini_qrcode TEXT DEFAULT ''",
+    "ALTER TABLE works ADD COLUMN h5_orientation TEXT DEFAULT ''",
     "ALTER TABLE works ADD COLUMN project_name TEXT DEFAULT ''",
     "ALTER TABLE works ADD COLUMN source_table TEXT DEFAULT ''",
     "ALTER TABLE works ADD COLUMN source_id TEXT DEFAULT ''",
@@ -228,7 +234,7 @@ function upsertWork(db, work, mode) {
   const fields = [
     'title', 'type', 'description', 'thumb_url', 'video_url', 'poster_url',
     'link_xhs', 'link_douyin', 'link_video', 'link_mini', 'link_other', 'link_name',
-    'mini_qrcode', 'project_name', 'source_table', 'source_id', 'source_meta',
+    'mini_qrcode', 'h5_orientation', 'project_name', 'source_table', 'source_id', 'source_meta',
     'sort_order', 'enabled'
   ];
   if (existing) {

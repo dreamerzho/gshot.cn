@@ -119,6 +119,8 @@ const BASIC_AUTH = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
             }
         });
         log(h5Works.length === 3 ? 'PASS' : 'FAIL', `H5 rows from original mini-program source: ${h5Works.length}`);
+        const h5OrientationOk = h5Works.every(w => ['portrait', 'landscape'].includes(w.h5_orientation || ''));
+        log(h5OrientationOk ? 'PASS' : 'FAIL', `H5 rows expose desktop orientation: ${h5Works.map(w => `${w.source_id}:${w.h5_orientation || ''}`).join(', ')}`);
         if (miniDemoWork) {
             await page.goto(`${BASE_URL}${miniDemoWork.link_other}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
             await page.waitForSelector('.phone .screen', { timeout: 8000 });
@@ -144,18 +146,20 @@ const BASIC_AUTH = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
                     case_kind: 'h5',
                     source_table: h5.source_table,
                     source_id: h5.source_id,
-                    raw_label: h5.raw_label
+                    raw_label: h5.raw_label,
+                    h5_orientation: h5.h5_orientation
                 });
                 return {
                     modal: !!document.querySelector('.article-modal-content.is-h5-case'),
                     cover: !!document.querySelector('.h5-source-cover'),
+                    orientation: document.querySelector('.h5-source-cover')?.className || '',
                     cautiousLink: !!document.querySelector('.h5-case-actions a.h5-link-caution[href^="http"]'),
                     copyButton: !!document.querySelector('.h5-case-actions .h5-copy-link[data-link^="http"]'),
                     coverLabel: document.querySelector('.h5-source-cover-label')?.textContent.trim() || '',
                     source: document.querySelector('.h5-case-meta')?.textContent || ''
                 };
             });
-            log(h5ModalState.modal && h5ModalState.cover && h5ModalState.cautiousLink && h5ModalState.copyButton && /待补真实首屏/.test(h5ModalState.coverLabel) ? 'PASS' : 'FAIL', `H5 static detail modal keeps controlled original link and screenshot fallback: ${JSON.stringify(h5ModalState)}`);
+            log(h5ModalState.modal && h5ModalState.cover && /is-(portrait|landscape)/.test(h5ModalState.orientation) && h5ModalState.cautiousLink && h5ModalState.copyButton && /待补真实首屏/.test(h5ModalState.coverLabel) ? 'PASS' : 'FAIL', `H5 static detail modal keeps controlled original link and screenshot fallback: ${JSON.stringify(h5ModalState)}`);
             await page.evaluate(() => window.closeArticleModal());
         }
 
@@ -195,6 +199,7 @@ const BASIC_AUTH = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
                     type: '测试',
                     description: 'temporary smoke test',
                     thumb_url: uploadedUrl,
+                    h5_orientation: 'landscape',
                     sort_order: -9999,
                     enabled: 1
                 }
@@ -203,6 +208,7 @@ const BASIC_AUTH = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
             if (createResponse.status() === 201) {
                 const created = await createResponse.json();
                 createdId = created.id;
+                log(created.h5_orientation === 'landscape' ? 'PASS' : 'FAIL', `Created work stores H5 orientation: ${created.h5_orientation || ''}`);
                 const deleteResponse = await page.request.delete(`${BASE_URL}/api/works/${createdId}`, {
                     headers: { Authorization: `Basic ${BASIC_AUTH}` }
                 });

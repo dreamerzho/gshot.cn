@@ -50,6 +50,7 @@ async function initDb() {
             link_other  TEXT DEFAULT '',
             link_name   TEXT DEFAULT '',
             mini_qrcode TEXT DEFAULT '',
+            h5_orientation TEXT DEFAULT '',
             project_name TEXT DEFAULT '',
             source_table TEXT DEFAULT '',
             source_id    TEXT DEFAULT '',
@@ -62,10 +63,15 @@ async function initDb() {
     `);
     // 迁移：添加 mini_qrcode 列（如果已存在表但没有该列）
     try { db.run('ALTER TABLE works ADD COLUMN mini_qrcode TEXT DEFAULT \'\''); } catch(e) {}
+    try { db.run('ALTER TABLE works ADD COLUMN h5_orientation TEXT DEFAULT \'\''); } catch(e) {}
     try { db.run('ALTER TABLE works ADD COLUMN project_name TEXT DEFAULT \'\''); } catch(e) {}
     try { db.run('ALTER TABLE works ADD COLUMN source_table TEXT DEFAULT \'\''); } catch(e) {}
     try { db.run('ALTER TABLE works ADD COLUMN source_id TEXT DEFAULT \'\''); } catch(e) {}
     try { db.run('ALTER TABLE works ADD COLUMN source_meta TEXT DEFAULT \'\''); } catch(e) {}
+    try {
+        db.run("UPDATE works SET h5_orientation = 'landscape' WHERE source_table = 'de_program' AND source_id IN ('29', '40') AND (h5_orientation IS NULL OR h5_orientation = '')");
+        db.run("UPDATE works SET h5_orientation = 'portrait' WHERE source_table = 'de_program' AND source_id = '39' AND (h5_orientation IS NULL OR h5_orientation = '')");
+    } catch(e) {}
     db.run('CREATE INDEX IF NOT EXISTS idx_works_type    ON works(type)');
     db.run('CREATE INDEX IF NOT EXISTS idx_works_enabled ON works(enabled)');
     db.run('CREATE INDEX IF NOT EXISTS idx_works_sort    ON works(sort_order DESC)');
@@ -209,7 +215,7 @@ app.post('/api/works', requireAdmin, (req, res) => {
         title, type, description,
         thumb_url, video_url, poster_url,
         link_xhs, link_douyin, link_video, link_mini, link_other, link_name,
-        mini_qrcode,
+        mini_qrcode, h5_orientation,
         project_name, source_table, source_id, source_meta,
         sort_order, enabled
     } = req.body;
@@ -222,14 +228,14 @@ app.post('/api/works', requireAdmin, (req, res) => {
     run(`
         INSERT INTO works (id, title, type, description, thumb_url, video_url, poster_url,
             link_xhs, link_douyin, link_video, link_mini, link_other, link_name,
-            mini_qrcode, project_name, source_table, source_id, source_meta, sort_order, enabled)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            mini_qrcode, h5_orientation, project_name, source_table, source_id, source_meta, sort_order, enabled)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `, [
         id, title.trim(), type || '品牌战略', description || '',
         thumb_url || '', video_url || '', poster_url || '',
         link_xhs || '', link_douyin || '', link_video || '', link_mini || '',
         link_other || '', link_name || '',
-        mini_qrcode || '',
+        mini_qrcode || '', h5_orientation === 'landscape' ? 'landscape' : (h5_orientation === 'portrait' ? 'portrait' : ''),
         project_name || '', source_table || '', source_id || '', source_meta || '',
         parseInt(sort_order) || 0,
         enabled !== undefined ? (enabled ? 1 : 0) : 1
@@ -246,7 +252,7 @@ app.put('/api/works/:id', requireAdmin, (req, res) => {
         'title', 'type', 'description',
         'thumb_url', 'video_url', 'poster_url',
         'link_xhs', 'link_douyin', 'link_video', 'link_mini', 'link_other', 'link_name',
-        'mini_qrcode', 'project_name', 'source_table', 'source_id', 'source_meta',
+        'mini_qrcode', 'h5_orientation', 'project_name', 'source_table', 'source_id', 'source_meta',
         'sort_order', 'enabled'
     ];
 
@@ -254,6 +260,7 @@ app.put('/api/works/:id', requireAdmin, (req, res) => {
     if (data.sort_order !== undefined) data.sort_order = parseInt(data.sort_order) || 0;
     if (data.enabled !== undefined) data.enabled = Number(data.enabled) ? 1 : 0;
     if (data.title !== undefined) data.title = data.title.trim();
+    data.h5_orientation = data.h5_orientation === 'landscape' ? 'landscape' : (data.h5_orientation === 'portrait' ? 'portrait' : '');
 
     const sets = fields.map(f => `${f} = ?`).join(', ');
     const values = fields.map(f => data[f] ?? '');
