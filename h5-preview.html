@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>H5 手机框预览 - 巨象传播</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --brand-red: #E10C0C;
+            --gray-950: #050505;
+            --gray-900: #0A0A0A;
+            --gray-800: #111111;
+            --gray-700: #1C1C1C;
+            --gray-400: #888888;
+            --gray-200: #CCCCCC;
+            --white: #FFFFFF;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--white);
+            background:
+                radial-gradient(circle at 20% 18%, rgba(225,12,12,0.16), transparent 28%),
+                linear-gradient(145deg, var(--gray-950), var(--gray-800));
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        .preview-shell {
+            min-height: 100vh;
+            display: grid;
+            grid-template-rows: auto 1fr;
+        }
+
+        .preview-bar {
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 0 28px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            background: rgba(0,0,0,0.38);
+            backdrop-filter: blur(14px);
+        }
+
+        .preview-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+        }
+
+        .preview-brand span {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .preview-brand i {
+            color: var(--brand-red);
+            font-size: 22px;
+            flex: 0 0 auto;
+        }
+
+        .preview-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 0 0 auto;
+        }
+
+        .preview-btn {
+            min-height: 38px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 0 14px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.16);
+            color: var(--white);
+            background: rgba(255,255,255,0.06);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .preview-btn:hover {
+            border-color: rgba(255,255,255,0.34);
+            background: rgba(255,255,255,0.11);
+        }
+
+        .preview-main {
+            display: grid;
+            grid-template-columns: minmax(300px, 1fr) minmax(260px, 360px);
+            gap: 40px;
+            align-items: center;
+            width: min(1180px, calc(100vw - 48px));
+            margin: 0 auto;
+            padding: 42px 0;
+        }
+
+        .device-wrap {
+            min-width: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .phone-frame {
+            position: relative;
+            width: min(42vw, 360px);
+            aspect-ratio: 390 / 640;
+            border: 12px solid #101010;
+            border-radius: 34px;
+            overflow: hidden;
+            background:
+                linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.02)),
+                #080808;
+            box-shadow:
+                inset 0 0 0 1px rgba(255,255,255,0.12),
+                0 30px 90px rgba(0,0,0,0.62);
+        }
+
+        .phone-frame.is-landscape {
+            width: min(66vw, 720px);
+            aspect-ratio: 640 / 390;
+            border-radius: 34px;
+        }
+
+        .phone-frame::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            width: 72px;
+            height: 5px;
+            transform: translateX(-50%);
+            border-radius: 999px;
+            background: rgba(255,255,255,0.24);
+            z-index: 3;
+        }
+
+        .phone-frame::after {
+            content: '';
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            width: 54px;
+            height: 4px;
+            transform: translateX(-50%);
+            border-radius: 999px;
+            background: rgba(255,255,255,0.18);
+            z-index: 3;
+        }
+
+        .phone-frame.is-landscape::before {
+            top: 50%;
+            left: 11px;
+            transform: translateY(-50%) rotate(90deg);
+        }
+
+        .phone-frame.is-landscape::after {
+            top: 50%;
+            right: 11px;
+            bottom: auto;
+            left: auto;
+            transform: translateY(-50%) rotate(90deg);
+        }
+
+        .h5-frame,
+        .fallback-shot {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            background: #fff;
+        }
+
+        .h5-frame {
+            z-index: 1;
+        }
+
+        .fallback-shot {
+            display: none;
+            object-fit: cover;
+            z-index: 0;
+        }
+
+        .phone-frame.has-shot .fallback-shot {
+            display: block;
+        }
+
+        .preview-info {
+            min-width: 0;
+        }
+
+        .preview-kicker {
+            margin-bottom: 12px;
+            color: var(--brand-red);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .preview-title {
+            margin: 0 0 12px;
+            font-size: clamp(24px, 3vw, 38px);
+            line-height: 1.2;
+            letter-spacing: 0;
+        }
+
+        .preview-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 0 0 20px;
+        }
+
+        .preview-meta span {
+            padding: 6px 10px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.08);
+            color: var(--gray-200);
+            font-size: 12px;
+        }
+
+        .preview-note {
+            margin: 0;
+            color: var(--gray-400);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .empty-state {
+            display: none;
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            align-items: center;
+            justify-content: center;
+            padding: 28px;
+            color: var(--gray-200);
+            text-align: center;
+            background: #111;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .phone-frame.is-empty .empty-state {
+            display: flex;
+        }
+
+        @media (max-width: 768px) {
+            .preview-bar {
+                height: auto;
+                min-height: 58px;
+                padding: 12px 16px;
+            }
+
+            .preview-actions .preview-btn span {
+                display: none;
+            }
+
+            .preview-main {
+                grid-template-columns: 1fr;
+                width: min(100vw - 28px, 440px);
+                gap: 22px;
+                padding: 24px 0 34px;
+            }
+
+            .phone-frame,
+            .phone-frame.is-landscape {
+                width: min(78vw, 300px);
+                aspect-ratio: 390 / 640;
+                border-radius: 32px;
+            }
+
+            .phone-frame.is-landscape::before {
+                top: 10px;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+
+            .phone-frame.is-landscape::after {
+                top: auto;
+                right: auto;
+                bottom: 10px;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="preview-shell">
+        <header class="preview-bar">
+            <div class="preview-brand">
+                <i class="ri-smartphone-line"></i>
+                <span id="bar-title">H5 手机框预览</span>
+            </div>
+            <div class="preview-actions">
+                <a class="preview-btn" id="open-original" href="#" target="_blank" rel="noopener noreferrer"><i class="ri-external-link-line"></i><span>打开原链接</span></a>
+                <button class="preview-btn" type="button" onclick="history.length > 1 ? history.back() : location.href='index-original-style.html#works'"><i class="ri-arrow-left-line"></i><span>返回官网</span></button>
+            </div>
+        </header>
+
+        <main class="preview-main">
+            <section class="device-wrap">
+                <div class="phone-frame" id="phone-frame">
+                    <img class="fallback-shot" id="fallback-shot" alt="H5 截图兜底">
+                    <iframe class="h5-frame" id="h5-frame" title="H5 预览"></iframe>
+                    <div class="empty-state" id="empty-state">未提供 H5 链接。请返回官网案例页重新进入预览。</div>
+                </div>
+            </section>
+            <aside class="preview-info">
+                <div class="preview-kicker">G-SHOT H5 PREVIEW</div>
+                <h1 class="preview-title" id="preview-title">H5 手机框预览</h1>
+                <div class="preview-meta" id="preview-meta"></div>
+                <p class="preview-note">该页面用于把原 H5 约束在官网统一的手机框中预览。若原 H5 因微信环境、跨域策略或服务状态无法完整加载，请以官网案例弹层中的截图展示作为兜底。</p>
+            </aside>
+        </main>
+    </div>
+
+    <script>
+        function param(name) {
+            return new URLSearchParams(location.search).get(name) || '';
+        }
+
+        function safeText(value) {
+            return String(value || '').replace(/[<>&"']/g, function(ch) {
+                return ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' })[ch];
+            });
+        }
+
+        var url = param('url');
+        var title = param('title') || 'H5 手机框预览';
+        var project = param('project');
+        var sourceId = param('source_id');
+        var shot = param('shot');
+        var orientation = param('orientation') === 'landscape' ? 'landscape' : 'portrait';
+
+        document.title = title + ' - H5 手机框预览';
+        document.getElementById('bar-title').textContent = title;
+        document.getElementById('preview-title').textContent = title;
+
+        var phone = document.getElementById('phone-frame');
+        phone.classList.add('is-' + orientation);
+
+        var meta = [
+            project,
+            orientation === 'landscape' ? '横版手机框' : '竖版手机框',
+            sourceId ? 'source_id=' + sourceId : ''
+        ].filter(Boolean);
+        document.getElementById('preview-meta').innerHTML = meta.map(function(item) {
+            return '<span>' + safeText(item) + '</span>';
+        }).join('');
+
+        var fallback = document.getElementById('fallback-shot');
+        if (shot) {
+            fallback.src = shot;
+            phone.classList.add('has-shot');
+        }
+
+        var original = document.getElementById('open-original');
+        var frame = document.getElementById('h5-frame');
+        if (url) {
+            original.href = url;
+            frame.src = url;
+        } else {
+            original.style.display = 'none';
+            frame.style.display = 'none';
+            phone.classList.add('is-empty');
+        }
+    </script>
+</body>
+</html>

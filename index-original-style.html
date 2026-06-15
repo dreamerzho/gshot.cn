@@ -6350,6 +6350,18 @@
             return 'portrait';
         }
 
+        function buildH5PreviewUrl(data, thumb, orientation) {
+            var originalUrl = data && data.link ? data.link : '';
+            var params = new URLSearchParams();
+            if (originalUrl) params.set('url', originalUrl);
+            if (data && data.title) params.set('title', data.title);
+            if (data && data.project_name) params.set('project', data.project_name);
+            if (data && data.source_id) params.set('source_id', data.source_id);
+            if (thumb) params.set('shot', thumb);
+            params.set('orientation', normalizeH5Orientation(orientation || '', data && data.source_id));
+            return '/h5-preview.html?' + params.toString();
+        }
+
         function isH5Work(w) {
             return w && (w.case_kind === 'h5' || (w.source_table === 'de_program' && w.raw_type === '1'));
         }
@@ -7007,10 +7019,6 @@
             if (data.case_kind === 'h5') {
                 if (content) content.classList.add('is-h5-case');
                 var h5OriginalUrl = data.link || '';
-                var h5LinkHtml = h5OriginalUrl
-                    ? '<a class="article-modal-link h5-link-caution" href="' + escapeAttr(h5OriginalUrl) + '" target="_blank" rel="noopener noreferrer"><i class="ri-external-link-line"></i> 尝试打开原 H5</a>' +
-                        '<button class="article-modal-link h5-copy-link" type="button" data-link="' + escapeAttr(h5OriginalUrl) + '" onclick="copyH5OriginalLink(this)"><i class="ri-file-copy-line"></i> 复制链接</button>'
-                    : '<span class="h5-link-status h5-link-disabled"><i class="ri-link-unlink-m"></i> 暂无原 H5 链接</span>';
                 var h5Project = data.project_name || '原小程序 H5 案例';
                 var h5Label = data.raw_label || 'H5';
                 var h5Desc = data.desc || '该案例来自原公司展示小程序的「程序 / H5」分类。当前未找到可运行 H5 包或真实分屏截图，官网内先以迁移封面作为截图式展示素材，并保留原链接用于微信内复核。';
@@ -7020,6 +7028,11 @@
                 var h5ShotLabel = h5Shots.length ? (h5Shots[0].label || '截图') : '截图';
                 var h5Orientation = normalizeH5Orientation(data.h5_orientation || '', data.source_id);
                 var h5OrientationLabel = h5Orientation === 'landscape' ? '横版' : '竖版';
+                var h5PreviewUrl = h5OriginalUrl ? buildH5PreviewUrl(data, h5Thumb, h5Orientation) : '';
+                var h5LinkHtml = h5OriginalUrl
+                    ? '<a class="article-modal-link h5-link-caution" href="' + escapeAttr(h5PreviewUrl) + '" target="_blank" rel="noopener noreferrer" data-original-link="' + escapeAttr(h5OriginalUrl) + '"><i class="ri-smartphone-line"></i> 手机框预览 H5</a>' +
+                        '<button class="article-modal-link h5-copy-link" type="button" data-link="' + escapeAttr(h5OriginalUrl) + '" onclick="copyH5OriginalLink(this)"><i class="ri-file-copy-line"></i> 复制原链接</button>'
+                    : '<span class="h5-link-status h5-link-disabled"><i class="ri-link-unlink-m"></i> 暂无原 H5 链接</span>';
                 var h5CoverHtml = h5Thumb
                     ? '<img id="h5-active-shot" src="' + escapeAttr(h5Thumb) + '" alt="H5 截图" onerror="this.style.display=\'none\'">'
                     : '';

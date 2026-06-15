@@ -16,12 +16,17 @@ const BASIC_AUTH = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
         results.push(`[${type}] ${msg}`);
     }
 
+    function isExpectedExternalPreviewNoise(text) {
+        return /Failed to load resource: the server responded with a status of 403/.test(text || '');
+    }
+
     try {
         const page = await browser.newPage();
         const errors = [];
         page.on('pageerror', err => errors.push(err.message));
         page.on('console', msg => {
-            if (msg.type() === 'error') errors.push(msg.text());
+            const text = msg.text();
+            if (msg.type() === 'error' && !isExpectedExternalPreviewNoise(text)) errors.push(text);
         });
 
         await page.goto(`${BASE_URL}${FRONT_PATH}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
@@ -153,14 +158,31 @@ const BASIC_AUTH = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
                     modal: !!document.querySelector('.article-modal-content.is-h5-case'),
                     cover: !!document.querySelector('.h5-source-cover'),
                     orientation: document.querySelector('.h5-source-cover')?.className || '',
-                    cautiousLink: !!document.querySelector('.h5-case-actions a.h5-link-caution[href^="http"]'),
+                    previewPath: new URL(document.querySelector('.h5-case-actions a.h5-link-caution')?.href || '', location.href).pathname,
+                    previewHref: document.querySelector('.h5-case-actions a.h5-link-caution')?.href || '',
+                    originalLink: document.querySelector('.h5-case-actions a.h5-link-caution')?.getAttribute('data-original-link') || '',
                     copyButton: !!document.querySelector('.h5-case-actions .h5-copy-link[data-link^="http"]'),
                     coverLabel: document.querySelector('.h5-source-cover-label')?.textContent.trim() || '',
                     source: document.querySelector('.h5-case-meta')?.textContent || ''
                 };
             });
-            log(h5ModalState.modal && h5ModalState.cover && /is-(portrait|landscape)/.test(h5ModalState.orientation) && h5ModalState.cautiousLink && h5ModalState.copyButton && /待补真实首屏/.test(h5ModalState.coverLabel) ? 'PASS' : 'FAIL', `H5 static detail modal keeps controlled original link and screenshot fallback: ${JSON.stringify(h5ModalState)}`);
+            log(h5ModalState.modal && h5ModalState.cover && /is-(portrait|landscape)/.test(h5ModalState.orientation) && h5ModalState.previewPath === '/h5-preview.html' && /^http/.test(h5ModalState.originalLink) && h5ModalState.copyButton && /待补真实首屏/.test(h5ModalState.coverLabel) ? 'PASS' : 'FAIL', `H5 static detail modal keeps controlled original link and screenshot fallback: ${JSON.stringify(h5ModalState)}`);
             await page.evaluate(() => window.closeArticleModal());
+            await page.goto(h5ModalState.previewHref, { waitUntil: 'domcontentloaded', timeout: 15000 });
+            const h5PreviewState = await page.evaluate(() => {
+                const frame = document.querySelector('#phone-frame');
+                const rect = frame?.getBoundingClientRect();
+                return {
+                    frame: !!frame,
+                    iframe: !!document.querySelector('#h5-frame[src^="http"]'),
+                    orientation: frame?.className || '',
+                    width: rect ? Math.round(rect.width) : 0,
+                    height: rect ? Math.round(rect.height) : 0,
+                    fallbackShot: !!document.querySelector('#fallback-shot[src]')
+                };
+            });
+            log(h5PreviewState.frame && h5PreviewState.iframe && /is-(portrait|landscape)/.test(h5PreviewState.orientation) && h5PreviewState.width > 0 && h5PreviewState.height > 0 ? 'PASS' : 'FAIL', `H5 preview page constrains original link in phone frame: ${JSON.stringify(h5PreviewState)}`);
+            await page.goto(`${BASE_URL}${FRONT_PATH}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
         }
 
         const adminResponse = await page.request.get(`${BASE_URL}/admin/`);
