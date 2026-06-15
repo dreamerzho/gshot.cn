@@ -108,6 +108,14 @@
             padding: 42px 0;
         }
 
+        body.is-landscape-preview .preview-main {
+            grid-template-columns: 1fr;
+            width: min(1040px, calc(100vw - 48px));
+            gap: 22px;
+            align-items: start;
+            padding: 34px 0 42px;
+        }
+
         .device-wrap {
             min-width: 0;
             display: flex;
@@ -122,6 +130,12 @@
             justify-content: center;
             gap: 22px;
             min-width: 0;
+        }
+
+        body.is-landscape-preview .device-stage {
+            flex-direction: column;
+            gap: 18px;
+            width: 100%;
         }
 
         .phone-frame {
@@ -147,6 +161,10 @@
             aspect-ratio: 2778 / 1284;
             padding: 8px;
             border-radius: 38px;
+        }
+
+        body.is-landscape-preview .phone-frame.is-landscape {
+            width: min(82vw, 860px);
         }
 
         .phone-frame::before {
@@ -300,6 +318,12 @@
             min-width: 0;
         }
 
+        body.is-landscape-preview .preview-info {
+            width: min(860px, 100%);
+            margin: 0 auto;
+            text-align: center;
+        }
+
         .preview-kicker {
             margin-bottom: 12px;
             color: var(--brand-red);
@@ -323,6 +347,10 @@
             margin: 0 0 20px;
         }
 
+        body.is-landscape-preview .preview-meta {
+            justify-content: center;
+        }
+
         .preview-meta span {
             padding: 6px 10px;
             border-radius: 4px;
@@ -336,6 +364,11 @@
             color: var(--gray-400);
             font-size: 13px;
             line-height: 1.8;
+        }
+
+        body.is-landscape-preview .preview-note {
+            max-width: 720px;
+            margin: 0 auto;
         }
 
         .empty-state {
@@ -509,6 +542,7 @@
         document.getElementById('preview-title').textContent = title;
 
         var phone = document.getElementById('phone-frame');
+        document.body.classList.add('is-' + orientation + '-preview');
         phone.classList.add('is-' + orientation);
 
         var meta = [
