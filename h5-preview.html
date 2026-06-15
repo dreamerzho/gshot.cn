@@ -113,67 +113,119 @@
             display: flex;
             justify-content: center;
             align-items: center;
+            perspective: 1200px;
         }
 
         .phone-frame {
             position: relative;
-            width: min(42vw, 360px);
-            aspect-ratio: 390 / 640;
-            border: 12px solid #101010;
-            border-radius: 34px;
+            width: min(40vw, 360px);
+            aspect-ratio: 1080 / 1920;
+            padding: 18px;
+            border: 2px solid rgba(255,255,255,0.18);
+            border-radius: 48px;
             overflow: hidden;
             background:
-                linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.02)),
-                #080808;
+                linear-gradient(135deg, #363636 0%, #0c0c0c 22%, #050505 58%, #3a3a3a 100%),
+                #050505;
             box-shadow:
-                inset 0 0 0 1px rgba(255,255,255,0.12),
-                0 30px 90px rgba(0,0,0,0.62);
+                inset 0 0 0 2px rgba(255,255,255,0.08),
+                inset 0 0 0 8px rgba(0,0,0,0.86),
+                0 32px 90px rgba(0,0,0,0.68);
+            transform: rotateX(2deg);
         }
 
         .phone-frame.is-landscape {
             width: min(66vw, 720px);
-            aspect-ratio: 640 / 390;
-            border-radius: 34px;
+            aspect-ratio: 1920 / 1080;
+            padding: 18px 36px;
+            border-radius: 48px;
         }
 
         .phone-frame::before {
             content: '';
             position: absolute;
-            top: 10px;
+            top: 25px;
             left: 50%;
-            width: 72px;
-            height: 5px;
+            width: 96px;
+            height: 25px;
             transform: translateX(-50%);
             border-radius: 999px;
-            background: rgba(255,255,255,0.24);
-            z-index: 3;
+            background:
+                radial-gradient(circle at 72% 50%, #171717 0 4px, #050505 5px 8px, transparent 9px),
+                linear-gradient(180deg, #060606, #141414);
+            border: 1px solid rgba(255,255,255,0.07);
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.08), 0 2px 6px rgba(0,0,0,0.36);
+            z-index: 5;
         }
 
         .phone-frame::after {
             content: '';
             position: absolute;
-            bottom: 10px;
-            left: 50%;
-            width: 54px;
-            height: 4px;
-            transform: translateX(-50%);
-            border-radius: 999px;
-            background: rgba(255,255,255,0.18);
-            z-index: 3;
+            inset: 18px;
+            border-radius: 34px;
+            pointer-events: none;
+            border: 1px solid rgba(255,255,255,0.06);
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.78);
+            z-index: 4;
         }
 
         .phone-frame.is-landscape::before {
             top: 50%;
-            left: 11px;
+            left: 24px;
             transform: translateY(-50%) rotate(90deg);
         }
 
         .phone-frame.is-landscape::after {
-            top: 50%;
-            right: 11px;
-            bottom: auto;
-            left: auto;
-            transform: translateY(-50%) rotate(90deg);
+            inset: 18px;
+            transform: none;
+        }
+
+        .phone-screen {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            border-radius: 31px;
+            background: #fff;
+            z-index: 1;
+        }
+
+        .phone-button {
+            position: absolute;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #4a4a4a, #0b0b0b);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+            z-index: 0;
+        }
+
+        .phone-button.power {
+            right: -5px;
+            top: 29%;
+            width: 5px;
+            height: 86px;
+        }
+
+        .phone-button.volume {
+            left: -5px;
+            top: 22%;
+            width: 5px;
+            height: 118px;
+        }
+
+        .phone-frame.is-landscape .phone-button.power {
+            right: auto;
+            top: -5px;
+            left: 62%;
+            width: 86px;
+            height: 5px;
+        }
+
+        .phone-frame.is-landscape .phone-button.volume {
+            left: 24%;
+            top: auto;
+            bottom: -5px;
+            width: 118px;
+            height: 5px;
         }
 
         .h5-frame,
@@ -282,8 +334,8 @@
             .phone-frame,
             .phone-frame.is-landscape {
                 width: min(78vw, 300px);
-                aspect-ratio: 390 / 640;
-                border-radius: 32px;
+                aspect-ratio: 1080 / 1920;
+                border-radius: 44px;
             }
 
             .phone-frame.is-landscape::before {
@@ -318,9 +370,13 @@
         <main class="preview-main">
             <section class="device-wrap">
                 <div class="phone-frame" id="phone-frame">
-                    <img class="fallback-shot" id="fallback-shot" alt="H5 截图兜底">
-                    <iframe class="h5-frame" id="h5-frame" title="H5 预览"></iframe>
-                    <div class="empty-state" id="empty-state">未提供 H5 链接。请返回官网案例页重新进入预览。</div>
+                    <span class="phone-button power" aria-hidden="true"></span>
+                    <span class="phone-button volume" aria-hidden="true"></span>
+                    <div class="phone-screen">
+                        <img class="fallback-shot" id="fallback-shot" alt="H5 截图兜底">
+                        <iframe class="h5-frame" id="h5-frame" title="H5 预览"></iframe>
+                        <div class="empty-state" id="empty-state">未提供 H5 链接。请返回官网案例页重新进入预览。</div>
+                    </div>
                 </div>
             </section>
             <aside class="preview-info">
