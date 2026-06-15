@@ -178,10 +178,11 @@ const BASIC_AUTH = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
                     orientation: frame?.className || '',
                     width: rect ? Math.round(rect.width) : 0,
                     height: rect ? Math.round(rect.height) : 0,
+                    ratio: rect ? Number((rect.width / rect.height).toFixed(2)) : 0,
                     fallbackShot: !!document.querySelector('#fallback-shot[src]')
                 };
             });
-            log(h5PreviewState.frame && h5PreviewState.iframe && /is-(portrait|landscape)/.test(h5PreviewState.orientation) && h5PreviewState.width > 0 && h5PreviewState.height > 0 ? 'PASS' : 'FAIL', `H5 preview page constrains original link in phone frame: ${JSON.stringify(h5PreviewState)}`);
+            log(h5PreviewState.frame && h5PreviewState.iframe && /is-(portrait|landscape)/.test(h5PreviewState.orientation) && h5PreviewState.width > 0 && h5PreviewState.height > 0 && (!/is-landscape/.test(h5PreviewState.orientation) || h5PreviewState.ratio > 2) ? 'PASS' : 'FAIL', `H5 preview page constrains original link in phone frame: ${JSON.stringify(h5PreviewState)}`);
             await page.goto(`${BASE_URL}${FRONT_PATH}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
         }
 
