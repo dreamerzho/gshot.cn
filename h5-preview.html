@@ -245,7 +245,13 @@
         .fallback-shot {
             display: none;
             object-fit: cover;
+            object-position: center;
             z-index: 0;
+        }
+
+        .phone-frame.is-landscape .fallback-shot {
+            object-fit: contain;
+            background: #050505;
         }
 
         .phone-frame.has-shot .fallback-shot {
