@@ -109,11 +109,16 @@
         }
 
         body.is-landscape-preview .preview-main {
-            grid-template-columns: 1fr;
+            grid-template-columns: 180px minmax(0, 720px);
+            grid-template-areas:
+                "device device"
+                "qr info";
             width: min(1040px, calc(100vw - 48px));
-            gap: 22px;
-            align-items: start;
-            padding: 34px 0 42px;
+            column-gap: 32px;
+            row-gap: 24px;
+            align-items: center;
+            justify-content: center;
+            padding: 52px 0 42px;
         }
 
         .device-wrap {
@@ -133,9 +138,11 @@
         }
 
         body.is-landscape-preview .device-stage {
-            flex-direction: column;
-            gap: 18px;
-            width: 100%;
+            display: contents;
+        }
+
+        body.is-landscape-preview .device-wrap {
+            display: contents;
         }
 
         .phone-frame {
@@ -164,6 +171,8 @@
         }
 
         body.is-landscape-preview .phone-frame.is-landscape {
+            grid-area: device;
+            justify-self: center;
             width: min(82vw, 860px);
         }
 
@@ -319,9 +328,11 @@
         }
 
         body.is-landscape-preview .preview-info {
-            width: min(860px, 100%);
-            margin: 0 auto;
-            text-align: center;
+            grid-area: info;
+            align-self: start;
+            width: 100%;
+            margin: 0;
+            text-align: left;
         }
 
         .preview-kicker {
@@ -348,7 +359,7 @@
         }
 
         body.is-landscape-preview .preview-meta {
-            justify-content: center;
+            justify-content: flex-start;
         }
 
         .preview-meta span {
@@ -368,7 +379,7 @@
 
         body.is-landscape-preview .preview-note {
             max-width: 720px;
-            margin: 0 auto;
+            margin: 0;
         }
 
         .empty-state {
@@ -427,6 +438,12 @@
             line-height: 1.5;
         }
 
+        body.is-landscape-preview .qr-card {
+            grid-area: qr;
+            justify-self: end;
+            align-self: start;
+        }
+
         @media (max-width: 768px) {
             .preview-bar {
                 height: auto;
@@ -440,9 +457,14 @@
 
             .preview-main {
                 grid-template-columns: 1fr;
+                grid-template-areas: none;
                 width: min(100vw - 28px, 440px);
                 gap: 22px;
                 padding: 24px 0 34px;
+            }
+
+            body.is-landscape-preview .device-wrap {
+                display: flex;
             }
 
             .device-stage {
@@ -450,11 +472,21 @@
                 gap: 16px;
             }
 
+            body.is-landscape-preview .device-stage {
+                display: flex;
+            }
+
             .phone-frame,
             .phone-frame.is-landscape {
                 width: min(78vw, 300px);
                 aspect-ratio: 1284 / 2778;
                 border-radius: 44px;
+            }
+
+            body.is-landscape-preview .phone-frame.is-landscape {
+                grid-area: auto;
+                justify-self: auto;
+                width: min(78vw, 300px);
             }
 
             .phone-frame.is-landscape::before {
@@ -474,6 +506,25 @@
             .qr-card {
                 width: min(76vw, 260px);
                 flex-basis: auto;
+            }
+
+            body.is-landscape-preview .qr-card {
+                grid-area: auto;
+                justify-self: auto;
+                align-self: auto;
+            }
+
+            body.is-landscape-preview .preview-info {
+                grid-area: auto;
+                text-align: center;
+            }
+
+            body.is-landscape-preview .preview-meta {
+                justify-content: center;
+            }
+
+            body.is-landscape-preview .preview-note {
+                margin: 0 auto;
             }
         }
     </style>

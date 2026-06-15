@@ -173,7 +173,9 @@ const BASIC_AUTH = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
                     width: rect ? Math.round(rect.width) : 0,
                     height: rect ? Math.round(rect.height) : 0,
                     phoneAboveQr: rect && qrRect ? rect.bottom <= qrRect.top : false,
-                    qrAboveInfo: qrRect && infoRect ? qrRect.bottom <= infoRect.top : false,
+                    phoneAboveInfo: rect && infoRect ? rect.bottom <= infoRect.top : false,
+                    qrLeftOfInfo: qrRect && infoRect ? qrRect.right <= infoRect.left : false,
+                    qrInfoSameRow: qrRect && infoRect ? Math.abs(qrRect.top - infoRect.top) < 24 : false,
                     ratio: rect ? Number((rect.width / rect.height).toFixed(2)) : 0,
                     frameBeforeDisplay: getComputedStyle(frame, '::before').display,
                     frameAfterDisplay: getComputedStyle(frame, '::after').display,
@@ -183,7 +185,7 @@ const BASIC_AUTH = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
                     iframePointerEvents: getComputedStyle(document.querySelector('#h5-frame')).pointerEvents
                 };
             });
-            log(h5PreviewState.frame && h5PreviewState.iframe && h5PreviewState.qr && h5PreviewState.qrSrc.startsWith('/api/qrcode.svg?text=') && /^https?:\/\//.test(h5PreviewState.qrText) && /is-(portrait|landscape)/.test(h5PreviewState.orientation) && h5PreviewState.width > 0 && h5PreviewState.height > 0 && (!/is-landscape/.test(h5PreviewState.orientation) || (h5PreviewState.ratio > 2 && /is-landscape-preview/.test(h5PreviewState.bodyClass) && h5PreviewState.phoneAboveQr && h5PreviewState.qrAboveInfo && h5PreviewState.frameBeforeDisplay === 'none' && h5PreviewState.frameAfterDisplay === 'none' && h5PreviewState.fallbackFit === 'cover' && h5PreviewState.fallbackZIndex === '2' && h5PreviewState.iframePointerEvents === 'none')) ? 'PASS' : 'FAIL', `H5 preview page constrains original link in phone frame with QR: ${JSON.stringify(h5PreviewState)}`);
+            log(h5PreviewState.frame && h5PreviewState.iframe && h5PreviewState.qr && h5PreviewState.qrSrc.startsWith('/api/qrcode.svg?text=') && /^https?:\/\//.test(h5PreviewState.qrText) && /is-(portrait|landscape)/.test(h5PreviewState.orientation) && h5PreviewState.width > 0 && h5PreviewState.height > 0 && (!/is-landscape/.test(h5PreviewState.orientation) || (h5PreviewState.ratio > 2 && /is-landscape-preview/.test(h5PreviewState.bodyClass) && h5PreviewState.phoneAboveQr && h5PreviewState.phoneAboveInfo && h5PreviewState.qrLeftOfInfo && h5PreviewState.qrInfoSameRow && h5PreviewState.frameBeforeDisplay === 'none' && h5PreviewState.frameAfterDisplay === 'none' && h5PreviewState.fallbackFit === 'cover' && h5PreviewState.fallbackZIndex === '2' && h5PreviewState.iframePointerEvents === 'none')) ? 'PASS' : 'FAIL', `H5 preview page constrains original link in phone frame with QR: ${JSON.stringify(h5PreviewState)}`);
             const qrResponse = await page.request.get(`${BASE_URL}/api/qrcode.svg?text=${encodeURIComponent(h5PreviewState.qrText)}`);
             const qrBody = qrResponse.ok() ? await qrResponse.text() : '';
             log(qrResponse.ok() && /<svg[\s\S]*<\/svg>/.test(qrBody) ? 'PASS' : 'FAIL', `/api/qrcode.svg renders SVG ${qrResponse.status()}`);
