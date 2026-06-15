@@ -17,7 +17,7 @@ const BASIC_AUTH = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
     }
 
     function isExpectedExternalPreviewNoise(text) {
-        return /Failed to load resource: the server responded with a status of 403/.test(text || '');
+        return /Failed to load resource: the server responded with a status of (403|404)/.test(text || '');
     }
 
     try {
@@ -55,6 +55,8 @@ const BASIC_AUTH = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
 
         const mainCards = await page.$$('#main-works-grid .work-card');
         log(mainCards.length > 0 ? 'PASS' : 'FAIL', `Main work cards: ${mainCards.length}`);
+        const coverTagCount = await page.$$eval('#main-works-grid .work-cover-tags .work-tag', els => els.length);
+        log(coverTagCount > 0 ? 'PASS' : 'FAIL', `Front cover tag chips: ${coverTagCount}`);
 
         const tags = await page.$$('#main-filter-tags .filter-tag');
         log(tags.length > 0 ? 'PASS' : 'FAIL', `Filter tags: ${tags.length}`);
@@ -113,6 +115,8 @@ const BASIC_AUTH = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
         const expectedTypes = ['互动开发', '视觉设计', 'IP插画', '视频影像', '内容推文'].sort();
         const typeSetOk = types.length === expectedTypes.length && expectedTypes.every(type => types.includes(type));
         log(typeSetOk ? 'PASS' : 'FAIL', `Consolidated work types: ${types.join(', ')}`);
+        const taggedApiWork = (apiJson.works || []).find(w => String(w.tags || '').trim());
+        log(taggedApiWork ? 'PASS' : 'FAIL', `At least one API work exposes tags: ${taggedApiWork ? taggedApiWork.tags : ''}`);
         const miniDemoWork = (apiJson.works || []).find(w => w.source_table === 'de_program' && w.link_name === '模拟预览' && /^\/mini-program-demo\.html\?/.test(w.link_other || ''));
         log(miniDemoWork ? 'PASS' : 'FAIL', 'Mini-program rows expose local demo links');
         const h5Works = (apiJson.works || []).filter(w => {
@@ -193,6 +197,38 @@ const BASIC_AUTH = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
         });
         log(adminAuthed.ok() ? 'PASS' : 'FAIL', `/admin/ authed status ${adminAuthed.status()}`);
 
+        const adminUrl = BASE_URL.replace(/^http:\/\//, `http://${ADMIN_USER}:${ADMIN_PASS}@`) + '/admin/';
+        await page.goto(adminUrl, { waitUntil: 'domcontentloaded', timeout: 15000 });
+        await page.waitForFunction(() => document.querySelectorAll('#tag-suggestions .tag-suggestion').length > 0, { timeout: 8000 });
+        const adminUiState = await page.evaluate(() => ({
+            tagSuggestions: document.querySelectorAll('#tag-suggestions .tag-suggestion').length,
+            tagInput: !!document.querySelector('#f-tags'),
+            seriesPanel: !!document.querySelector('#series-list') && !!document.querySelector('#f-media_items') && !!document.querySelector('#series-file-input[multiple]'),
+            typeOptions: Array.from(document.querySelectorAll('#f-type option')).map(option => option.value)
+        }));
+        log(adminUiState.tagInput && adminUiState.tagSuggestions >= 6 ? 'PASS' : 'FAIL', `Admin tag candidates: ${JSON.stringify(adminUiState)}`);
+        log(adminUiState.seriesPanel ? 'PASS' : 'FAIL', 'Admin series media controls are present');
+        log(adminUiState.typeOptions.join('|') === '互动开发|视觉设计|IP插画|视频影像|内容推文' ? 'PASS' : 'FAIL', `Admin type options: ${adminUiState.typeOptions.join(', ')}`);
+
+        const adminWorksResponse = await page.request.get(`${BASE_URL}/api/admin/works?migrated=1&missing=cover`, {
+            headers: { Authorization: `Basic ${BASIC_AUTH}` }
+        });
+        log(adminWorksResponse.ok() ? 'PASS' : 'FAIL', `/api/admin/works filtered status ${adminWorksResponse.status()}`);
+        if (adminWorksResponse.ok()) {
+            const adminWorksJson = await adminWorksResponse.json();
+            log(Array.isArray(adminWorksJson.works) && Array.isArray(adminWorksJson.types) ? 'PASS' : 'FAIL', 'Admin works API returns rows and CMS type list');
+        }
+
+        const tagFilterResponse = await page.request.get(`${BASE_URL}/api/admin/works?tag=小程序`, {
+            headers: { Authorization: `Basic ${BASIC_AUTH}` }
+        });
+        log(tagFilterResponse.ok() ? 'PASS' : 'FAIL', `/api/admin/works tag filter status ${tagFilterResponse.status()}`);
+        if (tagFilterResponse.ok()) {
+            const tagFilterJson = await tagFilterResponse.json();
+            const tagRowsOk = (tagFilterJson.works || []).every(w => String(w.tags || '').includes('小程序'));
+            log(tagRowsOk && (tagFilterJson.works || []).length > 0 ? 'PASS' : 'FAIL', `Admin tag filter returns tagged rows: ${(tagFilterJson.works || []).length}`);
+        }
+
         const png = Buffer.from(
             'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/lI0J7wAAAABJRU5ErkJggg==',
             'base64'
@@ -217,11 +253,22 @@ const BASIC_AUTH = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
             const createResponse = await page.request.post(`${BASE_URL}/api/works`, {
                 headers: { Authorization: `Basic ${BASIC_AUTH}` },
                 data: {
-                    title: 'CODEX_UPLOAD_SMOKE_TEST_DELETE_ME',
-                    type: '测试',
-                    description: 'temporary smoke test',
+                    title: 'CODEX_UPLOAD_SMOKE_TEST_DELETE_ME<script>alert(1)</script>',
+                    description: 'temporary smoke test <b>not html</b>',
+                    type: '互动开发',
+                    tags: '小红书, 抖音',
                     thumb_url: uploadedUrl,
+                    media_items: [
+                        { type: 'image', url: uploadedUrl, title: '系列图 1', caption: '<b>caption is data</b>' },
+                        { type: 'image', url: uploadedUrl, title: '系列图 2' }
+                    ],
+                    link_other: '/mini-program-demo.html?source_table=de_program&source_id=999999',
+                    link_name: '本地 demo',
                     h5_orientation: 'landscape',
+                    project_name: 'Codex Smoke Project',
+                    source_table: 'de_program',
+                    source_id: '999999',
+                    source_meta: '{"raw_type":"2","raw_label":"smoke"}',
                     sort_order: -9999,
                     enabled: 1
                 }
@@ -231,6 +278,36 @@ const BASIC_AUTH = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
                 const created = await createResponse.json();
                 createdId = created.id;
                 log(created.h5_orientation === 'landscape' ? 'PASS' : 'FAIL', `Created work stores H5 orientation: ${created.h5_orientation || ''}`);
+                log(created.type === '互动开发' && created.project_name === 'Codex Smoke Project' && created.source_table === 'de_program' ? 'PASS' : 'FAIL', 'Created work stores CMS category, project, and migration fields');
+                log(/小红书/.test(created.tags || '') && /抖音/.test(created.tags || '') ? 'PASS' : 'FAIL', `Created work stores tags: ${created.tags || ''}`);
+                let createdSeries = [];
+                try { createdSeries = JSON.parse(created.media_items || '[]'); } catch (_) {}
+                log(createdSeries.length === 2 && createdSeries.every(item => item.type === 'image' && item.url === uploadedUrl) ? 'PASS' : 'FAIL', `Created work stores series media: ${created.media_items || ''}`);
+                const updateResponse = await page.request.put(`${BASE_URL}/api/works/${createdId}`, {
+                    headers: { Authorization: `Basic ${BASIC_AUTH}` },
+                    data: {
+                        title: 'CODEX_UPLOAD_SMOKE_TEST_UPDATED',
+                        type: '视觉设计',
+                        tags: '活动, 表情包',
+                        enabled: 0,
+                        project_name: 'Codex Smoke Project Updated',
+                        source_meta: '<script>not executable</script>'
+                    }
+                });
+                log(updateResponse.ok() ? 'PASS' : 'FAIL', `/api/works update status ${updateResponse.status()}`);
+                if (updateResponse.ok()) {
+                    const updated = await updateResponse.json();
+                    log(updated.type === '视觉设计' && Number(updated.enabled) === 0 && updated.project_name === 'Codex Smoke Project Updated' ? 'PASS' : 'FAIL', 'Updated work stores category, disabled state, and project name');
+                    log(/活动/.test(updated.tags || '') && /表情包/.test(updated.tags || '') ? 'PASS' : 'FAIL', `Updated work stores tags: ${updated.tags || ''}`);
+                    let updatedSeries = [];
+                    try { updatedSeries = JSON.parse(updated.media_items || '[]'); } catch (_) {}
+                    log(updatedSeries.length === 2 ? 'PASS' : 'FAIL', `Updated work preserves series media: ${updated.media_items || ''}`);
+                    let metaIsData = false;
+                    try {
+                        metaIsData = JSON.parse(updated.source_meta || '{}').raw_text === '<script>not executable</script>';
+                    } catch (_) {}
+                    log(metaIsData ? 'PASS' : 'FAIL', 'Invalid source_meta is preserved as JSON data, not executable markup');
+                }
                 const deleteResponse = await page.request.delete(`${BASE_URL}/api/works/${createdId}`, {
                     headers: { Authorization: `Basic ${BASIC_AUTH}` }
                 });

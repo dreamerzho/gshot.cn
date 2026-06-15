@@ -340,6 +340,89 @@
             font-size: 16px;
         }
 
+        .filter-control {
+            background: var(--gray-700);
+            border: 1px solid var(--gray-600);
+            border-radius: 999px;
+            color: var(--white);
+            font-size: 13px;
+            padding: 7px 12px;
+            outline: none;
+            min-width: 130px;
+        }
+
+        .filter-control:focus { border-color: var(--brand-red); }
+
+        .filter-summary {
+            color: var(--gray-400);
+            font-size: 13px;
+        }
+
+        .source-meta-panel {
+            border: 1px solid var(--gray-700);
+            border-radius: var(--radius);
+            padding: 14px;
+            background: rgba(255,255,255,0.02);
+        }
+
+        .source-meta-panel h3 {
+            font-size: 14px;
+            margin-bottom: 12px;
+            color: var(--gray-200);
+        }
+
+        .work-badge {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: var(--gray-700);
+            color: var(--gray-200);
+        }
+
+        .work-badge.warn {
+            background: rgba(255,193,7,0.12);
+            color: #FFC107;
+        }
+
+        .work-badge.off {
+            background: rgba(136,136,136,0.16);
+            color: var(--gray-400);
+        }
+
+        .tag-chip {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.06);
+            color: var(--gray-200);
+            border: 1px solid var(--gray-600);
+        }
+
+        .tag-suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .tag-suggestion {
+            border: 1px solid var(--gray-600);
+            background: rgba(255,255,255,0.04);
+            color: var(--gray-200);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tag-suggestion:hover,
+        .tag-suggestion.active {
+            border-color: var(--brand-red);
+            color: var(--white);
+            background: rgba(225,12,12,0.16);
+        }
+
         /* ===== 弹窗表单 ===== */
         .modal-overlay {
             position: fixed;
@@ -490,6 +573,104 @@
 
         .upload-field-group input { flex: 1; }
         .upload-field-group .btn-icon { flex-shrink: 0; }
+
+        .series-panel {
+            border: 1px solid var(--gray-700);
+            border-radius: var(--radius);
+            padding: 14px;
+            background: rgba(255,255,255,0.02);
+        }
+
+        .series-toolbar {
+            display: grid;
+            grid-template-columns: 120px 1fr 110px;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .series-upload-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 12px;
+            padding: 12px;
+            border: 1px dashed var(--gray-600);
+            border-radius: var(--radius);
+            background: var(--gray-700);
+        }
+
+        .series-upload-line input[type="file"] {
+            max-width: 240px;
+            color: var(--gray-200);
+            font-size: 12px;
+        }
+
+        .series-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .series-item {
+            display: grid;
+            grid-template-columns: 52px 1fr auto;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid var(--gray-700);
+            border-radius: var(--radius);
+            padding: 8px;
+            background: var(--gray-800);
+        }
+
+        .series-thumb {
+            width: 52px;
+            height: 40px;
+            border-radius: 5px;
+            background: var(--gray-700);
+            object-fit: cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-400);
+            font-size: 20px;
+            overflow: hidden;
+        }
+
+        .series-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .series-info {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .series-title {
+            font-size: 13px;
+            color: var(--gray-200);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .series-url {
+            font-size: 11px;
+            color: var(--gray-400);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .series-actions {
+            display: flex;
+            gap: 6px;
+        }
 
         .link-fields {
             display: grid;
@@ -645,10 +826,25 @@
                         </select>
                     </div>
 
+                    <div class="form-field">
+                        <label>标签</label>
+                        <input type="text" id="f-tags" placeholder="小红书, 抖音, H5, 活动" oninput="renderTagSuggestions()">
+                        <div class="tag-suggestions" id="tag-suggestions"></div>
+                        <div class="field-note">逗号分隔；旧分类和 raw_label 会作为标签保留。</div>
+                    </div>
+
                     <!-- 排序 -->
                     <div class="form-field">
                         <label>排序权重（数字越大越靠前）</label>
                         <input type="number" id="f-sort_order" value="0" min="0">
+                    </div>
+
+                    <div class="form-field">
+                        <label>启用状态</label>
+                        <select id="f-enabled">
+                            <option value="1">启用，前台展示</option>
+                            <option value="0">停用，仅后台保留</option>
+                        </select>
                     </div>
 
                     <div class="form-field">
@@ -702,6 +898,25 @@
                         <input type="hidden" id="f-video_url">
                     </div>
 
+                    <div class="form-field full series-panel">
+                        <label>系列稿件 / 系列视频</label>
+                        <div class="field-note">适合一个项目下多张设计稿或多段视频。封面仍用于列表首图；未设置封面时，前台会使用系列第一张图片作为封面。</div>
+                        <div class="series-toolbar">
+                            <select id="series-type">
+                                <option value="image">图片</option>
+                                <option value="video">视频</option>
+                            </select>
+                            <input type="text" id="series-url" placeholder="/uploads/xxx.png 或 https://...">
+                            <button type="button" class="btn btn-ghost" onclick="addManualSeriesItem()"><i class="ri-add-line"></i> 添加</button>
+                        </div>
+                        <div class="series-upload-line">
+                            <span class="field-note">可一次选择多张图片或多段视频，上传后自动加入系列。</span>
+                            <input type="file" id="series-file-input" multiple accept="image/*,video/mp4,video/webm,video/quicktime" onchange="handleSeriesSelect(this)">
+                        </div>
+                        <div class="series-list" id="series-list"></div>
+                        <input type="hidden" id="f-media_items">
+                    </div>
+
                     <!-- 小程序太阳码 -->
                     <div class="form-field full">
                         <label>小程序太阳码（用户扫码打开小程序）</label>
@@ -750,9 +965,24 @@
                         </div>
                     </div>
 
-                    <input type="hidden" id="f-source_table">
-                    <input type="hidden" id="f-source_id">
-                    <input type="hidden" id="f-source_meta">
+                    <div class="form-field full source-meta-panel">
+                        <h3>迁移来源追踪</h3>
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <label>source_table</label>
+                                <input type="text" id="f-source_table" placeholder="例如：de_program">
+                            </div>
+                            <div class="form-field">
+                                <label>source_id</label>
+                                <input type="text" id="f-source_id" placeholder="原内容 ID">
+                            </div>
+                            <div class="form-field full">
+                                <label>source_meta</label>
+                                <textarea id="f-source_meta" placeholder="原始迁移元数据 JSON；后台只按文本保存和展示，不执行其中内容。"></textarea>
+                                <div class="field-note">用于追踪小程序迁移来源。标题、描述、外链和 source_meta 中的 HTML 不会被后台当成页面代码执行。</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </form>
         </div>
@@ -801,41 +1031,20 @@
         <div class="sidebar-item active" data-cat="全部" onclick="setFilter('全部', this)">
             <i class="ri-apps-line"></i> 全部
         </div>
-        <div class="sidebar-item" data-cat="品牌战略" onclick="setFilter('品牌战略', this)">
-            <i class="ri-lightning-fill"></i> 品牌战略
+        <div class="sidebar-item" data-cat="互动开发" onclick="setFilter('互动开发', this)">
+            <i class="ri-gamepad-fill"></i> 互动开发
         </div>
-        <div class="sidebar-item" data-cat="公众号运营" onclick="setFilter('公众号运营', this)">
-            <i class="ri-bubble-chart-fill"></i> 公众号运营
+        <div class="sidebar-item" data-cat="视觉设计" onclick="setFilter('视觉设计', this)">
+            <i class="ri-palette-fill"></i> 视觉设计
         </div>
-        <div class="sidebar-item" data-cat="短视频" onclick="setFilter('短视频', this)">
-            <i class="ri-movie-2-fill"></i> 短视频
+        <div class="sidebar-item" data-cat="IP插画" onclick="setFilter('IP插画', this)">
+            <i class="ri-vip-diamond-fill"></i> IP插画
         </div>
-        <div class="sidebar-item" data-cat="小红书" onclick="setFilter('小红书', this)">
-            <i class="ri-book-open-fill"></i> 小红书
+        <div class="sidebar-item" data-cat="视频影像" onclick="setFilter('视频影像', this)">
+            <i class="ri-video-fill"></i> 视频影像
         </div>
-        <div class="sidebar-item" data-cat="抖音" onclick="setFilter('抖音', this)">
-            <i class="ri-video-fill"></i> 抖音
-        </div>
-        <div class="sidebar-item" data-cat="H5互动" onclick="setFilter('H5互动', this)">
-            <i class="ri-gamepad-fill"></i> H5互动
-        </div>
-        <div class="sidebar-item" data-cat="H5预约" onclick="setFilter('H5预约', this)">
-            <i class="ri-calendar-check-fill"></i> H5预约
-        </div>
-        <div class="sidebar-item" data-cat="小程序" onclick="setFilter('小程序', this)">
-            <i class="ri-apps-fill"></i> 小程序
-        </div>
-        <div class="sidebar-item" data-cat="CRM" onclick="setFilter('CRM', this)">
-            <i class="ri-team-fill"></i> CRM
-        </div>
-        <div class="sidebar-item" data-cat="AI搜索GEO" onclick="setFilter('AI搜索GEO', this)">
-            <i class="ri-robot-fill"></i> AI搜索GEO
-        </div>
-        <div class="sidebar-item" data-cat="活动传播" onclick="setFilter('活动传播', this)">
-            <i class="ri-calendar-event-fill"></i> 活动传播
-        </div>
-        <div class="sidebar-item" data-cat="IP打造" onclick="setFilter('IP打造', this)">
-            <i class="ri-vip-diamond-fill"></i> IP打造
+        <div class="sidebar-item" data-cat="内容推文" onclick="setFilter('内容推文', this)">
+            <i class="ri-article-fill"></i> 内容推文
         </div>
     </div>
 
@@ -843,10 +1052,29 @@
     <div class="main">
         <!-- 搜索 -->
         <div class="filter-bar">
+            <select class="filter-control" id="enabled-filter" onchange="handleFilterInputs()">
+                <option value="all">全部状态</option>
+                <option value="1">仅启用</option>
+                <option value="0">仅停用</option>
+            </select>
+            <select class="filter-control" id="migrated-filter" onchange="handleFilterInputs()">
+                <option value="">全部来源</option>
+                <option value="1">小程序迁移</option>
+            </select>
+            <input class="filter-control" type="text" id="tag-filter" placeholder="标签，如 小红书/H5" oninput="handleFilterInputs()">
+            <select class="filter-control" id="missing-filter" onchange="handleFilterInputs()">
+                <option value="">完整度</option>
+                <option value="cover">缺失封面</option>
+                <option value="project">缺失项目名</option>
+                <option value="link">缺失链接</option>
+            </select>
+            <input class="filter-control" type="text" id="project-filter" placeholder="项目名筛选" oninput="handleFilterInputs()">
+            <input class="filter-control" type="text" id="source-table-filter" placeholder="来源表，如 de_program" oninput="handleFilterInputs()">
             <div class="search-box">
                 <i class="ri-search-line"></i>
-                <input type="text" id="search-input" placeholder="搜索案例标题..." oninput="handleSearch()">
+                <input type="text" id="search-input" placeholder="关键词：标题/描述/来源..." oninput="handleSearch()">
             </div>
+            <div class="filter-summary" id="filter-summary"></div>
         </div>
 
         <!-- 列表 -->
@@ -867,8 +1095,16 @@
     var API_BASE = window.location.origin;
     var currentFilter = '全部';
     var currentSearch = '';
+    var currentEnabled = 'all';
+    var currentMigrated = '';
+    var currentTag = '';
+    var currentMissing = '';
+    var currentProject = '';
+    var currentSourceTable = '';
     var allWorks = [];
     var pendingDeleteId = null;
+    var tagCandidates = ['小红书', '抖音', 'H5', 'H5互动', 'H5预约', '小程序', 'CRM', 'AI搜索GEO', '活动', '活动传播', '品牌战略', '公众号运营', 'IP打造', '手绘', '表情包'];
+    var seriesItems = [];
 
     // ===== 工具函数 =====
     function showToast(msg, type) {
@@ -917,8 +1153,114 @@
 
     function mediaUrl(url) {
         if (!url) return '';
-        if (/^https?:\/\//i.test(url) || /^data:/i.test(url)) return url;
+        if (/^https?:\/\//i.test(url)) return url;
+        if (/^(assets\/|outputs\/|\.\.?\/)/i.test(url)) return url;
+        if (!/^\//.test(url)) return '';
         return API_BASE + url;
+    }
+
+    function safeSeriesUrl(url) {
+        url = String(url || '').trim();
+        if (!url) return '';
+        if (/^https?:\/\//i.test(url)) return url;
+        if (/^(\/|assets\/|outputs\/|\.\.?\/)/i.test(url)) return url;
+        return '';
+    }
+
+    function mediaTypeFromUrl(url) {
+        return /\.(mp4|webm|mov)(\?|#|$)/i.test(String(url || '')) ? 'video' : 'image';
+    }
+
+    function parseSeriesItems(value) {
+        var raw = value;
+        if (!raw) return [];
+        if (typeof raw === 'string') {
+            try { raw = JSON.parse(raw); } catch (e) { return []; }
+        }
+        if (!Array.isArray(raw)) return [];
+        var items = [];
+        raw.slice(0, 30).forEach(function(item) {
+            if (!item || typeof item !== 'object') return;
+            var type = item.type === 'video' ? 'video' : (item.type === 'image' ? 'image' : mediaTypeFromUrl(item.url));
+            var url = safeSeriesUrl(item.url);
+            if (!url) return;
+            items.push({
+                type: type,
+                url: url,
+                title: String(item.title || '').slice(0, 160),
+                caption: String(item.caption || '').slice(0, 500)
+            });
+        });
+        return items;
+    }
+
+    function syncSeriesHidden() {
+        setIfExists('f-media_items', 'value', seriesItems.length ? JSON.stringify(seriesItems) : '');
+    }
+
+    function renderSeriesList() {
+        var list = document.getElementById('series-list');
+        if (!list) return;
+        if (!seriesItems.length) {
+            list.innerHTML = '<div class="field-note">暂无系列素材。</div>';
+            syncSeriesHidden();
+            return;
+        }
+        list.innerHTML = seriesItems.map(function(item, index) {
+            var preview = item.type === 'image'
+                ? '<img src="' + escapeAttr(mediaUrl(item.url)) + '" alt="">'
+                : '<i class="ri-video-fill"></i>';
+            var title = item.title || (item.type === 'video' ? '系列视频' : '系列图片') + ' ' + (index + 1);
+            var coverBtn = item.type === 'image'
+                ? '<button type="button" class="btn-icon" title="设为封面" onclick="setSeriesAsCover(' + index + ')"><i class="ri-image-line"></i></button>'
+                : '';
+            return '<div class="series-item">' +
+                '<div class="series-thumb">' + preview + '</div>' +
+                '<div class="series-info">' +
+                    '<div class="series-title">' + escapeHtml(title) + '</div>' +
+                    '<div class="series-url">' + escapeHtml(item.url) + '</div>' +
+                '</div>' +
+                '<div class="series-actions">' +
+                    coverBtn +
+                    '<button type="button" class="btn-icon danger" title="移除" onclick="removeSeriesItem(' + index + ')"><i class="ri-close-line"></i></button>' +
+                '</div>' +
+            '</div>';
+        }).join('');
+        syncSeriesHidden();
+    }
+
+    function addSeriesItem(item) {
+        item = parseSeriesItems([item])[0];
+        if (!item) {
+            showToast('系列素材链接不合法', 'error');
+            return;
+        }
+        if (!seriesItems.some(function(existing) { return existing.url === item.url; })) {
+            seriesItems.push(item);
+        }
+        renderSeriesList();
+    }
+
+    function addManualSeriesItem() {
+        var type = document.getElementById('series-type').value;
+        var urlInput = document.getElementById('series-url');
+        addSeriesItem({ type: type, url: urlInput.value });
+        urlInput.value = '';
+    }
+
+    function removeSeriesItem(index) {
+        seriesItems.splice(index, 1);
+        renderSeriesList();
+    }
+
+    function setSeriesAsCover(index) {
+        var item = seriesItems[index];
+        if (!item || item.type !== 'image') return;
+        document.getElementById('f-thumb_url').value = item.url;
+        var preview = document.getElementById('thumb-preview');
+        preview.src = mediaUrl(item.url);
+        preview.style.display = 'block';
+        showToast('已设为封面', 'success');
     }
 
     function resetUploadPreviews() {
@@ -937,10 +1279,14 @@
         setStyleIfExists('qrcode-placeholder', 'display', '');
         setIfExists('f-mini_qrcode', 'value', '');
         setIfExists('f-h5_orientation', 'value', '');
+        setIfExists('f-enabled', 'value', '1');
+        setIfExists('f-tags', 'value', '');
         setIfExists('f-project_name', 'value', '');
         setIfExists('f-source_table', 'value', '');
         setIfExists('f-source_id', 'value', '');
         setIfExists('f-source_meta', 'value', '');
+        seriesItems = [];
+        renderSeriesList();
     }
 
     function normalizeH5Orientation(value) {
@@ -967,12 +1313,16 @@
     // ===== 数据加载 =====
     async function loadWorks() {
         try {
-            var data = await api('/api/works?enabled=1');
+            var data = await api('/api/admin/works');
             allWorks = data.works || [];
+            if (Array.isArray(data.commonTags) && data.commonTags.length) {
+                tagCandidates = mergeTags([tagCandidates.join(','), data.commonTags.join(',')]);
+            }
         } catch (e) {
             // API 未启动，显示本地演示数据提示
             allWorks = [];
         }
+        renderTagSuggestions();
         applyFilters();
         updateStats();
     }
@@ -982,19 +1332,112 @@
         document.getElementById('stat-total').textContent = total;
     }
 
+    function hasAnyLink(w) {
+        return !!(w.link_video || w.link_xhs || w.link_douyin || w.link_mini || w.link_other || w.video_url || w.media_items);
+    }
+
+    function splitTags(value) {
+        return String(value || '').split(/[,，、\s]+/).map(function(tag) {
+            return tag.trim();
+        }).filter(Boolean);
+    }
+
+    function mergeTags(values) {
+        var tags = [];
+        values.forEach(function(value) {
+            splitTags(value).forEach(function(tag) {
+                if (tags.indexOf(tag) === -1) tags.push(tag);
+            });
+        });
+        return tags;
+    }
+
+    function renderTagChips(value) {
+        var tags = splitTags(value);
+        if (!tags.length) return '';
+        return tags.slice(0, 6).map(function(tag) {
+            return '<span class="tag-chip">' + escapeHtml(tag) + '</span>';
+        }).join('');
+    }
+
+    function renderTagSuggestions() {
+        var wrap = document.getElementById('tag-suggestions');
+        if (!wrap) return;
+        var activeTags = splitTags(document.getElementById('f-tags').value);
+        wrap.innerHTML = tagCandidates.map(function(tag) {
+            var active = activeTags.indexOf(tag) !== -1 ? ' active' : '';
+            return '<button type="button" class="tag-suggestion' + active + '" onclick="toggleTagCandidate(\'' + escapeAttr(tag) + '\')">' + escapeHtml(tag) + '</button>';
+        }).join('');
+    }
+
+    function toggleTagCandidate(tag) {
+        var input = document.getElementById('f-tags');
+        var tags = splitTags(input.value);
+        var idx = tags.indexOf(tag);
+        if (idx === -1) tags.push(tag);
+        else tags.splice(idx, 1);
+        input.value = tags.join(', ');
+        renderTagSuggestions();
+    }
+
+    function isMigratedWork(w) {
+        return !!(w.source_table || w.source_id || w.source_meta);
+    }
+
+    function getWorkById(id) {
+        return allWorks.find(function(w) { return String(w.id) === String(id); }) || null;
+    }
+
+    function getFieldValue(id) {
+        var el = document.getElementById(id);
+        return el ? el.value.trim() : '';
+    }
+
     // ===== 筛选 & 搜索 =====
     function applyFilters() {
         var filtered = allWorks;
         if (currentFilter !== '全部') {
             filtered = filtered.filter(function(w) { return w.type === currentFilter; });
         }
+        if (currentEnabled !== 'all') {
+            filtered = filtered.filter(function(w) { return String(Number(w.enabled) ? 1 : 0) === currentEnabled; });
+        }
+        if (currentMigrated === '1') {
+            filtered = filtered.filter(isMigratedWork);
+        }
+        if (currentTag) {
+            var tagQ = currentTag.toLowerCase();
+            filtered = filtered.filter(function(w) { return String(w.tags || '').toLowerCase().includes(tagQ); });
+        }
+        if (currentMissing === 'cover') {
+            filtered = filtered.filter(function(w) {
+                return !w.thumb_url && !parseSeriesItems(w.media_items || '').some(function(item) { return item.type === 'image'; });
+            });
+        } else if (currentMissing === 'project') {
+            filtered = filtered.filter(function(w) { return !w.project_name; });
+        } else if (currentMissing === 'link') {
+            filtered = filtered.filter(function(w) { return !hasAnyLink(w); });
+        }
+        if (currentProject) {
+            var projectQ = currentProject.toLowerCase();
+            filtered = filtered.filter(function(w) { return String(w.project_name || '').toLowerCase().includes(projectQ); });
+        }
+        if (currentSourceTable) {
+            var sourceQ = currentSourceTable.toLowerCase();
+            filtered = filtered.filter(function(w) { return String(w.source_table || '').toLowerCase().includes(sourceQ); });
+        }
         if (currentSearch.trim()) {
             var q = currentSearch.toLowerCase();
             filtered = filtered.filter(function(w) {
-                return w.title.toLowerCase().includes(q) ||
-                       w.description.toLowerCase().includes(q);
+                return String(w.title || '').toLowerCase().includes(q) ||
+                       String(w.description || '').toLowerCase().includes(q) ||
+                       String(w.project_name || '').toLowerCase().includes(q) ||
+                       String(w.source_table || '').toLowerCase().includes(q) ||
+                       String(w.source_id || '').toLowerCase().includes(q) ||
+                       String(w.tags || '').toLowerCase().includes(q);
             });
         }
+        document.getElementById('filter-summary').textContent = '当前显示 ' + filtered.length + ' 条';
         renderList(filtered);
     }
 
@@ -1007,6 +1450,16 @@
 
     function handleSearch() {
         currentSearch = document.getElementById('search-input').value;
+        applyFilters();
+    }
+
+    function handleFilterInputs() {
+        currentEnabled = document.getElementById('enabled-filter').value;
+        currentMigrated = document.getElementById('migrated-filter').value;
+        currentTag = getFieldValue('tag-filter');
+        currentMissing = document.getElementById('missing-filter').value;
+        currentProject = getFieldValue('project-filter');
+        currentSourceTable = getFieldValue('source-table-filter');
         applyFilters();
     }
 
@@ -1023,8 +1476,11 @@
 
         empty.style.display = 'none';
         list.innerHTML = works.map(function(w) {
-            var thumbHtml = w.thumb_url
-                ? '<img class="work-thumb" src="' + escapeAttr(w.thumb_url) + '" alt="封面" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'
+            var series = parseSeriesItems(w.media_items || '');
+            var seriesImage = series.find(function(item) { return item.type === 'image'; });
+            var displayThumb = w.thumb_url || (seriesImage ? seriesImage.url : '');
+            var thumbHtml = displayThumb
+                ? '<img class="work-thumb" src="' + escapeAttr(mediaUrl(displayThumb)) + '" alt="封面" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'
                   + '<div class="work-thumb-placeholder" style="display:none;"><i class="ri-image-line"></i></div>'
                 : '<div class="work-thumb-placeholder"><i class="ri-image-line"></i></div>';
 
@@ -1041,6 +1497,15 @@
             else              linksHtml += '<i class="ri-link link-icon" title="外链"></i>';
 
             var videoBadge = w.video_url ? '<span class="work-type-badge" style="background:rgba(76,175,80,0.15);color:#4CAF50;">有视频</span>' : '';
+            var seriesCount = series.length;
+            var seriesBadge = seriesCount ? '<span class="work-type-badge" style="background:rgba(255,255,255,0.08);color:var(--gray-200);">系列 ' + seriesCount + '</span>' : '';
+            var auditBadges = '';
+            if (Number(w.enabled) !== 1) auditBadges += '<span class="work-badge off">停用</span>';
+            if (isMigratedWork(w)) auditBadges += '<span class="work-badge">小程序迁移</span>';
+            if (!displayThumb) auditBadges += '<span class="work-badge warn">缺封面</span>';
+            if (!w.project_name) auditBadges += '<span class="work-badge warn">缺项目名</span>';
+            if (!hasAnyLink(w)) auditBadges += '<span class="work-badge warn">缺链接</span>';
+            var tagChips = renderTagChips(w.tags || '');
 
             return '<div class="work-row">' +
                 thumbHtml +
@@ -1050,12 +1515,15 @@
                     '<div class="work-meta">' +
                         '<span class="work-type-badge">' + escapeHtml(w.type) + '</span>' +
                         videoBadge +
+                        seriesBadge +
+                        auditBadges +
+                        tagChips +
                         '<div class="work-links-icons">' + linksHtml + '</div>' +
                     '</div>' +
                 '</div>' +
                 '<div class="work-actions">' +
                     '<button class="btn-icon" title="编辑" onclick="openEditModal(\'' + escapeAttr(w.id) + '\')"><i class="ri-edit-2-line"></i></button>' +
-                    '<button class="btn-icon danger" title="删除" onclick="deleteWork(\'' + escapeAttr(w.id) + '\', \'' + escapeAttr(w.title).replace(/'/g, "\\'") + '\')"><i class="ri-delete-bin-line"></i></button>' +
+                    '<button class="btn-icon danger" title="删除" onclick="deleteWork(\'' + escapeAttr(w.id) + '\')"><i class="ri-delete-bin-line"></i></button>' +
                 '</div>' +
             '</div>';
         }).join('');
@@ -1067,6 +1535,7 @@
         document.getElementById('work-id').value = '';
         document.getElementById('work-form').reset();
         resetUploadPreviews();
+        renderTagSuggestions();
         document.getElementById('modal-overlay').classList.remove('hidden');
     }
 
@@ -1079,7 +1548,10 @@
             document.getElementById('work-id').value = w.id;
             document.getElementById('f-title').value = w.title;
             document.getElementById('f-type').value = w.type;
+            document.getElementById('f-tags').value = w.tags || '';
+            renderTagSuggestions();
             document.getElementById('f-sort_order').value = w.sort_order;
+            document.getElementById('f-enabled').value = Number(w.enabled) === 1 ? '1' : '0';
             document.getElementById('f-description').value = w.description || '';
             document.getElementById('f-thumb_url').value = w.thumb_url || '';
             document.getElementById('f-video_url').value = w.video_url || '';
@@ -1095,6 +1567,8 @@
             document.getElementById('f-source_table').value = w.source_table || '';
             document.getElementById('f-source_id').value = w.source_id || '';
             document.getElementById('f-source_meta').value = w.source_meta || '';
+            seriesItems = parseSeriesItems(w.media_items || '');
+            renderSeriesList();
 
             if (w.thumb_url) {
                 var preview = document.getElementById('thumb-preview');
@@ -1214,6 +1688,28 @@
         }
     }
 
+    async function handleSeriesSelect(input) {
+        var files = Array.prototype.slice.call(input.files || []);
+        if (!files.length) return;
+        showLoading('上传系列素材...');
+        try {
+            for (var i = 0; i < files.length; i++) {
+                var res = await uploadFile(files[i]);
+                addSeriesItem({
+                    type: files[i].type && files[i].type.startsWith('video/') ? 'video' : 'image',
+                    url: res.url,
+                    title: res.filename || files[i].name || ''
+                });
+            }
+            showToast('系列素材已上传', 'success');
+        } catch (e) {
+            showToast('上传失败：' + e.message, 'error');
+        } finally {
+            input.value = '';
+            hideLoading();
+        }
+    }
+
     // ===== 小程序太阳码上传 =====
     async function handleQRCodeSelect(input) {
         if (!input.files[0]) return;
@@ -1256,10 +1752,13 @@
         var payload = {
             title: document.getElementById('f-title').value.trim(),
             type: document.getElementById('f-type').value,
+            tags: document.getElementById('f-tags').value,
             sort_order: document.getElementById('f-sort_order').value,
+            enabled: document.getElementById('f-enabled').value,
             description: document.getElementById('f-description').value,
             thumb_url: document.getElementById('f-thumb_url').value,
             video_url: document.getElementById('f-video_url').value,
+            media_items: seriesItems,
             link_video: document.getElementById('f-link_video').value,
             link_xhs: document.getElementById('f-link_xhs').value,
             link_douyin: document.getElementById('f-link_douyin').value,
@@ -1306,8 +1805,10 @@
     }
 
     // ===== 删除 =====
-    function deleteWork(id, title) {
+    function deleteWork(id) {
         pendingDeleteId = id;
+        var work = getWorkById(id);
+        var title = work && work.title ? work.title : '这个案例';
         document.getElementById('confirm-msg').textContent = '确定要删除「' + title + '」吗？此操作不可恢复。';
         document.getElementById('confirm-overlay').classList.remove('hidden');
     }

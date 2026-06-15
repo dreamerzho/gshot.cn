@@ -107,6 +107,33 @@ function typeFor(table, row) {
   return '视觉设计';
 }
 
+function uniqueTags(values) {
+  const tags = [];
+  values
+    .flatMap(value => cleanText(value, 500).split(/[,，、\s]+/))
+    .map(tag => tag.trim())
+    .filter(Boolean)
+    .forEach(tag => {
+      if (!tags.includes(tag)) tags.push(tag);
+    });
+  return tags;
+}
+
+function tagsFor(table, row) {
+  const label = cleanText(row.label, 80);
+  const tags = [label];
+  if (table === 'de_article') tags.push('公众号运营');
+  if (table === 'de_video') tags.push('短视频');
+  if (table === 'de_painting') tags.push('IP打造');
+  if (table === 'de_program' && row.type === '1') tags.push('H5', 'H5互动');
+  if (table === 'de_program' && row.type === '2') tags.push('小程序');
+  if (/小红书/i.test(label)) tags.push('小红书');
+  if (/抖音/i.test(label)) tags.push('抖音');
+  if (/表情包/i.test(label)) tags.push('表情包');
+  if (/手绘/i.test(label)) tags.push('手绘');
+  return uniqueTags(tags).join(', ');
+}
+
 function descriptionFor(table, row, project) {
   const sourceName = {
     de_program: '小程序/H5案例',
@@ -158,9 +185,11 @@ function buildWork(table, row) {
     id: uuidv4(),
     title,
     type: typeFor(table, row),
+    tags: tagsFor(table, row),
     description: descriptionFor(table, row, project),
     thumb_url: thumbUrl,
     video_url: videoUrl,
+    media_items: '',
     poster_url: '',
     link_xhs: '',
     link_douyin: '',
@@ -185,9 +214,11 @@ function ensureSchema(db) {
       id TEXT PRIMARY KEY,
       title TEXT NOT NULL,
       type TEXT NOT NULL DEFAULT '',
+      tags TEXT DEFAULT '',
       description TEXT DEFAULT '',
       thumb_url TEXT DEFAULT '',
       video_url TEXT DEFAULT '',
+      media_items TEXT DEFAULT '',
       poster_url TEXT DEFAULT '',
       link_xhs TEXT DEFAULT '',
       link_douyin TEXT DEFAULT '',
@@ -208,6 +239,8 @@ function ensureSchema(db) {
     )
   `);
   for (const ddl of [
+    "ALTER TABLE works ADD COLUMN tags TEXT DEFAULT ''",
+    "ALTER TABLE works ADD COLUMN media_items TEXT DEFAULT ''",
     "ALTER TABLE works ADD COLUMN mini_qrcode TEXT DEFAULT ''",
     "ALTER TABLE works ADD COLUMN h5_orientation TEXT DEFAULT ''",
     "ALTER TABLE works ADD COLUMN project_name TEXT DEFAULT ''",
@@ -232,7 +265,7 @@ function upsertWork(db, work, mode) {
   const existing = getExistingBySource(db, work.source_table, work.source_id);
   if (existing && mode !== 'refresh') return 'skipped';
   const fields = [
-    'title', 'type', 'description', 'thumb_url', 'video_url', 'poster_url',
+    'title', 'type', 'tags', 'description', 'thumb_url', 'video_url', 'media_items', 'poster_url',
     'link_xhs', 'link_douyin', 'link_video', 'link_mini', 'link_other', 'link_name',
     'mini_qrcode', 'h5_orientation', 'project_name', 'source_table', 'source_id', 'source_meta',
     'sort_order', 'enabled'
