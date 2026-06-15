@@ -197,6 +197,7 @@ type             官网分类
 description      案例描述
 thumb_url        封面图
 video_url        视频地址
+media_items      系列稿件/系列视频 JSON 数组
 link_xhs         小红书链接
 link_douyin      抖音链接
 link_video       视频链接
@@ -469,3 +470,77 @@ assets/site/
 待补问题：
 - H5 案例是否改成完全直达原 H5 或本地详情页，属于 H5 案例专项，不在本次手机端 CSS 优化中处理。
 - `test-playwright.js` 的作品分类期望值需要由测试/分类专项统一修正，避免与其它会话的分类改动冲突。
+## 后台 CMS 专项更新（2026-06-15）
+
+本次后台专项 worktree：`D:\projects\index-admin-cms`，分支：`codex/admin-cms`。
+
+后台案例管理能力更新：
+
+- 后台分类收敛为当前官网五大类：`互动开发`、`视觉设计`、`IP插画`、`视频影像`、`内容推文`。
+- 案例表单继续保留并展示小程序迁移追踪字段：`source_table`、`source_id`、`source_meta`、`project_name`。
+- 表单支持编辑封面、视频、太阳码、外链、项目名、排序权重、启用状态、H5 展示方向。
+- 后台列表改为管理全量案例，不再只显示启用案例；停用案例在后台可继续编辑。
+- 后台筛选支持：分类、项目名、来源表、关键词、启用状态、是否来自迁移、缺失封面、缺失项目名、缺失链接。
+- 列表增加运营识别徽标：小程序迁移、停用、缺封面、缺项目名、缺链接。
+
+API 与安全约束：
+
+- 公开 `/api/works` 保持前台兼容，默认只返回启用案例。
+- 新增后台专用 `/api/admin/works`，需要 Basic Auth，支持 `type`、`enabled`、`project_name`、`source_table`、`migrated`、`missing`、`q` 查询参数。
+- 新增/编辑接口统一归一化输入：分类限制在五大类内，`source_meta` 若不是合法 JSON，会作为 `{"raw_text":"..."}` 保存，避免被当成页面或指令执行。
+- 后台列表渲染用户输入时继续使用 `escapeHtml` / `escapeAttr`；删除确认只传 ID，再从本地数据取标题，避免标题注入 inline handler。
+- 前台案例跳转新增 URL 安全过滤，只允许 `http(s)` 和站内相对资源/页面路径进入 `href`、`window.location` 或 `window.open`。
+- 上传类型仍限制为图片和视频；图片落盘后限制 10MB，视频限制 500MB，超限文件会立即删除。
+
+测试方式更新：
+
+```powershell
+npm test
+```
+
+`test-playwright.js` 现在覆盖：
+
+- `/admin/` 未认证返回 401，Basic Auth 后可访问。
+- `/api/works` 公开接口可返回启用案例。
+- `/api/admin/works` 后台筛选接口可返回列表和五大类。
+- 上传 1x1 PNG 后创建、编辑、删除临时案例，并清理上传测试文件。
+- 编辑测试覆盖分类、项目名、迁移字段、启用状态、非法 `source_meta` 文本数据化保存。
+- 前台 `#works` 区、H5、小程序 demo、设计组图弹窗无关键 JS 错误。
+
+## 后台分类标签化更新（2026-06-15）
+
+一级分类口径：
+
+- `works.type` 只允许五大类：`互动开发`、`视觉设计`、`IP插画`、`视频影像`、`内容推文`。
+- `抖音`、`小红书`、`H5互动`、`H5预约`、`小程序`、`CRM`、`AI搜索GEO`、`品牌战略`、`公众号运营`、`活动传播`、`IP打造` 等旧分类不再作为一级分类。
+- 旧分类统一迁移或保留到 `works.tags`，作为运营检索、后台列表 chips、前台卡片标签使用。
+
+数据与 API：
+
+- `works` 表新增 `tags TEXT DEFAULT ''`。
+- `works` 表新增 `media_items TEXT DEFAULT ''`，用于保存单个案例下的系列图片或系列视频。字段为 JSON 数组，条目结构为 `{type,url,title,caption}`，`type` 仅允许 `image` 或 `video`。
+- 服务启动时会把旧 `type` 归一为五大类，并把旧值、`source_meta.raw_label`、H5/小程序识别标签合并进 `tags`。
+- `/api/works` 公开返回的 `type` 应只包含五大类，`tags` 和 `media_items` 作为普通数据字段返回。
+- `/api/admin/works` 新增 `tag` 查询参数，支持按标签筛选；`q` 关键词也会搜索 `tags`。
+- `tools/import_miniprogram_cases.js` 导入时写入五大类 `type`，并把原 `label`、H5、小程序、短视频、公众号运营等维度写入 `tags`；脚本 schema 同步保留 `media_items` 字段。
+
+前后台兼容：
+
+- 后台左侧只显示 `全部 + 五大类`。
+- 后台表单新增标签输入，逗号分隔；列表同时显示分类 badge 和标签 chips。
+- 后台标签输入提供候选项按钮，候选标签来自常用运营标签和服务端 `commonTags`；点击候选项会自动加入或移除输入框标签。
+- 后台表单新增“系列稿件 / 系列视频”维护区，支持手动添加素材 URL、多文件上传追加、删除条目，并可把系列图片设为封面。
+- 后台列表会显示系列数量；没有单独封面但系列中有图片时，使用第一张系列图作为列表预览和“缺失封面”判断依据。
+- 前台 `index-original-style.html` 分类筛选继续只显示五大类；卡片标签优先读取 `tags`，并兼容 `raw_label`、H5、小程序自动标签。
+- 前台主案例卡片和抽屉案例卡片的封面图左上角显示前 2 个标签，文字信息区继续显示标签 chips。
+- 前台设计/IP 类系列图片进入现有图片查看器；视频系列在视频弹窗底部显示分段切换按钮；卡片右下角显示 `N 张` 或 `N 段` 系列数量。
+- H5、小程序、设计组图逻辑不再依赖旧一级分类；CRM/GEO/H5预约入口改按标签识别。
+
+测试补充：
+
+- `npm test` 断言 `/api/works` 分类全集等于五大类。
+- `npm test` 断言至少一条公开案例带 `tags`。
+- `npm test` 覆盖 `/api/admin/works?tag=小程序`。
+- `npm test` 覆盖新增/编辑案例时保存标签。
+- `npm test` 覆盖后台标签候选项存在，以及前台封面标签 chips 存在。
+- `npm test` 覆盖后台系列素材控件存在、创建案例保存 `media_items`，以及编辑案例时不丢失系列素材。

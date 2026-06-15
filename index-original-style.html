@@ -2035,6 +2035,19 @@
             margin: 8px 0 10px;
         }
 
+        .work-cover-tags,
+        .drawer-cover-tags {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            z-index: 4;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            max-width: calc(100% - 76px);
+            pointer-events: none;
+        }
+
         .work-tag {
             display: inline-flex;
             align-items: center;
@@ -2045,6 +2058,15 @@
             color: var(--gray-300);
             font-size: 11px;
             line-height: 1;
+        }
+
+        .work-cover-tags .work-tag,
+        .drawer-cover-tags .work-tag {
+            background: rgba(0, 0, 0, 0.58);
+            border-color: rgba(255, 255, 255, 0.22);
+            color: var(--white);
+            backdrop-filter: blur(6px);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.45);
         }
 
         .work-group-count {
@@ -2495,6 +2517,30 @@
             width: 100%;
             border-radius: 8px;
             box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+        }
+        .video-series-strip {
+            display: none;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .video-series-strip.has-items {
+            display: flex;
+        }
+        .video-series-item {
+            border: 1px solid rgba(255,255,255,0.16);
+            background: rgba(255,255,255,0.08);
+            color: var(--white);
+            border-radius: 999px;
+            min-height: 30px;
+            padding: 0 12px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .video-series-item.active,
+        .video-series-item:hover {
+            border-color: var(--brand-red);
+            background: rgba(225,12,12,0.24);
         }
         .video-modal-close {
             position: absolute;
@@ -5602,6 +5648,7 @@
         <div class="video-modal-overlay" id="video-modal-overlay"></div>
         <div class="video-modal-content">
             <video id="video-modal-player" controls playsinline></video>
+            <div class="video-series-strip" id="video-series-strip"></div>
             <button class="video-modal-close" id="video-modal-close">
                 <i class="ri-close-line"></i>
             </button>
@@ -6381,22 +6428,57 @@
             return w && (w.case_kind === 'mini' || (w.source_table === 'de_program' && w.raw_type === '2'));
         }
 
+        function splitWorkTags(value) {
+            return String(value || '').split(/[,，、\s]+/).map(function(tag) {
+                return tag.trim();
+            }).filter(Boolean);
+        }
+
+        function getLegacyWorkCategory(type) {
+            var map = {
+                'H5互动': '互动开发',
+                'H5预约': '互动开发',
+                '小程序': '互动开发',
+                'CRM': '互动开发',
+                'AI搜索GEO': '互动开发',
+                '开发类': '互动开发',
+                '品牌战略': '视觉设计',
+                '活动传播': '视觉设计',
+                '设计': '视觉设计',
+                'IP打造': 'IP插画',
+                '手绘': 'IP插画',
+                '表情包': 'IP插画',
+                '短视频': '视频影像',
+                '抖音': '视频影像',
+                '视频拍摄': '视频影像',
+                '视频制作': '视频影像',
+                '公众号运营': '内容推文',
+                '小红书': '内容推文',
+                '推文': '内容推文'
+            };
+            return map[type] || '';
+        }
+
         function getWorkCategory(w) {
             if (!w) return '视觉设计';
             var type = w.type || '';
             var table = w.source_table || '';
             var label = w.raw_label || '';
-            if (isH5Work(w) || isMiniProgramWork(w) || table === 'de_program' || type === '开发类') return '互动开发';
-            if (table === 'de_article' || type === '推文') return '内容推文';
-            if (table === 'de_video' || type === '视频拍摄' || type === '视频制作') return '视频影像';
-            if (table === 'de_painting' || /手绘|表情包|IP/i.test(label) || type === 'IP插画') return 'IP插画';
-            if (table === 'de_ui' || type === '设计' || type === '视觉设计') return '视觉设计';
-            return type || '视觉设计';
+            if (WORKS_CATEGORIES.indexOf(type) !== -1 && type !== '全部') return type;
+            if (isH5Work(w) || isMiniProgramWork(w) || table === 'de_program') return '互动开发';
+            if (table === 'de_article') return '内容推文';
+            if (table === 'de_video') return '视频影像';
+            if (table === 'de_painting' || /手绘|表情包|IP/i.test(label)) return 'IP插画';
+            if (table === 'de_ui') return '视觉设计';
+            return getLegacyWorkCategory(type) || '视觉设计';
         }
 
         function getWorkTags(w) {
             if (!w) return [];
             var tags = [];
+            splitWorkTags(w.tags || '').forEach(function(tag) {
+                if (tags.indexOf(tag) === -1) tags.push(tag);
+            });
             var label = String(w.raw_label || '').trim();
             if (isH5Work(w)) tags.push('H5');
             if (isMiniProgramWork(w)) tags.push('小程序');
@@ -6410,6 +6492,81 @@
             return tags.slice(0, 3);
         }
 
+        function hasWorkTag(w, tag) {
+            if (!w) return false;
+            var allTags = splitWorkTags(w.tags || '');
+            var label = String(w.raw_label || '').trim();
+            if (label) allTags = allTags.concat(splitWorkTags(label));
+            if (w.type) allTags.push(w.type);
+            if (isH5Work(w)) allTags.push('H5');
+            if (isMiniProgramWork(w)) allTags.push('小程序');
+            return allTags.indexOf(tag) !== -1;
+        }
+
+        function safeMediaUrl(value) {
+            var url = String(value || '').trim();
+            if (!url) return '';
+            if (/^https?:\/\//i.test(url)) return url;
+            if (/^(\/|assets\/|outputs\/|\.\.?\/)/i.test(url)) return url;
+            return '';
+        }
+
+        function parseWorkMediaItems(value) {
+            var raw = value;
+            if (!raw) return [];
+            if (typeof raw === 'string') {
+                try { raw = JSON.parse(raw); } catch (e) { return []; }
+            }
+            if (!Array.isArray(raw)) return [];
+            return raw.slice(0, 30).map(function(item) {
+                if (!item || typeof item !== 'object') return null;
+                var type = item.type === 'video' ? 'video' : (item.type === 'image' ? 'image' : '');
+                var url = safeMediaUrl(item.url);
+                if (!type || !url) return null;
+                return {
+                    type: type,
+                    url: url,
+                    title: String(item.title || '').slice(0, 160),
+                    caption: String(item.caption || '').slice(0, 500)
+                };
+            }).filter(Boolean);
+        }
+
+        function getWorkMediaItems(w, type) {
+            var items = parseWorkMediaItems(w && w.media_items);
+            if (type) items = items.filter(function(item) { return item.type === type; });
+            return items;
+        }
+
+        function getWorkImageItems(w) {
+            return getWorkMediaItems(w, 'image');
+        }
+
+        function getWorkVideoItems(w) {
+            var items = getWorkMediaItems(w, 'video');
+            if (w && w.videoUrl) {
+                items.unshift({ type: 'video', url: w.videoUrl, title: w.title || '视频', caption: '' });
+            }
+            var seen = {};
+            return items.filter(function(item) {
+                if (seen[item.url]) return false;
+                seen[item.url] = true;
+                return true;
+            });
+        }
+
+        function getPrimaryWorkThumb(w) {
+            if (!w) return '';
+            if (w.thumb) return w.thumb;
+            var images = getWorkImageItems(w);
+            return images.length ? images[0].url : '';
+        }
+
+        function getPrimaryWorkVideo(w) {
+            var videos = getWorkVideoItems(w);
+            return videos.length ? videos[0].url : '';
+        }
+
         function renderWorkTags(w, className) {
             var tags = getWorkTags(w);
             if (!tags.length) return '';
@@ -6418,9 +6575,17 @@
             }).join('') + '</div>';
         }
 
+        function renderWorkCoverTags(w, className) {
+            var tags = getWorkTags(w).slice(0, 2);
+            if (!tags.length) return '';
+            return '<div class="' + className + '">' + tags.map(function(tag) {
+                return '<span class="work-tag">' + escapeHtml(tag) + '</span>';
+            }).join('') + '</div>';
+        }
+
         function isDesignImageWork(w) {
-            if (!w || !w.thumb || isH5Work(w) || isMiniProgramWork(w)) return false;
-            if (w.videoUrl || w.video_url || w.link_video) return false;
+            if (!w || !getPrimaryWorkThumb(w) || isH5Work(w) || isMiniProgramWork(w)) return false;
+            if (getPrimaryWorkVideo(w) || w.video_url || w.link_video) return false;
             var category = getWorkCategory(w);
             if (category === '视觉设计' || category === 'IP插画' || w.type === '设计') return true;
             return !(w.link_other || w.link_mini);
@@ -6431,7 +6596,7 @@
         }
 
         function getDesignGroupKey(w) {
-            if (!isDesignImageWork(w) || !w.thumb) return '';
+            if (!isDesignImageWork(w) || !getPrimaryWorkThumb(w)) return '';
             var title = normalizeGroupText(w.title);
             var project = normalizeGroupText(w.project_name);
             if (!title && !project) return '';
@@ -6463,15 +6628,31 @@
 
         function getImageViewerItems(w) {
             var items = (w && w.__group_items && w.__group_items.length) ? w.__group_items : [w];
-            return items.filter(function(item) { return item && item.thumb; }).map(function(item) {
-                return {
-                    title: item.title || '',
-                    desc: item.desc || '',
-                    thumb: item.thumb || '',
-                    project_name: item.project_name || '',
-                    raw_label: item.raw_label || ''
-                };
+            var viewerItems = [];
+            items.forEach(function(item) {
+                if (!item) return;
+                var mediaImages = getWorkImageItems(item);
+                if (mediaImages.length) {
+                    mediaImages.forEach(function(media, index) {
+                        viewerItems.push({
+                            title: media.title || item.title || '',
+                            desc: media.caption || item.desc || '',
+                            thumb: media.url,
+                            project_name: item.project_name || '',
+                            raw_label: item.raw_label || ''
+                        });
+                    });
+                } else if (getPrimaryWorkThumb(item)) {
+                    viewerItems.push({
+                        title: item.title || '',
+                        desc: item.desc || '',
+                        thumb: getPrimaryWorkThumb(item),
+                        project_name: item.project_name || '',
+                        raw_label: item.raw_label || ''
+                    });
+                }
             });
+            return viewerItems;
         }
 
         function getImageViewerItemsByGroupKey(groupKey, fallback) {
@@ -6486,9 +6667,11 @@
         }
 
         function renderWorkGroupCount(w) {
-            var count = Number(w && w.__group_count ? w.__group_count : 0);
+            var mediaCount = getWorkImageItems(w).length || getWorkVideoItems(w).length;
+            var count = Math.max(Number(w && w.__group_count ? w.__group_count : 0), mediaCount);
             if (count <= 1) return '';
-            return '<span class="work-group-count"><i class="ri-stack-line"></i>' + count + ' 张</span>';
+            var unit = getWorkVideoItems(w).length > 1 && !getWorkImageItems(w).length ? ' 段' : ' 张';
+            return '<span class="work-group-count"><i class="ri-stack-line"></i>' + count + unit + '</span>';
         }
 
         function getWorkDisplayType(w) {
@@ -6501,10 +6684,18 @@
             return Number(w.sort_order) || 0;
         }
 
+        function getSafeWorkUrl(value) {
+            var url = String(value || '').trim();
+            if (!url) return '';
+            if (/^https?:\/\//i.test(url)) return url;
+            if (/^(\/|\.\/|\.\.\/|assets\/|outputs\/|mini-program-demo\.html|h5-preview\.html)/i.test(url)) return url;
+            return '';
+        }
+
         function getWorkDirectTarget(w) {
             if (isH5Work(w)) return getH5PreviewTarget(w);
             if (isDesignImageWork(w)) return '';
-            return (w && (w.link_other || w.link_mini || w.videoUrl || w.thumb)) || '';
+            return getSafeWorkUrl(w && (w.link_other || w.link_mini || w.videoUrl || w.thumb));
         }
 
         async function loadWorksFromApi() {
@@ -6526,10 +6717,15 @@
                     var sourceId = w.source_id || meta.id || '';
                     var rawType = meta.raw_type || '';
                     var rawLabel = meta.raw_label || '';
+                    var mediaItems = parseWorkMediaItems(w.media_items || '');
+                    var firstImage = mediaItems.find(function(item) { return item.type === 'image'; });
+                    var firstVideo = mediaItems.find(function(item) { return item.type === 'video'; });
                     var localH5Thumb = rawType === '1' ? getLocalH5Thumb(sourceTable, sourceId) : '';
                     return {
-                        title: w.title, type: w.type, desc: w.description || '',
-                        thumb: localH5Thumb || w.thumb_url || '', videoUrl: w.video_url || '',
+                        id: w.id || '',
+                        title: w.title, type: w.type, tags: w.tags || '', desc: w.description || '',
+                        thumb: localH5Thumb || w.thumb_url || (firstImage ? firstImage.url : ''), videoUrl: w.video_url || (firstVideo ? firstVideo.url : ''),
+                        media_items: mediaItems,
                         link_xhs: w.link_xhs || '', link_douyin: w.link_douyin || '',
                         link_video: w.link_video || '', link_mini: w.link_mini || '',
                         link_other: w.link_other || '', link_name: w.link_name || '',
@@ -6612,10 +6808,11 @@
 
             var html = '';
             items.forEach(function(w) {
-                var isVideo = w.videoUrl && w.videoUrl.length > 0;
-                var isArticle = w.type === '公众号运营';
+                var videoItems = getWorkVideoItems(w);
+                var isVideo = videoItems.length > 0;
+                var isArticle = getWorkTags(w).indexOf('公众号运营') !== -1;
                 var isH5 = isH5Work(w);
-                var isMini = !!(w.mini_qrcode && (w.link_mini || (w.type || '').indexOf('程序') !== -1));
+                var isMini = !!(w.mini_qrcode && (w.link_mini || isMiniProgramWork(w)));
                 var isImageViewer = isDesignImageWork(w);
                 var cardClass = 'drawer-card' + (isVideo && !isMini ? ' is-video' : '') + (isArticle ? ' is-article' : '') + (isMini ? ' is-mini' : '') + (isH5 ? ' is-h5' : '') + (isImageViewer ? ' is-image-viewer' : '') + (w.__group_count > 1 ? ' is-grouped' : '');
                 var thumbImg = w.thumb
@@ -6625,8 +6822,9 @@
                 var cardTag = target ? 'a' : 'div';
                 var hrefAttr = target ? ' href="' + escapeAttr(target) + '"' : '';
                 html +=
-                    '<' + cardTag + hrefAttr + ' class="' + cardClass + '" data-type="' + escapeAttr(w.type || '') + '" data-image-viewer="' + (isImageViewer ? '1' : '0') + '" data-group-key="' + escapeAttr(w.__group_key || getDesignGroupKey(w)) + '" data-video="' + escapeAttr(w.videoUrl || '') + '" data-title="' + escapeAttr(w.title || '') + '" data-desc="' + escapeAttr(w.desc || '') + '" data-thumb="' + escapeAttr(w.thumb || '') + '" data-link="' + escapeAttr(w.link_other || '') + '" data-link-name="' + escapeAttr(w.link_name || '') + '" data-qrcode="' + escapeAttr(w.mini_qrcode || '') + '" data-project="' + escapeAttr(w.project_name || '') + '" data-case-kind="' + escapeAttr(isH5 ? 'h5' : (w.case_kind || '')) + '" data-source-table="' + escapeAttr(w.source_table || '') + '" data-source-id="' + escapeAttr(w.source_id || '') + '" data-raw-label="' + escapeAttr(w.raw_label || '') + '" data-h5-orientation="' + escapeAttr(w.h5_orientation || '') + '">' +
+                    '<' + cardTag + hrefAttr + ' class="' + cardClass + '" data-type="' + escapeAttr(w.type || '') + '" data-image-viewer="' + (isImageViewer ? '1' : '0') + '" data-group-key="' + escapeAttr(w.__group_key || getDesignGroupKey(w)) + '" data-video="' + escapeAttr(getPrimaryWorkVideo(w) || '') + '" data-video-items="' + escapeAttr(JSON.stringify(videoItems)) + '" data-title="' + escapeAttr(w.title || '') + '" data-desc="' + escapeAttr(w.desc || '') + '" data-thumb="' + escapeAttr(w.thumb || '') + '" data-link="' + escapeAttr(w.link_other || '') + '" data-link-name="' + escapeAttr(w.link_name || '') + '" data-qrcode="' + escapeAttr(w.mini_qrcode || '') + '" data-project="' + escapeAttr(w.project_name || '') + '" data-case-kind="' + escapeAttr(isH5 ? 'h5' : (w.case_kind || '')) + '" data-source-table="' + escapeAttr(w.source_table || '') + '" data-source-id="' + escapeAttr(w.source_id || '') + '" data-raw-label="' + escapeAttr(w.raw_label || '') + '" data-h5-orientation="' + escapeAttr(w.h5_orientation || '') + '">' +
                         '<div class="drawer-card-img">' + thumbImg +
+                            renderWorkCoverTags(w, 'drawer-cover-tags') +
                             renderWorkGroupCount(w) +
                             (isVideo && !isMini ? '<div class="play-btn-overlay"><i class="ri-play-fill"></i></div>' : '') +
                         '</div>' +
@@ -6654,7 +6852,7 @@
                         e.stopPropagation();
                         e.preventDefault();
                         var videoUrl = card.getAttribute('data-video');
-                        if (videoUrl) openVideoModal(videoUrl);
+                        if (videoUrl) openVideoModal(videoUrl, parseWorkMediaItems(card.getAttribute('data-video-items') || '[]'));
                     });
                 }
                 // 卡片主体统一打开详情；播放按钮仍只负责播放视频。
@@ -6744,7 +6942,7 @@
 
         function openDirectWorkTarget(data) {
             if (data && data.case_kind === 'h5') return false;
-            var target = data.link || data.video || data.thumb || '';
+            var target = getSafeWorkUrl(data.link || data.video || data.thumb || '');
             if (target) {
                 window.location.href = target;
                 return true;
@@ -6757,11 +6955,43 @@
         }
 
         // ===== 视频大屏弹窗 =====
-        function openVideoModal(url) {
+        function renderVideoSeriesStrip(items, activeUrl) {
+            var strip = document.getElementById('video-series-strip');
+            if (!strip) return;
+            if (!items || items.length <= 1) {
+                strip.classList.remove('has-items');
+                strip.innerHTML = '';
+                return;
+            }
+            strip.classList.add('has-items');
+            strip.innerHTML = items.map(function(item, index) {
+                var active = item.url === activeUrl ? ' active' : '';
+                var label = item.title || ('视频 ' + (index + 1));
+                return '<button type="button" class="video-series-item' + active + '" data-url="' + escapeAttr(item.url) + '">' + escapeHtml(label) + '</button>';
+            }).join('');
+            strip.querySelectorAll('.video-series-item').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    var nextUrl = this.getAttribute('data-url') || '';
+                    if (!nextUrl) return;
+                    var player = document.getElementById('video-modal-player');
+                    if (!player) return;
+                    player.src = nextUrl;
+                    player.play().catch(function() {});
+                    renderVideoSeriesStrip(items, nextUrl);
+                });
+            });
+        }
+
+        function openVideoModal(url, items) {
             var modal = document.getElementById('video-modal');
             var player = document.getElementById('video-modal-player');
             if (!modal || !player) return;
-            player.src = url;
+            var series = Array.isArray(items) ? items.filter(function(item) { return item && item.url; }) : [];
+            if (!series.length && url) series = [{ type: 'video', url: url, title: '视频', caption: '' }];
+            if (!series.length) return;
+            var activeUrl = url || series[0].url;
+            player.src = activeUrl;
+            renderVideoSeriesStrip(series, activeUrl);
             modal.classList.add('active');
             player.play().catch(function() {});
         }
@@ -6774,6 +7004,7 @@
                 player.pause();
                 player.src = '';
             }
+            renderVideoSeriesStrip([], '');
         }
 
         document.getElementById('video-modal-close').addEventListener('click', closeVideoModal);
@@ -7030,7 +7261,7 @@
 
             if (data.case_kind === 'h5') {
                 if (content) content.classList.add('is-h5-case');
-                var h5OriginalUrl = data.link || '';
+                var h5OriginalUrl = getSafeWorkUrl(data.link || '');
                 var h5Project = data.project_name || '原小程序 H5 案例';
                 var h5Label = data.raw_label || 'H5';
                 var h5Desc = data.desc || '该案例来自原公司展示小程序的「程序 / H5」分类。官网内优先使用原 H5 封面作为展示素材，并保留原链接用于微信内复核。';
@@ -7092,8 +7323,9 @@
                 : '<div class="article-modal-cover-placeholder"><i class="ri-image-line"></i></div>';
 
             var linkText = data.link_name || '阅读原文';
-            var linkHtml = data.link
-                ? '<a class="article-modal-link" href="' + escapeAttr(data.link) + '" target="_blank" rel="noopener noreferrer"><i class="ri-external-link-line"></i> ' + escapeHtml(linkText) + '</a>'
+            var safeArticleLink = getSafeWorkUrl(data.link || '');
+            var linkHtml = safeArticleLink
+                ? '<a class="article-modal-link" href="' + escapeAttr(safeArticleLink) + '" target="_blank" rel="noopener noreferrer"><i class="ri-external-link-line"></i> ' + escapeHtml(linkText) + '</a>'
                 : '';
 
             body.innerHTML =
@@ -7219,12 +7451,13 @@
             var hasMore = displayItems.length > MAIN_PREVIEW_SIZE;
 
             grid.innerHTML = previewItems.map(function(w) {
-                var isVideo = w.videoUrl && w.videoUrl.length > 0;
+                var videoItems = getWorkVideoItems(w);
+                var isVideo = videoItems.length > 0;
                 var isH5 = isH5Work(w);
-                var isMini = w.type === '小程序' && w.mini_qrcode;
+                var isMini = isMiniProgramWork(w) && w.mini_qrcode;
                 var isImageViewer = isDesignImageWork(w);
                 var cardClass = 'work-card' + (isVideo && !isMini ? ' is-video' : '') + (isMini ? ' is-mini' : '') + (isH5 ? ' is-h5' : '') + (isImageViewer ? ' is-image-viewer' : '') + (w.__group_count > 1 ? ' is-grouped' : '');
-                var videoAttr = (isVideo && !isMini) ? ' data-video="' + escapeAttr(w.videoUrl) + '"' : '';
+                var videoAttr = (isVideo && !isMini) ? ' data-video="' + escapeAttr(getPrimaryWorkVideo(w)) + '" data-video-items="' + escapeAttr(JSON.stringify(videoItems)) + '"' : '';
                 var thumbAttr = w.thumb ? ' data-thumb="' + escapeAttr(w.thumb) + '"' : '';
                 var linkAttr = w.link_other ? ' data-link="' + escapeAttr(w.link_other) + '"' : '';
                 var linkNameAttr = w.link_name ? ' data-link-name="' + escapeAttr(w.link_name) + '"' : '';
@@ -7236,6 +7469,7 @@
                 return '<' + cardTag + hrefAttr + ' class="' + cardClass + '" data-type="' + escapeAttr(w.type) + '" data-image-viewer="' + (isImageViewer ? '1' : '0') + '" data-group-key="' + escapeAttr(w.__group_key || getDesignGroupKey(w)) + '" data-title="' + escapeAttr(w.title) + '" data-desc="' + escapeAttr(w.desc || '') + '" data-project="' + escapeAttr(w.project_name || '') + '" data-case-kind="' + escapeAttr(isH5 ? 'h5' : (w.case_kind || '')) + '" data-source-table="' + escapeAttr(w.source_table || '') + '" data-source-id="' + escapeAttr(w.source_id || '') + '" data-raw-label="' + escapeAttr(w.raw_label || '') + '" data-h5-orientation="' + escapeAttr(w.h5_orientation || '') + '"' + videoAttr + thumbAttr + linkAttr + linkNameAttr + qrcodeAttr + '>' +
                     '<div class="work-img-wrap">' +
                         (w.thumb ? '<img src="' + escapeAttr(w.thumb) + '" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\'">' : '') +
+                        renderWorkCoverTags(w, 'work-cover-tags') +
                         renderWorkGroupCount(w) +
                         playBtnHtml +
                     '</div>' +
@@ -7258,7 +7492,7 @@
                         e.preventDefault();
                         var videoUrl = card.getAttribute('data-video');
                         if (!videoUrl) return;
-                        openVideoModal(videoUrl);
+                        openVideoModal(videoUrl, parseWorkMediaItems(card.getAttribute('data-video-items') || '[]'));
                     });
                 }
             });
@@ -7407,13 +7641,13 @@
                 return isMiniProgramWork(w) && (w.link_mini || w.link_other || w.mini_qrcode);
             });
             var crmWorks = WORKS_DATA.filter(function(w) {
-                return w.type === 'CRM' && (w.link_other || w.link_mini);
+                return hasWorkTag(w, 'CRM') && (w.link_other || w.link_mini);
             });
             var geoWorks = WORKS_DATA.filter(function(w) {
-                return w.type === 'AI搜索GEO' && (w.link_other || w.link_mini);
+                return hasWorkTag(w, 'AI搜索GEO') && (w.link_other || w.link_mini);
             });
             var appointmentWorks = WORKS_DATA.filter(function(w) {
-                return w.type === 'H5预约' && (w.link_other || w.link_mini);
+                return hasWorkTag(w, 'H5预约') && (w.link_other || w.link_mini);
             });
 
             var linkMap = {
@@ -7462,6 +7696,8 @@
                         openQRCodeModal(miniWorks[0].title, qrcode);
                     };
                 } else if (link) {
+                    link = getSafeWorkUrl(link);
+                    if (!link) return;
                     item.setAttribute('data-link', link);
                     item.onclick = function() {
                         window.open(link, '_blank', 'noopener,noreferrer');

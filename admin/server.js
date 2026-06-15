@@ -13,6 +13,36 @@ const UPLOAD_DIR = path.join(__dirname, 'uploads');
 const DB_PATH = path.join(__dirname, 'data', 'works.db');
 const ADMIN_USER = process.env.ADMIN_USER || 'admin';
 const ADMIN_PASS = process.env.ADMIN_PASS || 'gshot2026';
+const WORK_TYPES = ['互动开发', '视觉设计', 'IP插画', '视频影像', '内容推文'];
+const DEFAULT_WORK_TYPE = WORK_TYPES[0];
+const LEGACY_TYPE_TO_CATEGORY = new Map([
+    ['H5互动', '互动开发'],
+    ['H5预约', '互动开发'],
+    ['小程序', '互动开发'],
+    ['CRM', '互动开发'],
+    ['AI搜索GEO', '互动开发'],
+    ['开发类', '互动开发'],
+    ['品牌战略', '视觉设计'],
+    ['活动传播', '视觉设计'],
+    ['设计', '视觉设计'],
+    ['视觉设计', '视觉设计'],
+    ['IP打造', 'IP插画'],
+    ['手绘', 'IP插画'],
+    ['表情包', 'IP插画'],
+    ['IP插画', 'IP插画'],
+    ['短视频', '视频影像'],
+    ['抖音', '视频影像'],
+    ['视频拍摄', '视频影像'],
+    ['视频制作', '视频影像'],
+    ['公众号运营', '内容推文'],
+    ['小红书', '内容推文'],
+    ['推文', '内容推文']
+]);
+const COMMON_TAGS = ['小红书', '抖音', 'H5', 'H5互动', 'H5预约', '小程序', 'CRM', 'AI搜索GEO', '活动', '活动传播', '品牌战略', '公众号运营', 'IP打造', '手绘', '表情包'];
+const IMAGE_UPLOAD_LIMIT = 10 * 1024 * 1024;
+const VIDEO_UPLOAD_LIMIT = 500 * 1024 * 1024;
+const IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+const VIDEO_MIME_TYPES = new Set(['video/mp4', 'video/webm', 'video/quicktime']);
 
 if (!fs.existsSync(path.dirname(DB_PATH))) {
     fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
@@ -40,9 +70,11 @@ async function initDb() {
             id          TEXT PRIMARY KEY,
             title       TEXT NOT NULL,
             type        TEXT NOT NULL DEFAULT '品牌战略',
+            tags        TEXT DEFAULT '',
             description TEXT DEFAULT '',
             thumb_url   TEXT DEFAULT '',
             video_url   TEXT DEFAULT '',
+            media_items TEXT DEFAULT '',
             poster_url  TEXT DEFAULT '',
             link_xhs    TEXT DEFAULT '',
             link_douyin TEXT DEFAULT '',
@@ -63,6 +95,8 @@ async function initDb() {
         )
     `);
     // 迁移：添加 mini_qrcode 列（如果已存在表但没有该列）
+    try { db.run('ALTER TABLE works ADD COLUMN tags TEXT DEFAULT \'\''); } catch(e) {}
+    try { db.run('ALTER TABLE works ADD COLUMN media_items TEXT DEFAULT \'\''); } catch(e) {}
     try { db.run('ALTER TABLE works ADD COLUMN mini_qrcode TEXT DEFAULT \'\''); } catch(e) {}
     try { db.run('ALTER TABLE works ADD COLUMN h5_orientation TEXT DEFAULT \'\''); } catch(e) {}
     try { db.run('ALTER TABLE works ADD COLUMN project_name TEXT DEFAULT \'\''); } catch(e) {}
@@ -73,7 +107,9 @@ async function initDb() {
         db.run("UPDATE works SET h5_orientation = 'landscape' WHERE source_table = 'de_program' AND source_id IN ('29', '40') AND (h5_orientation IS NULL OR h5_orientation = '')");
         db.run("UPDATE works SET h5_orientation = 'portrait' WHERE source_table = 'de_program' AND source_id = '39' AND (h5_orientation IS NULL OR h5_orientation = '')");
     } catch(e) {}
+    normalizeExistingWorkTypes();
     db.run('CREATE INDEX IF NOT EXISTS idx_works_type    ON works(type)');
+    db.run('CREATE INDEX IF NOT EXISTS idx_works_tags    ON works(tags)');
     db.run('CREATE INDEX IF NOT EXISTS idx_works_enabled ON works(enabled)');
     db.run('CREATE INDEX IF NOT EXISTS idx_works_sort    ON works(sort_order DESC)');
     db.run("CREATE UNIQUE INDEX IF NOT EXISTS idx_works_source ON works(source_table, source_id) WHERE source_table <> '' AND source_id <> ''");
@@ -105,6 +141,196 @@ function run(sql, params = []) {
     saveDb();
 }
 
+function toText(value, max = 4000) {
+    if (value === undefined || value === null) return '';
+    return String(value).replace(/\0/g, '').slice(0, max);
+}
+
+function splitTags(value) {
+    return toText(value, 4000)
+        .split(/[,，、\s]+/)
+        .map(tag => tag.trim())
+        .filter(Boolean);
+}
+
+function uniqueTags(values) {
+    const tags = [];
+    values.flatMap(splitTags).forEach(tag => {
+        if (!tags.includes(tag)) tags.push(tag);
+    });
+    return tags;
+}
+
+function tagsFromSourceMeta(value) {
+    const text = toText(value, 20000);
+    if (!text) return [];
+    try {
+        const meta = JSON.parse(text);
+        return [meta.raw_label, meta.label, meta.raw_type === '1' ? 'H5' : '', meta.raw_type === '2' ? '小程序' : ''];
+    } catch (e) {
+        return [];
+    }
+}
+
+function normalizeWorkTypeAndTags(typeValue, tagsValue, sourceMetaValue) {
+    const rawType = toText(typeValue, 100).trim();
+    const nextType = WORK_TYPES.includes(rawType) ? rawType : (LEGACY_TYPE_TO_CATEGORY.get(rawType) || DEFAULT_WORK_TYPE);
+    const tags = uniqueTags([
+        tagsValue,
+        WORK_TYPES.includes(rawType) ? '' : rawType,
+        tagsFromSourceMeta(sourceMetaValue).join(',')
+    ]);
+    return { type: nextType, tags: tags.join(', ') };
+}
+
+function normalizeWorkType(value) {
+    return normalizeWorkTypeAndTags(value, '', '').type;
+}
+
+function normalizeExistingWorkTypes() {
+    const rows = queryAll('SELECT id, type, tags, source_meta FROM works');
+    rows.forEach(row => {
+        const normalized = normalizeWorkTypeAndTags(row.type, row.tags, row.source_meta);
+        if (normalized.type !== row.type || normalized.tags !== (row.tags || '')) {
+            db.run('UPDATE works SET type = ?, tags = ? WHERE id = ?', [normalized.type, normalized.tags, row.id]);
+        }
+    });
+}
+
+function normalizeOrientation(value) {
+    return value === 'landscape' ? 'landscape' : (value === 'portrait' ? 'portrait' : '');
+}
+
+function normalizeEnabled(value, fallback = 1) {
+    if (value === undefined || value === null || value === '') return fallback ? 1 : 0;
+    return Number(value) ? 1 : 0;
+}
+
+function normalizeSourceMeta(value) {
+    const text = toText(value, 20000);
+    if (!text) return '';
+    try {
+        JSON.parse(text);
+        return text;
+    } catch (e) {
+        return JSON.stringify({ raw_text: text });
+    }
+}
+
+function normalizeMediaUrl(value) {
+    const url = toText(value, 2000).trim();
+    if (!url) return '';
+    if (/^https?:\/\//i.test(url)) return url;
+    if (/^(\/|assets\/|outputs\/|\.\.?\/)/i.test(url)) return url;
+    return '';
+}
+
+function normalizeMediaItems(value) {
+    let items = [];
+    if (Array.isArray(value)) {
+        items = value;
+    } else {
+        const text = toText(value, 50000).trim();
+        if (!text) return '';
+        try {
+            items = JSON.parse(text);
+        } catch (e) {
+            return '';
+        }
+    }
+    if (!Array.isArray(items)) return '';
+    const normalized = [];
+    items.slice(0, 30).forEach(item => {
+        if (!item || typeof item !== 'object') return;
+        const type = item.type === 'video' ? 'video' : (item.type === 'image' ? 'image' : '');
+        const url = normalizeMediaUrl(item.url);
+        if (!type || !url) return;
+        normalized.push({
+            type,
+            url,
+            title: toText(item.title, 160).trim(),
+            caption: toText(item.caption, 500).trim()
+        });
+    });
+    return normalized.length ? JSON.stringify(normalized) : '';
+}
+
+function normalizeWorkInput(body, existing = {}) {
+    const data = { ...existing };
+    const textFields = [
+        'title', 'description', 'thumb_url', 'video_url', 'poster_url',
+        'link_xhs', 'link_douyin', 'link_video', 'link_mini', 'link_other', 'link_name',
+        'mini_qrcode', 'project_name', 'source_table', 'source_id', 'tags'
+    ];
+    textFields.forEach(field => {
+        if (Object.prototype.hasOwnProperty.call(body, field)) {
+            data[field] = toText(body[field], field === 'description' ? 8000 : 2000).trim();
+        }
+    });
+    if (Object.prototype.hasOwnProperty.call(body, 'media_items')) data.media_items = normalizeMediaItems(body.media_items);
+    if (Object.prototype.hasOwnProperty.call(body, 'source_meta')) data.source_meta = normalizeSourceMeta(body.source_meta);
+    if (Object.prototype.hasOwnProperty.call(body, 'type')) data.type = toText(body.type, 100).trim();
+    if (Object.prototype.hasOwnProperty.call(body, 'type') || Object.prototype.hasOwnProperty.call(body, 'tags') || Object.prototype.hasOwnProperty.call(body, 'source_meta')) {
+        const normalized = normalizeWorkTypeAndTags(data.type, data.tags, data.source_meta);
+        data.type = normalized.type;
+        data.tags = normalized.tags;
+    }
+    if (Object.prototype.hasOwnProperty.call(body, 'h5_orientation')) data.h5_orientation = normalizeOrientation(body.h5_orientation);
+    if (Object.prototype.hasOwnProperty.call(body, 'sort_order')) data.sort_order = parseInt(body.sort_order, 10) || 0;
+    if (Object.prototype.hasOwnProperty.call(body, 'enabled')) data.enabled = normalizeEnabled(body.enabled, data.enabled);
+    if (!data.type) data.type = DEFAULT_WORK_TYPE;
+    if (data.enabled === undefined || data.enabled === null) data.enabled = 1;
+    return data;
+}
+
+function buildWorksQuery(query, adminMode = false) {
+    const where = [];
+    const params = [];
+
+    if (!adminMode) {
+        where.push('enabled = 1');
+    } else if (query.enabled !== undefined && query.enabled !== '' && query.enabled !== 'all') {
+        where.push('enabled = ?');
+        params.push(Number(query.enabled) ? 1 : 0);
+    }
+    if (query.type) {
+        where.push('type = ?');
+        params.push(toText(query.type, 100));
+    }
+    if (query.project_name) {
+        where.push('project_name LIKE ?');
+        params.push(`%${toText(query.project_name, 200)}%`);
+    }
+    if (query.source_table) {
+        where.push('source_table = ?');
+        params.push(toText(query.source_table, 100));
+    }
+    if (query.tag) {
+        where.push('tags LIKE ?');
+        params.push(`%${toText(query.tag, 100)}%`);
+    }
+    if (query.migrated === '1') {
+        where.push("(source_table <> '' OR source_id <> '' OR source_meta <> '')");
+    }
+    if (query.q) {
+        const q = `%${toText(query.q, 200)}%`;
+        where.push('(title LIKE ? OR description LIKE ? OR project_name LIKE ? OR source_table LIKE ? OR source_id LIKE ? OR tags LIKE ?)');
+        params.push(q, q, q, q, q, q);
+    }
+    if (query.missing === 'cover') {
+        where.push("(thumb_url IS NULL OR thumb_url = '') AND (media_items IS NULL OR media_items NOT LIKE '%\"type\":\"image\"%')");
+    } else if (query.missing === 'project') {
+        where.push("(project_name IS NULL OR project_name = '')");
+    } else if (query.missing === 'link') {
+        where.push("(link_xhs IS NULL OR link_xhs = '') AND (link_douyin IS NULL OR link_douyin = '') AND (link_video IS NULL OR link_video = '') AND (link_mini IS NULL OR link_mini = '') AND (link_other IS NULL OR link_other = '') AND (video_url IS NULL OR video_url = '') AND (media_items IS NULL OR media_items = '')");
+    }
+
+    return {
+        sql: `SELECT * FROM works${where.length ? ` WHERE ${where.join(' AND ')}` : ''} ORDER BY sort_order DESC, created_at DESC`,
+        params
+    };
+}
+
 // ===== 文件上传 =====
 const storage = multer.diskStorage({
     destination(req, file, cb) { cb(null, UPLOAD_DIR); },
@@ -116,13 +342,9 @@ const storage = multer.diskStorage({
 
 const upload = multer({
     storage,
-    limits: { fileSize: 500 * 1024 * 1024 },
+    limits: { fileSize: VIDEO_UPLOAD_LIMIT },
     fileFilter(req, file, cb) {
-        const allowed = [
-            'image/jpeg', 'image/png', 'image/webp', 'image/gif',
-            'video/mp4', 'video/webm', 'video/quicktime'
-        ];
-        if (allowed.includes(file.mimetype)) {
+        if (IMAGE_MIME_TYPES.has(file.mimetype) || VIDEO_MIME_TYPES.has(file.mimetype)) {
             cb(null, true);
         } else {
             cb(new Error('TYPE_NOT_ALLOWED'));
@@ -198,25 +420,8 @@ app.use('/uploads', express.static(UPLOAD_DIR));
 // 公开 API
 // ============================================================
 app.get('/api/works', (req, res) => {
-    const { type, enabled } = req.query;
-    let rows;
-
-    if (type) {
-        rows = queryAll(
-            'SELECT * FROM works WHERE type = ? AND enabled = 1 ORDER BY sort_order DESC, created_at DESC',
-            [type]
-        );
-    } else if (enabled !== undefined) {
-        rows = queryAll(
-            'SELECT * FROM works WHERE enabled = ? ORDER BY sort_order DESC, created_at DESC',
-            [Number(enabled)]
-        );
-    } else {
-        rows = queryAll(
-            'SELECT * FROM works WHERE enabled = 1 ORDER BY sort_order DESC, created_at DESC'
-        );
-    }
-
+    const { sql, params } = buildWorksQuery(req.query, false);
+    const rows = queryAll(sql, params);
     res.json({ works: rows, total: rows.length });
 });
 
@@ -231,39 +436,47 @@ app.get('/api/works/:id', (req, res) => {
 // ============================================================
 app.post('/api/upload', requireAdmin, upload.single('file'), (req, res) => {
     if (!req.file) return res.status(400).json({ error: '未上传文件' });
+    const isImage = IMAGE_MIME_TYPES.has(req.file.mimetype);
+    const maxSize = isImage ? IMAGE_UPLOAD_LIMIT : VIDEO_UPLOAD_LIMIT;
+    if (req.file.size > maxSize) {
+        try { fs.unlinkSync(req.file.path); } catch (e) {}
+        return res.status(413).json({ error: isImage ? 'IMAGE_TOO_LARGE' : 'FILE_TOO_LARGE' });
+    }
     const url = `/uploads/${req.file.filename}`;
     res.json({ url, filename: req.file.originalname, size: req.file.size });
 });
 
-app.post('/api/works', requireAdmin, (req, res) => {
-    const {
-        title, type, description,
-        thumb_url, video_url, poster_url,
-        link_xhs, link_douyin, link_video, link_mini, link_other, link_name,
-        mini_qrcode, h5_orientation,
-        project_name, source_table, source_id, source_meta,
-        sort_order, enabled
-    } = req.body;
+app.get('/api/admin/works', requireAdmin, (req, res) => {
+    const { sql, params } = buildWorksQuery(req.query, true);
+    const rows = queryAll(sql, params);
+    res.json({ works: rows, total: rows.length, types: WORK_TYPES, commonTags: COMMON_TAGS });
+});
 
-    if (!title || !title.trim()) {
+app.post('/api/works', requireAdmin, (req, res) => {
+    const data = normalizeWorkInput(req.body);
+
+    if (!data.title) {
         return res.status(400).json({ error: '标题不能为空' });
     }
 
+    const title = data.title;
+    const type = data.type;
+    const description = data.description || '';
     const id = uuidv4();
     run(`
-        INSERT INTO works (id, title, type, description, thumb_url, video_url, poster_url,
+        INSERT INTO works (id, title, type, tags, description, thumb_url, video_url, media_items, poster_url,
             link_xhs, link_douyin, link_video, link_mini, link_other, link_name,
             mini_qrcode, h5_orientation, project_name, source_table, source_id, source_meta, sort_order, enabled)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `, [
-        id, title.trim(), type || '品牌战略', description || '',
-        thumb_url || '', video_url || '', poster_url || '',
-        link_xhs || '', link_douyin || '', link_video || '', link_mini || '',
-        link_other || '', link_name || '',
-        mini_qrcode || '', h5_orientation === 'landscape' ? 'landscape' : (h5_orientation === 'portrait' ? 'portrait' : ''),
-        project_name || '', source_table || '', source_id || '', source_meta || '',
-        parseInt(sort_order) || 0,
-        enabled !== undefined ? (enabled ? 1 : 0) : 1
+        id, title.trim(), type || DEFAULT_WORK_TYPE, data.tags || '', description || '',
+        data.thumb_url || '', data.video_url || '', data.media_items || '', data.poster_url || '',
+        data.link_xhs || '', data.link_douyin || '', data.link_video || '', data.link_mini || '',
+        data.link_other || '', data.link_name || '',
+        data.mini_qrcode || '', data.h5_orientation || '',
+        data.project_name || '', data.source_table || '', data.source_id || '', data.source_meta || '',
+        data.sort_order || 0,
+        data.enabled
     ]);
 
     res.status(201).json(queryOne('SELECT * FROM works WHERE id = ?', [id]));
@@ -274,18 +487,16 @@ app.put('/api/works/:id', requireAdmin, (req, res) => {
     if (!existing) return res.status(404).json({ error: '案例不存在' });
 
     const fields = [
-        'title', 'type', 'description',
-        'thumb_url', 'video_url', 'poster_url',
+        'title', 'type', 'tags', 'description',
+        'thumb_url', 'video_url', 'media_items', 'poster_url',
         'link_xhs', 'link_douyin', 'link_video', 'link_mini', 'link_other', 'link_name',
         'mini_qrcode', 'h5_orientation', 'project_name', 'source_table', 'source_id', 'source_meta',
         'sort_order', 'enabled'
     ];
 
-    const data = { ...existing, ...req.body, id: req.params.id };
-    if (data.sort_order !== undefined) data.sort_order = parseInt(data.sort_order) || 0;
-    if (data.enabled !== undefined) data.enabled = Number(data.enabled) ? 1 : 0;
-    if (data.title !== undefined) data.title = data.title.trim();
-    data.h5_orientation = data.h5_orientation === 'landscape' ? 'landscape' : (data.h5_orientation === 'portrait' ? 'portrait' : '');
+    const data = normalizeWorkInput(req.body, existing);
+    data.id = req.params.id;
+    if (!data.title) return res.status(400).json({ error: '鏍囬涓嶈兘涓虹┖' });
 
     const sets = fields.map(f => `${f} = ?`).join(', ');
     const values = fields.map(f => data[f] ?? '');
