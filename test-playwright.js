@@ -180,10 +180,12 @@ const BASIC_AUTH = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
                     height: rect ? Math.round(rect.height) : 0,
                     ratio: rect ? Number((rect.width / rect.height).toFixed(2)) : 0,
                     fallbackShot: !!document.querySelector('#fallback-shot[src]'),
-                    fallbackFit: getComputedStyle(document.querySelector('#fallback-shot')).objectFit
+                    fallbackFit: getComputedStyle(document.querySelector('#fallback-shot')).objectFit,
+                    fallbackZIndex: getComputedStyle(document.querySelector('#fallback-shot')).zIndex,
+                    iframeOpacity: getComputedStyle(document.querySelector('#h5-frame')).opacity
                 };
             });
-            log(h5PreviewState.frame && h5PreviewState.iframe && /is-(portrait|landscape)/.test(h5PreviewState.orientation) && h5PreviewState.width > 0 && h5PreviewState.height > 0 && (!/is-landscape/.test(h5PreviewState.orientation) || (h5PreviewState.ratio > 2 && h5PreviewState.fallbackFit === 'contain')) ? 'PASS' : 'FAIL', `H5 preview page constrains original link in phone frame: ${JSON.stringify(h5PreviewState)}`);
+            log(h5PreviewState.frame && h5PreviewState.iframe && /is-(portrait|landscape)/.test(h5PreviewState.orientation) && h5PreviewState.width > 0 && h5PreviewState.height > 0 && (!/is-landscape/.test(h5PreviewState.orientation) || (h5PreviewState.ratio > 2 && h5PreviewState.fallbackFit === 'cover' && h5PreviewState.fallbackZIndex === '2' && h5PreviewState.iframeOpacity === '0')) ? 'PASS' : 'FAIL', `H5 preview page constrains original link in phone frame: ${JSON.stringify(h5PreviewState)}`);
             await page.goto(`${BASE_URL}${FRONT_PATH}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
         }
 

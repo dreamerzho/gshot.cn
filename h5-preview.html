@@ -246,16 +246,26 @@
             display: none;
             object-fit: cover;
             object-position: center;
+            image-orientation: none;
             z-index: 0;
         }
 
         .phone-frame.is-landscape .fallback-shot {
-            object-fit: contain;
+            object-fit: cover;
             background: #050505;
         }
 
         .phone-frame.has-shot .fallback-shot {
             display: block;
+        }
+
+        .phone-frame.is-landscape.has-shot .h5-frame {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .phone-frame.is-landscape.has-shot .fallback-shot {
+            z-index: 2;
         }
 
         .preview-info {
