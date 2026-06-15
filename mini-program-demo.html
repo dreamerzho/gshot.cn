@@ -265,6 +265,7 @@
 
     <script src="/assets/miniprogram-demos/wan-ke-kun-wu-renderer.js"></script>
     <script src="/assets/miniprogram-demos/jing-shun-yin-pu-renderer.js"></script>
+    <script src="/assets/miniprogram-demos/points-marketing-renderer.js"></script>
     <script>
         var state = {
             work: null,
@@ -596,6 +597,17 @@ setView(view);
                 });
                 return;
             }
+            if (window.isPointsMarketingProject && window.isPointsMarketingProject(project)) {
+                window.renderPointsMarketingDemo({
+                    pagePath: pagePath,
+                    project: project,
+                    work: state.work,
+                    state: state,
+                    setText: setText,
+                    renderPageList: renderPageList
+                });
+                return;
+            }
             state.activePage = pagePath;
             var page = project.pagesData[pagePath];
             var cover = safeUrl(state.work.thumb_url || '');
@@ -681,6 +693,22 @@ setView(view);
                     ['pages/index/index', '门店首页'],
                     ['pages/else/else', '其他门店'],
                     ['pages/details/details', '门店详情']
+                ].forEach(function(item) {
+                    var entry = make(item[0], item[1]);
+                    if (entry) entries.push(entry);
+                });
+                if (entries.length) return entries;
+            }
+
+            if (window.isPointsMarketingProject && window.isPointsMarketingProject(project)) {
+                [
+                    ['pages/index/index', '首页活动'],
+                    ['pages/integral/integral', '礼品积分'],
+                    ['pages/h5/h5', '老带新'],
+                    ['pages/personalCenter/personalCenter', '个人中心'],
+                    ['pages/activity/activity', '活动报名'],
+                    ['pages/myGift/myGift', '我的礼品'],
+                    ['pages/myActivity/myActivity', '我的活动']
                 ].forEach(function(item) {
                     var entry = make(item[0], item[1]);
                     if (entry) entries.push(entry);
