@@ -166,7 +166,7 @@ const BASIC_AUTH = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
                     source: document.querySelector('.h5-case-meta')?.textContent || ''
                 };
             });
-            log(h5ModalState.modal && h5ModalState.cover && /is-(portrait|landscape)/.test(h5ModalState.orientation) && h5ModalState.previewPath === '/h5-preview.html' && /^http/.test(h5ModalState.originalLink) && h5ModalState.copyButton && /待补真实首屏/.test(h5ModalState.coverLabel) ? 'PASS' : 'FAIL', `H5 static detail modal keeps controlled original link and screenshot fallback: ${JSON.stringify(h5ModalState)}`);
+            log(h5ModalState.modal && h5ModalState.cover && /is-(portrait|landscape)/.test(h5ModalState.orientation) && h5ModalState.previewPath === '/h5-preview.html' && /^http/.test(h5ModalState.originalLink) && h5ModalState.copyButton && /原 H5 封面/.test(h5ModalState.coverLabel) ? 'PASS' : 'FAIL', `H5 static detail modal keeps controlled original link and screenshot fallback: ${JSON.stringify(h5ModalState)}`);
             await page.evaluate(() => window.closeArticleModal());
             await page.goto(h5ModalState.previewHref, { waitUntil: 'domcontentloaded', timeout: 15000 });
             const h5PreviewState = await page.evaluate(() => {
@@ -179,13 +179,25 @@ const BASIC_AUTH = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
                     width: rect ? Math.round(rect.width) : 0,
                     height: rect ? Math.round(rect.height) : 0,
                     ratio: rect ? Number((rect.width / rect.height).toFixed(2)) : 0,
+                    frameBeforeDisplay: getComputedStyle(frame, '::before').display,
+                    frameAfterDisplay: getComputedStyle(frame, '::after').display,
                     fallbackShot: !!document.querySelector('#fallback-shot[src]'),
                     fallbackFit: getComputedStyle(document.querySelector('#fallback-shot')).objectFit,
                     fallbackZIndex: getComputedStyle(document.querySelector('#fallback-shot')).zIndex,
-                    iframeOpacity: getComputedStyle(document.querySelector('#h5-frame')).opacity
+                    iframePointerEvents: getComputedStyle(document.querySelector('#h5-frame')).pointerEvents
                 };
             });
-            log(h5PreviewState.frame && h5PreviewState.iframe && /is-(portrait|landscape)/.test(h5PreviewState.orientation) && h5PreviewState.width > 0 && h5PreviewState.height > 0 && (!/is-landscape/.test(h5PreviewState.orientation) || (h5PreviewState.ratio > 2 && h5PreviewState.fallbackFit === 'cover' && h5PreviewState.fallbackZIndex === '2' && h5PreviewState.iframeOpacity === '0')) ? 'PASS' : 'FAIL', `H5 preview page constrains original link in phone frame: ${JSON.stringify(h5PreviewState)}`);
+            log(h5PreviewState.frame && h5PreviewState.iframe && /is-(portrait|landscape)/.test(h5PreviewState.orientation) && h5PreviewState.width > 0 && h5PreviewState.height > 0 && (!/is-landscape/.test(h5PreviewState.orientation) || (h5PreviewState.ratio > 2 && h5PreviewState.frameBeforeDisplay === 'none' && h5PreviewState.frameAfterDisplay === 'none' && h5PreviewState.fallbackFit === 'cover' && h5PreviewState.fallbackZIndex === '2' && h5PreviewState.iframePointerEvents === 'none')) ? 'PASS' : 'FAIL', `H5 preview page constrains original link in phone frame: ${JSON.stringify(h5PreviewState)}`);
+            const h5EnteredState = await page.evaluate(() => {
+                document.querySelector('#fallback-shot')?.click();
+                return {
+                    entered: document.querySelector('#phone-frame')?.classList.contains('is-entered') || false,
+                    fallbackDisplay: getComputedStyle(document.querySelector('#fallback-shot')).display,
+                    iframePointerEvents: getComputedStyle(document.querySelector('#h5-frame')).pointerEvents,
+                    iframeTransform: getComputedStyle(document.querySelector('#h5-frame')).transform
+                };
+            });
+            log(h5EnteredState.entered && h5EnteredState.fallbackDisplay === 'none' && h5EnteredState.iframePointerEvents !== 'none' && h5EnteredState.iframeTransform !== 'none' ? 'PASS' : 'FAIL', `H5 preview cover enters interactive iframe: ${JSON.stringify(h5EnteredState)}`);
             await page.goto(`${BASE_URL}${FRONT_PATH}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
         }
 

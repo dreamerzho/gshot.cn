@@ -2810,11 +2810,11 @@
             width: min(100%, 300px);
             aspect-ratio: 1284 / 2778;
             margin: 0 auto;
-            border-radius: 42px;
+            border-radius: 38px;
             background:
                 linear-gradient(135deg, #363636 0%, #0c0c0c 22%, #050505 58%, #3a3a3a 100%),
                 #050505;
-            border: 10px solid #101010;
+            border: 8px solid #101010;
             box-shadow:
                 inset 0 0 0 2px rgba(255,255,255,0.08),
                 0 24px 70px rgba(0,0,0,0.55);
@@ -2824,11 +2824,12 @@
         .h5-source-cover.is-landscape {
             width: min(100%, 430px);
             aspect-ratio: 2778 / 1284;
-            border-radius: 42px;
+            border-radius: 34px;
         }
 
         .h5-source-cover::before {
             content: '';
+            display: none;
             position: absolute;
             top: 11px;
             left: 50%;
@@ -2845,6 +2846,7 @@
 
         .h5-source-cover::after {
             content: '';
+            display: none;
             position: absolute;
             inset: 8px;
             border-radius: 30px;
@@ -6296,13 +6298,13 @@
 
         var H5_SCREENSHOT_SETS = {
             '29': [
-                { src: '/outputs/site-assets/cases/de_program_29__.jpeg', label: '迁移封面', note: '未来七都 H5 原展示封面' }
+                { src: '/outputs/site-assets/cases/de_program_29__.jpeg', label: '原 H5 封面', note: '未来七都 H5 原展示封面' }
             ],
             '39': [
-                { src: '/outputs/site-assets/cases/de_program_39__CLUB.png', label: '迁移封面', note: '元社CLUB H5 原展示封面' }
+                { src: '/outputs/site-assets/cases/de_program_39__CLUB.png', label: '原 H5 封面', note: '元社CLUB H5 原展示封面' }
             ],
             '40': [
-                { src: '/outputs/site-assets/cases/de_program_40__.png', label: '迁移封面', note: '南京香港置地城市艺术节 H5 原展示封面' }
+                { src: '/outputs/site-assets/cases/de_program_40__.png', label: '原 H5 封面', note: '南京香港置地城市艺术节 H5 原展示封面' }
             ]
         };
 
@@ -6340,7 +6342,7 @@
         function getH5Screenshots(sourceId, fallbackThumb) {
             var shots = H5_SCREENSHOT_SETS[String(sourceId || '')] || [];
             if (!shots.length && fallbackThumb) {
-                shots = [{ src: fallbackThumb, label: '迁移封面', note: '原展示小程序封面' }];
+                shots = [{ src: fallbackThumb, label: '原 H5 封面', note: '原展示小程序封面' }];
             }
             return shots.filter(function(item) { return item && item.src; });
         }
@@ -7023,7 +7025,7 @@
                 var h5OriginalUrl = data.link || '';
                 var h5Project = data.project_name || '原小程序 H5 案例';
                 var h5Label = data.raw_label || 'H5';
-                var h5Desc = data.desc || '该案例来自原公司展示小程序的「程序 / H5」分类。当前未找到可运行 H5 包或真实分屏截图，官网内先以迁移封面作为截图式展示素材，并保留原链接用于微信内复核。';
+                var h5Desc = data.desc || '该案例来自原公司展示小程序的「程序 / H5」分类。官网内优先使用原 H5 封面作为展示素材，并保留原链接用于微信内复核。';
                 var h5Status = getH5LinkStatus(data.source_id);
                 var h5Shots = getH5Screenshots(data.source_id, data.thumb || '');
                 var h5Thumb = h5Shots.length ? h5Shots[0].src : (data.thumb || '');
@@ -7052,7 +7054,7 @@
                             '<div class="h5-source-cover is-' + escapeAttr(h5Orientation) + '">' +
                                 h5CoverHtml +
                                 '<span class="h5-source-badge"><i class="ri-smartphone-line"></i> H5 截图集</span>' +
-                                '<div class="h5-source-cover-shade"><span class="h5-source-cover-label"><i class="ri-image-line"></i> ' + escapeHtml(h5ShotLabel) + ' / 待补真实首屏</span></div>' +
+                                '<div class="h5-source-cover-shade"><span class="h5-source-cover-label"><i class="ri-image-line"></i> ' + escapeHtml(h5ShotLabel) + '</span></div>' +
                             '</div>' +
                             h5ShotThumbs +
                         '</div>' +
@@ -7129,7 +7131,7 @@
             var img = document.getElementById('h5-active-shot');
             var labelNode = document.querySelector('.h5-source-cover-label');
             if (img && src) img.src = src;
-            if (labelNode) labelNode.innerHTML = '<i class="ri-image-line"></i> ' + escapeHtml(label) + ' / 待补真实首屏';
+            if (labelNode) labelNode.innerHTML = '<i class="ri-image-line"></i> ' + escapeHtml(label);
             var list = button.parentElement;
             if (list) {
                 list.querySelectorAll('.h5-shot-thumb').forEach(function(item) {
