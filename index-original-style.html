@@ -6355,7 +6355,7 @@
         }
 
         function buildH5PreviewUrl(data, thumb, orientation) {
-            var originalUrl = data && data.link ? data.link : '';
+            var originalUrl = data && (data.link || data.link_other) ? (data.link || data.link_other) : '';
             var params = new URLSearchParams();
             if (originalUrl) params.set('url', originalUrl);
             if (data && data.title) params.set('title', data.title);
@@ -6364,6 +6364,13 @@
             if (thumb) params.set('shot', thumb);
             params.set('orientation', normalizeH5Orientation(orientation || '', data && data.source_id));
             return '/h5-preview.html?' + params.toString();
+        }
+
+        function getH5PreviewTarget(w) {
+            if (!isH5Work(w)) return '';
+            var shots = getH5Screenshots(w.source_id, w.thumb || '');
+            var thumb = shots.length ? shots[0].src : (w.thumb || '');
+            return buildH5PreviewUrl(w, thumb, w.h5_orientation || '');
         }
 
         function isH5Work(w) {
@@ -6495,7 +6502,7 @@
         }
 
         function getWorkDirectTarget(w) {
-            if (isH5Work(w)) return '';
+            if (isH5Work(w)) return getH5PreviewTarget(w);
             if (isDesignImageWork(w)) return '';
             return (w && (w.link_other || w.link_mini || w.videoUrl || w.thumb)) || '';
         }
@@ -6652,6 +6659,7 @@
                 }
                 // 卡片主体统一打开详情；播放按钮仍只负责播放视频。
                 card.addEventListener('click', function() {
+                    if (card.getAttribute('data-case-kind') === 'h5' && card.getAttribute('href')) return;
                     var title = card.getAttribute('data-title');
                     var desc = card.getAttribute('data-desc');
                     var thumb = card.getAttribute('data-thumb');
@@ -7258,6 +7266,7 @@
             // 绑定小程序卡片点击 → 显示太阳码
             grid.querySelectorAll('.work-card').forEach(function(card) {
                 card.addEventListener('click', function() {
+                    if (card.getAttribute('data-case-kind') === 'h5' && card.getAttribute('href')) return;
                     var title = card.querySelector('.work-title')?.textContent || '';
                     var desc = card.getAttribute('data-desc') || '';
                     var thumb = card.getAttribute('data-thumb') || '';

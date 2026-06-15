@@ -5,6 +5,7 @@ const initSqlJs = require('sql.js');
 const multer = require('multer');
 const { v4: uuidv4 } = require('uuid');
 const fs = require('fs');
+const QRCode = require('qrcode');
 
 // ===== 配置 =====
 const PORT = Number(process.env.PORT) || 3000;
@@ -146,6 +147,30 @@ app.use((err, req, res, next) => {
         });
     }
     next(err);
+});
+
+app.get('/api/qrcode.svg', async (req, res, next) => {
+    try {
+        const text = String(req.query.text || '').trim();
+        if (!text) return res.status(400).json({ error: 'TEXT_REQUIRED' });
+        if (Buffer.byteLength(text, 'utf8') > 2048) {
+            return res.status(413).json({ error: 'TEXT_TOO_LONG' });
+        }
+        const svg = await QRCode.toString(text, {
+            type: 'svg',
+            errorCorrectionLevel: 'M',
+            margin: 1,
+            color: {
+                dark: '#050505',
+                light: '#FFFFFF'
+            }
+        });
+        res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        res.send(svg);
+    } catch (err) {
+        next(err);
+    }
 });
 
 // Basic Auth

@@ -116,6 +116,14 @@
             perspective: 1200px;
         }
 
+        .device-stage {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 22px;
+            min-width: 0;
+        }
+
         .phone-frame {
             position: relative;
             width: min(40vw, 360px);
@@ -349,6 +357,43 @@
             display: flex;
         }
 
+        .qr-card {
+            width: 152px;
+            flex: 0 0 152px;
+            padding: 14px;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.06);
+            box-shadow: 0 18px 46px rgba(0,0,0,0.32);
+        }
+
+        .qr-card.is-hidden {
+            display: none;
+        }
+
+        .qr-card img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 4px;
+            background: #fff;
+        }
+
+        .qr-title {
+            margin: 10px 0 4px;
+            color: var(--white);
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0;
+        }
+
+        .qr-tip {
+            margin: 0;
+            color: var(--gray-400);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
         @media (max-width: 768px) {
             .preview-bar {
                 height: auto;
@@ -365,6 +410,11 @@
                 width: min(100vw - 28px, 440px);
                 gap: 22px;
                 padding: 24px 0 34px;
+            }
+
+            .device-stage {
+                flex-direction: column;
+                gap: 16px;
             }
 
             .phone-frame,
@@ -387,6 +437,11 @@
                 left: 50%;
                 transform: translateX(-50%);
             }
+
+            .qr-card {
+                width: min(76vw, 260px);
+                flex-basis: auto;
+            }
         }
     </style>
 </head>
@@ -405,6 +460,7 @@
 
         <main class="preview-main">
             <section class="device-wrap">
+                <div class="device-stage">
                 <div class="phone-frame" id="phone-frame">
                     <span class="phone-button power" aria-hidden="true"></span>
                     <span class="phone-button volume" aria-hidden="true"></span>
@@ -412,6 +468,12 @@
                         <img class="fallback-shot" id="fallback-shot" alt="H5 截图兜底">
                         <iframe class="h5-frame" id="h5-frame" title="H5 预览"></iframe>
                         <div class="empty-state" id="empty-state">未提供 H5 链接。请返回官网案例页重新进入预览。</div>
+                    </div>
+                </div>
+                    <div class="qr-card" id="qr-card">
+                        <img id="qr-image" alt="H5 scan QR code">
+                        <div class="qr-title">扫码体验</div>
+                        <p class="qr-tip" id="qr-tip">手机扫码打开原 H5</p>
                     </div>
                 </div>
             </section>
@@ -469,6 +531,16 @@
 
         var original = document.getElementById('open-original');
         var frame = document.getElementById('h5-frame');
+        var qrCard = document.getElementById('qr-card');
+        var qrImage = document.getElementById('qr-image');
+        var qrTip = document.getElementById('qr-tip');
+        var qrTarget = url || location.href;
+        if (qrTarget && qrImage) {
+            qrImage.src = '/api/qrcode.svg?text=' + encodeURIComponent(qrTarget);
+            if (qrTip) qrTip.textContent = url ? '手机扫码打开原 H5' : '手机扫码打开当前预览页';
+        } else if (qrCard) {
+            qrCard.classList.add('is-hidden');
+        }
         if (url) {
             original.href = url;
             frame.src = url;

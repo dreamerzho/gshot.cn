@@ -139,42 +139,31 @@ const BASIC_AUTH = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
         }
         if (h5Works.length) {
             await page.waitForFunction(() => Array.isArray(window.WORKS_DATA) && window.WORKS_DATA.some(w => w.case_kind === 'h5'), { timeout: 8000 });
-            const h5ModalState = await page.evaluate(() => {
-                const h5 = window.WORKS_DATA.find(w => w.case_kind === 'h5');
-                window.openArticleModal({
-                    title: h5.title,
-                    desc: h5.desc,
-                    thumb: h5.thumb,
-                    link: h5.link_other,
-                    link_name: h5.link_name || '打开原 H5',
-                    project_name: h5.project_name,
-                    case_kind: 'h5',
-                    source_table: h5.source_table,
-                    source_id: h5.source_id,
-                    raw_label: h5.raw_label,
-                    h5_orientation: h5.h5_orientation
-                });
+            const h5DirectState = await page.evaluate(() => {
+                const card = document.querySelector('#main-works-grid .work-card.is-h5');
+                const href = card ? card.getAttribute('href') || '' : '';
                 return {
-                    modal: !!document.querySelector('.article-modal-content.is-h5-case'),
-                    cover: !!document.querySelector('.h5-source-cover'),
-                    orientation: document.querySelector('.h5-source-cover')?.className || '',
-                    previewPath: new URL(document.querySelector('.h5-case-actions a.h5-link-caution')?.href || '', location.href).pathname,
-                    previewHref: document.querySelector('.h5-case-actions a.h5-link-caution')?.href || '',
-                    originalLink: document.querySelector('.h5-case-actions a.h5-link-caution')?.getAttribute('data-original-link') || '',
-                    copyButton: !!document.querySelector('.h5-case-actions .h5-copy-link[data-link^="http"]'),
-                    coverLabel: document.querySelector('.h5-source-cover-label')?.textContent.trim() || '',
-                    source: document.querySelector('.h5-case-meta')?.textContent || ''
+                    card: !!card,
+                    tagName: card ? card.tagName : '',
+                    href,
+                    previewPath: href ? new URL(href, location.href).pathname : '',
+                    hasRawUrl: href.indexOf('url=') !== -1,
+                    hasShot: href.indexOf('shot=') !== -1
                 };
             });
-            log(h5ModalState.modal && h5ModalState.cover && /is-(portrait|landscape)/.test(h5ModalState.orientation) && h5ModalState.previewPath === '/h5-preview.html' && /^http/.test(h5ModalState.originalLink) && h5ModalState.copyButton && /原 H5 封面/.test(h5ModalState.coverLabel) ? 'PASS' : 'FAIL', `H5 static detail modal keeps controlled original link and screenshot fallback: ${JSON.stringify(h5ModalState)}`);
-            await page.evaluate(() => window.closeArticleModal());
-            await page.goto(h5ModalState.previewHref, { waitUntil: 'domcontentloaded', timeout: 15000 });
+            log(h5DirectState.card && h5DirectState.tagName === 'A' && h5DirectState.previewPath === '/h5-preview.html' && h5DirectState.hasRawUrl && h5DirectState.hasShot ? 'PASS' : 'FAIL', `H5 cards link directly to phone preview: ${JSON.stringify(h5DirectState)}`);
+            await page.goto(new URL(h5DirectState.href, BASE_URL).href, { waitUntil: 'domcontentloaded', timeout: 15000 });
             const h5PreviewState = await page.evaluate(() => {
                 const frame = document.querySelector('#phone-frame');
                 const rect = frame?.getBoundingClientRect();
+                const qr = document.querySelector('#qr-image');
+                const qrSrc = qr ? qr.getAttribute('src') || '' : '';
                 return {
                     frame: !!frame,
                     iframe: !!document.querySelector('#h5-frame[src^="http"]'),
+                    qr: !!qr,
+                    qrSrc,
+                    qrText: qrSrc ? new URL(qrSrc, location.href).searchParams.get('text') || '' : '',
                     orientation: frame?.className || '',
                     width: rect ? Math.round(rect.width) : 0,
                     height: rect ? Math.round(rect.height) : 0,
@@ -187,7 +176,10 @@ const BASIC_AUTH = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
                     iframePointerEvents: getComputedStyle(document.querySelector('#h5-frame')).pointerEvents
                 };
             });
-            log(h5PreviewState.frame && h5PreviewState.iframe && /is-(portrait|landscape)/.test(h5PreviewState.orientation) && h5PreviewState.width > 0 && h5PreviewState.height > 0 && (!/is-landscape/.test(h5PreviewState.orientation) || (h5PreviewState.ratio > 2 && h5PreviewState.frameBeforeDisplay === 'none' && h5PreviewState.frameAfterDisplay === 'none' && h5PreviewState.fallbackFit === 'cover' && h5PreviewState.fallbackZIndex === '2' && h5PreviewState.iframePointerEvents === 'none')) ? 'PASS' : 'FAIL', `H5 preview page constrains original link in phone frame: ${JSON.stringify(h5PreviewState)}`);
+            log(h5PreviewState.frame && h5PreviewState.iframe && h5PreviewState.qr && h5PreviewState.qrSrc.startsWith('/api/qrcode.svg?text=') && /^https?:\/\//.test(h5PreviewState.qrText) && /is-(portrait|landscape)/.test(h5PreviewState.orientation) && h5PreviewState.width > 0 && h5PreviewState.height > 0 && (!/is-landscape/.test(h5PreviewState.orientation) || (h5PreviewState.ratio > 2 && h5PreviewState.frameBeforeDisplay === 'none' && h5PreviewState.frameAfterDisplay === 'none' && h5PreviewState.fallbackFit === 'cover' && h5PreviewState.fallbackZIndex === '2' && h5PreviewState.iframePointerEvents === 'none')) ? 'PASS' : 'FAIL', `H5 preview page constrains original link in phone frame with QR: ${JSON.stringify(h5PreviewState)}`);
+            const qrResponse = await page.request.get(`${BASE_URL}/api/qrcode.svg?text=${encodeURIComponent(h5PreviewState.qrText)}`);
+            const qrBody = qrResponse.ok() ? await qrResponse.text() : '';
+            log(qrResponse.ok() && /<svg[\s\S]*<\/svg>/.test(qrBody) ? 'PASS' : 'FAIL', `/api/qrcode.svg renders SVG ${qrResponse.status()}`);
             const h5EnteredState = await page.evaluate(() => {
                 document.querySelector('#fallback-shot')?.click();
                 return {
