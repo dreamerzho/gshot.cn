@@ -12,6 +12,7 @@
     "repair:video-oss": "node tools/repair_video_oss_urls.js"
   },
   "dependencies": {
+    "archiver": "^8.0.0",
     "cors": "^2.8.5",
     "express": "^4.22.2",
     "multer": "^1.4.5-lts.1",

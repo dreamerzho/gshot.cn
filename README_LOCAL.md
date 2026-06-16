@@ -1,93 +1,98 @@
-﻿# JuXiang Website Local Development
+# 巨象传播官网本地说明
 
-## Local Run
+## 本地启动
 
-Use the Express server for real local development:
+本项目使用 Express 直接提供官网、后台和接口服务。
+
+启动命令：
 
 ```bash
 npm install
 npm start
 ```
 
-Open:
+本地访问地址：
 
-- Website: `http://127.0.0.1:3000/index.html`
-- Admin: `http://127.0.0.1:3000/admin/`
-- API: `http://127.0.0.1:3000/api/works`
+- 官网：`http://127.0.0.1:3000/index.html`
+- 后台：`http://127.0.0.1:3000/admin/`
+- 接口：`http://127.0.0.1:3000/api/works`
 
-Admin credentials are controlled by environment variables. Local development can use the server defaults, but production must override them:
+如需指定后台账号、密码和端口，可使用环境变量：
 
 ```bash
 ADMIN_USER=your-user ADMIN_PASS=your-password PORT=3000 npm start
 ```
 
-## What Is Ready Locally
+正式部署时必须改掉默认后台账号密码。
 
-- `index.html` is the current original-visual website version.
-- The works section first tries `/api/works?enabled=1`.
-- If the API is unavailable, it falls back to built-in demo works so static preview still works.
-- The admin panel supports image/video upload and works create/update/delete.
-- Imported mini-program cases keep their original image/video/H5 URLs by default.
-- Public work categories are consolidated into five website buckets: `互动开发`, `视觉设计`, `IP插画`, `视频影像`, `内容推文`.
-- Mini-program records that no longer have a live public entry can use `mini-program-demo.html` as a simulated website preview.
-- Uploaded files are stored in `admin/uploads/`.
-- Works data is stored in `admin/data/works.db`.
+## 当前已具备的能力
 
-## Mini-Program Case Migration
+- `index.html` 为当前官网主页面。
+- 案例区优先读取 `/api/works?enabled=1`。
+- 如果接口不可用，会回退到页面内置演示数据，便于静态预览。
+- 后台支持图片/视频上传，以及案例新增、编辑、删除。
+- 小程序案例默认复用原始图片、视频、H5 地址，不重复上传媒体。
+- 对外案例分类统一收敛为五类：`互动开发`、`视觉设计`、`IP插画`、`视频影像`、`内容推文`。
+- 没有线上正式落地页的小程序案例，可通过 `mini-program-demo.html` 做模拟预览。
+- 上传文件目录：`admin/uploads/`
+- 作品数据库：`admin/data/works.db`
 
-Import the existing categorized mini-program cases into the website CMS:
+## 小程序案例导入
+
+如需把现有小程序案例导入官网后台，可执行：
 
 ```bash
 node tools/import_miniprogram_cases.js
 ```
 
-Default behavior:
+默认行为：
 
-- Reuses original mini-program / OSS asset URLs.
-- Does not copy or re-upload media into the website.
-- Maps detailed mini-program labels into the five public website categories.
-- Adds local simulated preview links for mini-program records: `/mini-program-demo.html?source_table=de_program&source_id=...`.
-- Keeps `source_table` and `source_id` for dedupe and future refresh.
-- Writes a review report to `outputs/migration/`.
+- 直接复用原始小程序 / OSS 媒体地址；
+- 不把媒体重新拷贝或上传到官网目录；
+- 将细分类别映射到官网的五个对外分类；
+- 为小程序记录补充本地模拟预览链接：
+  `/mini-program-demo.html?source_table=de_program&source_id=...`
+- 保留 `source_table` 与 `source_id`，便于去重和后续刷新；
+- 导入检查报告写入 `outputs/migration/`。
 
-Use `--refresh` to update existing imported rows from the source metadata:
+如需按源数据刷新已导入记录：
 
 ```bash
 node tools/import_miniprogram_cases.js --refresh
 ```
 
-Use `--local-assets` only for offline preview; it points records to the downloaded local export instead of original source URLs.
+`--local-assets` 仅用于离线预览，会把记录指向本地导出素材，而不是原始线上媒体地址。
 
-## Test
+## 测试
 
-Run the smoke test while `npm start` is running:
+在 `npm start` 运行状态下执行：
 
 ```bash
 npm test
 ```
 
-The test checks:
+测试覆盖：
 
-- Current website page loads.
-- Works section renders.
-- Navigation stays fixed.
-- `/api/works` returns JSON.
-- Work categories are limited to the five public buckets.
-- At least one imported mini-program case opens the simulated preview page.
-- `/admin/` requires auth.
-- Authenticated admin page loads.
-- File upload works.
-- Temporary work create/delete works.
-- Temporary upload file is cleaned locally.
+- 官网页面可打开；
+- 案例区正常渲染；
+- 导航栏正常固定；
+- `/api/works` 返回 JSON；
+- 案例分类限制在五个对外分类内；
+- 至少一个小程序案例可打开模拟预览页；
+- `/admin/` 需要登录；
+- 登录后的后台页面可正常加载；
+- 文件上传可用；
+- 临时案例新增/删除可用；
+- 临时上传文件能被清理。
 
-## Deployment Notes
+## 部署注意事项
 
-Deploy code first, then migrate/sync existing mini-program works by reusing their original asset URLs.
+部署时优先发布代码，再同步当前运行数据。
 
-For backup or migration, keep these runtime directories:
+必须保留的运行时目录：
 
 - `admin/data/works.db`
 - `admin/uploads/`
 
-Do not deploy the full 3GB+ raw asset export into the public website unless you explicitly choose offline/local asset mode. Keep normal website assets under `assets/site/`; mini-program cases should reference their original asset URLs.
-
+除非明确要做离线/本地素材模式，否则不要把 3GB+ 的原始素材导出包整体部署到公网目录。
+常规站点素材应保留在 `assets/site/`，小程序案例继续复用原始线上媒体地址。

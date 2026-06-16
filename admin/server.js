@@ -6,11 +6,17 @@ const multer = require('multer');
 const { randomUUID } = require('crypto');
 const fs = require('fs');
 const QRCode = require('qrcode');
+const { execFile } = require('child_process');
+const { ZipArchive } = require('archiver');
 
 // ===== 配置 =====
 const PORT = Number(process.env.PORT) || 3000;
+const ROOT_DIR = path.join(__dirname, '..');
 const UPLOAD_DIR = path.join(__dirname, 'uploads');
 const DB_PATH = path.join(__dirname, 'data', 'works.db');
+const PRESENTATION_SCRIPT = path.join(ROOT_DIR, 'tools', 'build_presentation_package.js');
+const PRESENTATION_OUT_DIR = path.join(ROOT_DIR, 'dist', 'presentation');
+const PRESENTATION_EXPORT_DIR = path.join(ROOT_DIR, 'dist', 'exports');
 const ADMIN_USER = process.env.ADMIN_USER || 'admin';
 const ADMIN_PASS = process.env.ADMIN_PASS || 'gshot2026';
 const VIDEO_HOST = 'http://g-shot.oss-cn-hangzhou.aliyuncs.com/';
@@ -62,6 +68,9 @@ if (!fs.existsSync(path.dirname(DB_PATH))) {
 }
 if (!fs.existsSync(UPLOAD_DIR)) {
     fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+}
+if (!fs.existsSync(PRESENTATION_EXPORT_DIR)) {
+    fs.mkdirSync(PRESENTATION_EXPORT_DIR, { recursive: true });
 }
 
 // ===== 数据库（sql.js 纯 JS 实现）=====
@@ -164,6 +173,64 @@ function queryOne(sql, params = []) {
 function run(sql, params = []) {
     db.run(sql, params);
     saveDb();
+}
+
+function formatExportStamp(date = new Date()) {
+    const pad = n => String(n).padStart(2, '0');
+    return [
+        date.getFullYear(),
+        pad(date.getMonth() + 1),
+        pad(date.getDate()),
+        '-',
+        pad(date.getHours()),
+        pad(date.getMinutes()),
+        pad(date.getSeconds())
+    ].join('');
+}
+
+function buildPresentationPackage() {
+    return new Promise((resolve, reject) => {
+        execFile(
+            process.execPath,
+            [PRESENTATION_SCRIPT],
+            {
+                cwd: ROOT_DIR,
+                windowsHide: true,
+                timeout: 5 * 60 * 1000,
+                maxBuffer: 10 * 1024 * 1024
+            },
+            (error, stdout, stderr) => {
+                if (error) {
+                    const detail = String(stderr || stdout || error.message || '').trim();
+                    reject(new Error(detail || '离线网页生成失败'));
+                    return;
+                }
+                resolve({ stdout: String(stdout || ''), stderr: String(stderr || '') });
+            }
+        );
+    });
+}
+
+function zipDirectory(sourceDir, zipPath) {
+    return new Promise((resolve, reject) => {
+        const output = fs.createWriteStream(zipPath);
+        const archive = new ZipArchive({ zlib: { level: 9 } });
+        let settled = false;
+
+        function done(err) {
+            if (settled) return;
+            settled = true;
+            if (err) reject(err);
+            else resolve();
+        }
+
+        output.on('close', () => done());
+        output.on('error', done);
+        archive.on('error', done);
+        archive.pipe(output);
+        archive.directory(sourceDir, false);
+        archive.finalize().catch(done);
+    });
 }
 
 function toText(value, max = 4000) {
@@ -730,6 +797,39 @@ app.get('/api/stats', requireAdmin, (req, res) => {
         'SELECT type, COUNT(*) as n FROM works WHERE enabled=1 GROUP BY type ORDER BY n DESC'
     );
     res.json({ total, byType });
+});
+
+app.post('/api/admin/export/presentation', requireAdmin, async (req, res) => {
+    try {
+        await buildPresentationPackage();
+        if (!fs.existsSync(PRESENTATION_OUT_DIR)) {
+            return res.status(500).json({ error: '离线网页目录不存在' });
+        }
+
+        const filename = `gshot-presentation-offline-${formatExportStamp()}.zip`;
+        const zipPath = path.join(PRESENTATION_EXPORT_DIR, filename);
+        await zipDirectory(PRESENTATION_OUT_DIR, zipPath);
+
+        res.json({
+            success: true,
+            filename,
+            downloadUrl: `/api/admin/export/presentation/download/${encodeURIComponent(filename)}`
+        });
+    } catch (error) {
+        res.status(500).json({ error: error.message || '离线网页导出失败' });
+    }
+});
+
+app.get('/api/admin/export/presentation/download/:filename', requireAdmin, (req, res) => {
+    const filename = path.basename(String(req.params.filename || ''));
+    if (!filename || !filename.endsWith('.zip')) {
+        return res.status(400).json({ error: '导出文件名无效' });
+    }
+    const filePath = path.join(PRESENTATION_EXPORT_DIR, filename);
+    if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+        return res.status(404).json({ error: '导出文件不存在' });
+    }
+    res.download(filePath, filename);
 });
 
 // 管理后台页面（已受 Basic Auth 保护）

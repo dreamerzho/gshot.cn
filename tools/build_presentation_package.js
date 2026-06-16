@@ -13,7 +13,8 @@ const DATA_DIR = path.join(OUT_DIR, 'data');
 const CATEGORIES = ['视频影像', '视觉设计', 'IP插画', '内容推文', '互动开发'];
 const MAX_PER_CATEGORY = 6;
 const PROJECT_LOGO_COUNT = 111;
-const MAX_DOWNLOAD_BYTES = 35 * 1024 * 1024;
+const MAX_IMAGE_DOWNLOAD_BYTES = 35 * 1024 * 1024;
+const MAX_VIDEO_DOWNLOAD_BYTES = 700 * 1024 * 1024;
 const LOCAL_ASSET_PREFIXES = ['assets/', 'outputs/', 'admin/uploads/', 'uploads/'];
 const SCENE_SLOTS = [
     {
@@ -163,6 +164,22 @@ function mimeExt(contentType, fallback) {
     return fallback;
 }
 
+function maxDownloadBytes(kind) {
+    return kind === 'video' ? MAX_VIDEO_DOWNLOAD_BYTES : MAX_IMAGE_DOWNLOAD_BYTES;
+}
+
+function formatBytes(bytes) {
+    if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+    const units = ['B', 'KB', 'MB', 'GB'];
+    let size = bytes;
+    let unit = 0;
+    while (size >= 1024 && unit < units.length - 1) {
+        size /= 1024;
+        unit += 1;
+    }
+    return `${size.toFixed(unit === 0 ? 0 : 1)} ${units[unit]}`;
+}
+
 async function copyOrDownloadAsset(rawUrl, kind, manifest) {
     const original = String(rawUrl || '').trim();
     if (!original) return { offlineUrl: '', originalUrl: '', status: 'empty' };
@@ -171,6 +188,7 @@ async function copyOrDownloadAsset(rawUrl, kind, manifest) {
     const prefix = kind === 'video' ? 'videos' : (kind === 'qr' ? 'qr' : 'images');
     const fallbackExt = kind === 'video' ? '.mp4' : '.jpg';
     const baseName = `${safeFilePart(kind)}-${hashValue(original)}`;
+    const maxBytes = maxDownloadBytes(kind);
 
     if (isLocalAsset(original)) {
         const normalized = normalizeRelativeUrl(original);
@@ -195,13 +213,13 @@ async function copyOrDownloadAsset(rawUrl, kind, manifest) {
             const response = await fetch(original, { redirect: 'follow' });
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const contentLength = Number(response.headers.get('content-length') || 0);
-            if (contentLength > MAX_DOWNLOAD_BYTES) {
-                manifest[original] = { offlineUrl: '', originalUrl: original, status: 'too-large' };
+            if (contentLength > maxBytes) {
+                manifest[original] = { offlineUrl: '', originalUrl: original, status: `too-large:${formatBytes(contentLength)}` };
                 return manifest[original];
             }
             const arrayBuffer = await response.arrayBuffer();
-            if (arrayBuffer.byteLength > MAX_DOWNLOAD_BYTES) {
-                manifest[original] = { offlineUrl: '', originalUrl: original, status: 'too-large' };
+            if (arrayBuffer.byteLength > maxBytes) {
+                manifest[original] = { offlineUrl: '', originalUrl: original, status: `too-large:${formatBytes(arrayBuffer.byteLength)}` };
                 return manifest[original];
             }
             const ext = mimeExt(response.headers.get('content-type'), extensionFromUrl(original, fallbackExt));
@@ -393,7 +411,7 @@ async function buildProjectLogos(manifest) {
 }
 
 async function buildCompanyLogo(manifest) {
-    const logoAsset = await copyOrDownloadAsset('assets/site/logo-juxiang.png', 'image', manifest);
+    const logoAsset = await copyOrDownloadAsset('assets/site/logo-juxiang-nav.png', 'image', manifest);
     return {
         logo: logoAsset.offlineUrl,
         originalLogo: logoAsset.originalUrl,
@@ -407,9 +425,10 @@ function buildReadme() {
 <head><meta charset="UTF-8"><title>巨象传播离线介绍包说明</title></head>
 <body style="font-family:Arial,'Microsoft YaHei',sans-serif;line-height:1.8;padding:40px;max-width:860px;margin:auto;">
 <h1>巨象传播离线介绍包</h1>
-<p>打开 <strong>index.html</strong> 即可离线浏览公司介绍、服务方法论和精选案例。</p>
-<p>本包用于客户经理断网场景下讲解，不依赖后台 API。H5、小程序和外部平台链接会保留为文字/二维码，联网后可继续打开原页面。</p>
-<p>如需更新案例，请在官网后台维护案例后重新运行 <code>npm run build:presentation</code>。</p>
+<p>打开 <strong>index.html</strong> 即可浏览本地介绍页。公司介绍、服务方法论、精选案例封面、可下载的视频案例、品牌 Logo 和合作项目 Logo 已随包放在本地目录内。</p>
+<p>视频案例是离线包的必要内容：导出时会下载到 <strong>assets/videos/</strong>，页面直接播放本地文件；如果视频下载失败，导出流程会报错，避免交付不完整包。</p>
+<p>H5、小程序等外部交互入口会保留二维码或文字入口，便于联网后继续访问原页面；这类入口不影响离线介绍页本身打开和讲解。</p>
+<p>需要更新内容时，请在后台维护案例后点击后台左侧的“导出本地网页”按钮，重新生成完整离线包。</p>
 </body>
 </html>
 `;
@@ -450,6 +469,17 @@ async function main() {
         categories.push({ name: category, cases });
     }
 
+    const missingVideos = categories
+        .flatMap(category => category.cases.map(item => ({ category: category.name, item })))
+        .filter(({ item }) => item.kind === 'video' && item.originalVideo && !item.video);
+
+    if (missingVideos.length) {
+        const details = missingVideos
+            .map(({ category, item }) => `${category} / ${item.title || item.id}: ${item.assetStatus.video}`)
+            .join('\n');
+        throw new Error(`离线包缺少视频文件，已停止导出。请检查以下案例的视频地址或文件大小：\n${details}`);
+    }
+
     const scenes = [];
     for (const slot of SCENE_SLOTS) {
         scenes.push(await buildScene(slot, manifest));
@@ -485,9 +515,11 @@ async function main() {
     fs.writeFileSync(path.join(OUT_DIR, 'README.html'), buildReadme());
 
     const totalCases = categories.reduce((sum, item) => sum + item.cases.length, 0);
+    const videoCases = categories.flatMap(item => item.cases).filter(item => item.kind === 'video');
     console.log(`Built presentation package: ${path.relative(ROOT, OUT_DIR)}`);
     console.log(`Categories: ${categories.map(item => `${item.name}:${item.cases.length}`).join(', ')}`);
     console.log(`Cases: ${totalCases}`);
+    console.log(`Offline videos: ${videoCases.filter(item => item.video).length}/${videoCases.length}`);
     console.log(`Project logos: ${projects.filter(item => item.logo).length}/${projects.length}`);
 }
 

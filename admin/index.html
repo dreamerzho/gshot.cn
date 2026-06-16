@@ -134,6 +134,57 @@
 
         .sidebar-item i { font-size: 18px; }
 
+        .sidebar-section {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid var(--gray-700);
+        }
+
+        .sidebar-action {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            font-size: 14px;
+            color: var(--gray-200);
+            background: transparent;
+            border: 0;
+            border-left: 3px solid transparent;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+        }
+
+        .sidebar-action:hover {
+            background: var(--gray-700);
+            color: var(--white);
+        }
+
+        .sidebar-action:disabled {
+            opacity: 0.55;
+            cursor: wait;
+        }
+
+        .sidebar-action i { font-size: 18px; }
+
+        .ri-spin {
+            display: inline-block;
+            animation: sidebar-spin 0.9s linear infinite;
+        }
+
+        @keyframes sidebar-spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .sidebar-help {
+            padding: 6px 20px 0;
+            font-size: 12px;
+            line-height: 1.5;
+            color: var(--gray-400);
+        }
+
         /* ===== 主内容区 ===== */
         .main {
             flex: 1;
@@ -1082,6 +1133,14 @@
         <div class="sidebar-item" data-cat="互动开发" onclick="setFilter('互动开发', this)">
             <i class="ri-gamepad-fill"></i> 互动开发
         </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-title">快捷操作</div>
+            <button type="button" class="sidebar-action" id="export-presentation-btn" onclick="exportPresentationPackage()">
+                <i class="ri-download-2-line"></i> 导出本地网页
+            </button>
+            <div class="sidebar-help">生成离线介绍页 zip，适合发给客户或本地演示。</div>
+        </div>
     </div>
 
     <!-- 主内容 -->
@@ -1128,7 +1187,9 @@
 
 <script>
     // ===== 配置 =====
-    var API_BASE = window.location.origin;
+    var API_BASE = (window.location.protocol === 'file:' || window.location.origin === 'null')
+        ? 'http://127.0.0.1:3000'
+        : window.location.origin;
     var currentFilter = '全部';
     var currentSearch = '';
     var currentEnabled = 'all';
@@ -1139,6 +1200,7 @@
     var currentSourceTable = '';
     var allWorks = [];
     var pendingDeleteId = null;
+    var exportInProgress = false;
     var tagCandidates = ['小红书', '抖音', 'H5', 'H5互动', 'H5预约', '小程序', 'CRM', 'AI搜索GEO', '活动', '活动传播', '品牌战略', '公众号运营', 'IP打造', '手绘', '表情包'];
     var seriesItems = [];
 
@@ -1175,6 +1237,40 @@
         var json = await resp.json();
         if (!resp.ok) throw new Error(json.error || '请求失败');
         return json;
+    }
+
+    function setExportButtonState(loading) {
+        exportInProgress = !!loading;
+        var btn = document.getElementById('export-presentation-btn');
+        if (!btn) return;
+        btn.disabled = exportInProgress;
+        btn.innerHTML = exportInProgress
+            ? '<i class="ri-loader-4-line ri-spin"></i> 正在导出...'
+            : '<i class="ri-download-2-line"></i> 导出本地网页';
+    }
+
+    async function exportPresentationPackage() {
+        if (exportInProgress) return;
+        showLoading('正在生成离线网页包...');
+        setExportButtonState(true);
+        try {
+            var data = await api('/api/admin/export/presentation', { method: 'POST' });
+            if (!data || !data.downloadUrl) {
+                throw new Error('导出完成，但未返回下载地址');
+            }
+            var link = document.createElement('a');
+            link.href = API_BASE + data.downloadUrl;
+            link.download = data.filename || 'gshot-presentation-offline.zip';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            showToast('离线网页包已生成，开始下载', 'success');
+        } catch (e) {
+            showToast('导出失败：' + e.message, 'error');
+        } finally {
+            setExportButtonState(false);
+            hideLoading();
+        }
     }
 
     function setIfExists(id, prop, value) {
