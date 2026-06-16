@@ -1,4 +1,4 @@
-# JuXiang Website Local Development
+﻿# JuXiang Website Local Development
 
 ## Local Run
 
@@ -11,16 +11,11 @@ npm start
 
 Open:
 
-- Website: `http://127.0.0.1:3000/index-original-style.html`
+- Website: `http://127.0.0.1:3000/index.html`
 - Admin: `http://127.0.0.1:3000/admin/`
 - API: `http://127.0.0.1:3000/api/works`
 
-Default admin credentials:
-
-- User: `admin`
-- Password: `gshot2026`
-
-Override them in production:
+Admin credentials are controlled by environment variables. Local development can use the server defaults, but production must override them:
 
 ```bash
 ADMIN_USER=your-user ADMIN_PASS=your-password PORT=3000 npm start
@@ -28,7 +23,7 @@ ADMIN_USER=your-user ADMIN_PASS=your-password PORT=3000 npm start
 
 ## What Is Ready Locally
 
-- `index-original-style.html` is the current original-visual website version.
+- `index.html` is the current original-visual website version.
 - The works section first tries `/api/works?enabled=1`.
 - If the API is unavailable, it falls back to built-in demo works so static preview still works.
 - The admin panel supports image/video upload and works create/update/delete.
@@ -95,3 +90,4 @@ For backup or migration, keep these runtime directories:
 - `admin/uploads/`
 
 Do not deploy the full 3GB+ raw asset export into the public website unless you explicitly choose offline/local asset mode. Keep normal website assets under `assets/site/`; mini-program cases should reference their original asset URLs.
+

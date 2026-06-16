@@ -833,10 +833,46 @@
                         <div class="field-note">逗号分隔；旧分类和 raw_label 会作为标签保留。</div>
                     </div>
 
-                    <!-- 排序 -->
+                    <!-- 精选与排序 -->
                     <div class="form-field">
-                        <label>排序权重（数字越大越靠前）</label>
-                        <input type="number" id="f-sort_order" value="0" min="0">
+                        <label>首页精选</label>
+                        <select id="f-featured_enabled">
+                            <option value="0">不纳入精选</option>
+                            <option value="1">纳入精选</option>
+                        </select>
+                        <div class="field-note">精选会在本类目和首页“全部”中优先展示。</div>
+                    </div>
+
+                    <div class="form-field">
+                        <label>精选排位</label>
+                        <select id="f-featured_rank">
+                            <option value="0">自动排序</option>
+                            <option value="1">精选第 1 位</option>
+                            <option value="2">精选第 2 位</option>
+                            <option value="3">精选第 3 位</option>
+                            <option value="4">精选第 4 位</option>
+                            <option value="5">精选第 5 位</option>
+                            <option value="6">精选第 6 位</option>
+                        </select>
+                        <div class="field-note">只用于精选前 6 的人工排位；不选则由系统自动算。</div>
+                    </div>
+
+                    <div class="form-field">
+                        <label>展示日期</label>
+                        <input type="date" id="f-published_at">
+                        <div class="field-note">用于自动排序；为空时使用更新时间。</div>
+                    </div>
+
+                    <div class="form-field">
+                        <label>排序微调</label>
+                        <input type="number" id="f-sort_order" value="0">
+                        <div class="field-note">低频兜底项；主排序由后台按精选、日期、素材完整度自动计算。</div>
+                    </div>
+
+                    <div class="form-field">
+                        <label>系统自动分</label>
+                        <input type="number" id="f-display_score" value="0" readonly>
+                        <div class="field-note">只读字段，保存后由后台计算。</div>
                     </div>
 
                     <div class="form-field">
@@ -1031,8 +1067,8 @@
         <div class="sidebar-item active" data-cat="全部" onclick="setFilter('全部', this)">
             <i class="ri-apps-line"></i> 全部
         </div>
-        <div class="sidebar-item" data-cat="互动开发" onclick="setFilter('互动开发', this)">
-            <i class="ri-gamepad-fill"></i> 互动开发
+        <div class="sidebar-item" data-cat="视频影像" onclick="setFilter('视频影像', this)">
+            <i class="ri-video-fill"></i> 视频影像
         </div>
         <div class="sidebar-item" data-cat="视觉设计" onclick="setFilter('视觉设计', this)">
             <i class="ri-palette-fill"></i> 视觉设计
@@ -1040,11 +1076,11 @@
         <div class="sidebar-item" data-cat="IP插画" onclick="setFilter('IP插画', this)">
             <i class="ri-vip-diamond-fill"></i> IP插画
         </div>
-        <div class="sidebar-item" data-cat="视频影像" onclick="setFilter('视频影像', this)">
-            <i class="ri-video-fill"></i> 视频影像
-        </div>
         <div class="sidebar-item" data-cat="内容推文" onclick="setFilter('内容推文', this)">
             <i class="ri-article-fill"></i> 内容推文
+        </div>
+        <div class="sidebar-item" data-cat="互动开发" onclick="setFilter('互动开发', this)">
+            <i class="ri-gamepad-fill"></i> 互动开发
         </div>
     </div>
 
@@ -1280,6 +1316,11 @@
         setIfExists('f-mini_qrcode', 'value', '');
         setIfExists('f-h5_orientation', 'value', '');
         setIfExists('f-enabled', 'value', '1');
+        setIfExists('f-featured_enabled', 'value', '0');
+        setIfExists('f-featured_rank', 'value', '0');
+        setIfExists('f-published_at', 'value', '');
+        setIfExists('f-display_score', 'value', '0');
+        setIfExists('f-sort_order', 'value', '0');
         setIfExists('f-tags', 'value', '');
         setIfExists('f-project_name', 'value', '');
         setIfExists('f-source_table', 'value', '');
@@ -1501,6 +1542,7 @@
             var seriesBadge = seriesCount ? '<span class="work-type-badge" style="background:rgba(255,255,255,0.08);color:var(--gray-200);">系列 ' + seriesCount + '</span>' : '';
             var auditBadges = '';
             if (Number(w.enabled) !== 1) auditBadges += '<span class="work-badge off">停用</span>';
+            if (Number(w.featured_enabled) === 1) auditBadges += '<span class="work-badge">精选' + (Number(w.featured_rank) ? ' #' + Number(w.featured_rank) : '') + '</span>';
             if (isMigratedWork(w)) auditBadges += '<span class="work-badge">小程序迁移</span>';
             if (!displayThumb) auditBadges += '<span class="work-badge warn">缺封面</span>';
             if (!w.project_name) auditBadges += '<span class="work-badge warn">缺项目名</span>';
@@ -1512,6 +1554,7 @@
                 '<div class="work-info">' +
                     '<div class="work-title">' + escapeHtml(w.title) + '</div>' +
                     (w.project_name ? '<div class="work-meta" style="margin-top:4px;color:var(--gray-400);">项目：' + escapeHtml(w.project_name) + '</div>' : '') +
+                    '<div class="work-meta" style="margin-top:4px;color:var(--gray-500);">自动分：' + escapeHtml(String(w.display_score || 0)) + (w.published_at ? ' · 展示日期：' + escapeHtml(w.published_at) : '') + '</div>' +
                     '<div class="work-meta">' +
                         '<span class="work-type-badge">' + escapeHtml(w.type) + '</span>' +
                         videoBadge +
@@ -1551,6 +1594,10 @@
             document.getElementById('f-tags').value = w.tags || '';
             renderTagSuggestions();
             document.getElementById('f-sort_order').value = w.sort_order;
+            document.getElementById('f-featured_enabled').value = Number(w.featured_enabled) === 1 ? '1' : '0';
+            document.getElementById('f-featured_rank').value = String(Number(w.featured_rank) || 0);
+            document.getElementById('f-published_at').value = (w.published_at || '').slice(0, 10);
+            document.getElementById('f-display_score').value = Number(w.display_score) || 0;
             document.getElementById('f-enabled').value = Number(w.enabled) === 1 ? '1' : '0';
             document.getElementById('f-description').value = w.description || '';
             document.getElementById('f-thumb_url').value = w.thumb_url || '';
@@ -1754,6 +1801,9 @@
             type: document.getElementById('f-type').value,
             tags: document.getElementById('f-tags').value,
             sort_order: document.getElementById('f-sort_order').value,
+            featured_enabled: document.getElementById('f-featured_enabled').value,
+            featured_rank: document.getElementById('f-featured_rank').value,
+            published_at: document.getElementById('f-published_at').value,
             enabled: document.getElementById('f-enabled').value,
             description: document.getElementById('f-description').value,
             thumb_url: document.getElementById('f-thumb_url').value,

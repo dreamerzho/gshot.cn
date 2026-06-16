@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>小程序源码预览 - 据象网络科技</title>
+    <title>小程序源码预览 - 巨象传播</title>
     <style>
         :root {
             --bg: #050505;
@@ -252,7 +252,7 @@
             </div>
             <div id="page-list" class="page-list" hidden></div>
             <div class="btn-row">
-                <a class="btn primary" href="index-original-style.html#works">返回案例</a>
+                <a class="btn primary" id="back-to-cases" href="index.html#works">返回案例</a>
             </div>
             <div class="notice">该预览由本地小程序源码和原始 OSS/本地素材模拟生成，用于官网展示历史界面结构，不会修改原小程序，也不依赖过期的小程序线上访问状态。</div>
         </section>
@@ -266,6 +266,8 @@
     <script src="/assets/miniprogram-demos/wan-ke-kun-wu-renderer.js"></script>
     <script src="/assets/miniprogram-demos/jing-shun-yin-pu-renderer.js"></script>
     <script src="/assets/miniprogram-demos/points-marketing-renderer.js"></script>
+    <script src="/assets/miniprogram-demos/estate-showcase-renderer.js"></script>
+    <script src="/assets/miniprogram-demos/gongfu-cloud-renderer.js"></script>
     <script>
         var state = {
             work: null,
@@ -275,8 +277,32 @@
             activePage: ''
         };
 
+        function queryParam(name) {
+            return new URLSearchParams(location.search).get(name) || '';
+        }
+
+        function safeReturnUrl(value) {
+            var fallback = 'index.html#works';
+            var raw = String(value || '').trim();
+            if (!raw) return fallback;
+            try {
+                var url = new URL(raw, location.href);
+                if (url.origin !== location.origin) return fallback;
+                if (!/\/index-original-style\.html$/i.test(url.pathname)) return fallback;
+                return url.pathname + url.search + url.hash;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        document.getElementById('back-to-cases').href = safeReturnUrl(queryParam('return'));
+
         window.addEventListener('message', function(event) {
             var data = event.data || {};
+            if (data && data.type === 'mini-demo-navigate' && data.path) {
+                renderSourcePage(data.path);
+                return;
+            }
             if (!data || data.type !== 'mini-demo-route') return;
             if (data.path) {
                 state.activePage = data.path;
@@ -303,19 +329,54 @@
             return /^https?:\/\//i.test(url || '') || /^\//.test(url || '') ? url : '';
         }
 
-        function pickWork(works) {
+        function pickWork(works, sourceIndex) {
             var sourceTable = getParam('source_table');
             var sourceId = getParam('source_id');
             var workId = getParam('work');
-            return works.find(function(item) {
+            var sourceAppid = getParam('source_appid');
+            var matched = works.find(function(item) {
                 if (workId && item.id === workId) return true;
                 return item.source_table === sourceTable && String(item.source_id) === String(sourceId);
             });
+            if (matched || !sourceAppid || !sourceIndex) return matched;
+
+            var projectName = sourceIndex.byAppid && sourceIndex.byAppid[sourceAppid];
+            var project = projectName
+                ? sourceIndex.projects.find(function(item) { return item.name === projectName; })
+                : sourceIndex.projects.find(function(item) { return item.appid === sourceAppid; });
+            if (!project) return null;
+            var title = getParam('title') || project.title || project.name || '小程序案例';
+            return {
+                id: 'source-appid-' + sourceAppid,
+                title: title,
+                type: '互动开发',
+                tags: '小程序, 互动开发',
+                description: getParam('desc') || title + '小程序案例预览与体验入口。',
+                thumb_url: '',
+                link_other: '/mini-program-demo.html?source_appid=' + encodeURIComponent(sourceAppid),
+                link_name: '模拟预览',
+                project_name: getParam('project') || title,
+                source_table: 'source_index',
+                source_id: sourceAppid,
+                source_meta: JSON.stringify({
+                    raw_appid: sourceAppid,
+                    raw_path: getParam('path') || 'pages/index/index',
+                    raw_type: '2',
+                    raw_label: '小程序',
+                    table: 'source_index'
+                })
+            };
         }
 
         function findProject(sourceIndex, meta, work) {
             var appid = meta.raw_appid || '';
+            var appidCompat = {
+                wxef11e3fa48747792: 'wx4e3bd851006e23d4'
+            };
             var projectName = sourceIndex.byAppid && sourceIndex.byAppid[appid];
+            if (!projectName && appidCompat[appid] && sourceIndex.byAppid) {
+                projectName = sourceIndex.byAppid[appidCompat[appid]];
+            }
             if (projectName) {
                 return sourceIndex.projects.find(function(project) { return project.name === projectName; }) || null;
             }
@@ -326,6 +387,8 @@
 
         function choosePage(project, preferredPath) {
             if (!project || !project.pagesData) return '';
+            var queryPath = getParam('path');
+            if (queryPath && project.pagesData[queryPath]) return queryPath;
             if (preferredPath && project.pagesData[preferredPath]) return preferredPath;
             if (project.pagesData['pages/index/index']) return 'pages/index/index';
             return Object.keys(project.pagesData)[0] || '';
@@ -608,6 +671,28 @@ setView(view);
                 });
                 return;
             }
+            if (window.isEstateShowcaseProject && window.isEstateShowcaseProject(project, state.work)) {
+                window.renderEstateShowcaseDemo({
+                    pagePath: pagePath,
+                    project: project,
+                    work: state.work,
+                    state: state,
+                    setText: setText,
+                    renderPageList: renderPageList
+                });
+                return;
+            }
+            if (window.isGongfuCloudProject && window.isGongfuCloudProject(project)) {
+                window.renderGongfuCloudDemo({
+                    pagePath: pagePath,
+                    project: project,
+                    work: state.work,
+                    state: state,
+                    setText: setText,
+                    renderPageList: renderPageList
+                });
+                return;
+            }
             state.activePage = pagePath;
             var page = project.pagesData[pagePath];
             var cover = safeUrl(state.work.thumb_url || '');
@@ -716,6 +801,16 @@ setView(view);
                 if (entries.length) return entries;
             }
 
+            if (window.getEstateShowcasePageEntries) {
+                entries = window.getEstateShowcasePageEntries(project, state.work);
+                if (entries.length) return entries;
+            }
+
+            if (window.getGongfuCloudPageEntries) {
+                entries = window.getGongfuCloudPageEntries(project, state.work);
+                if (entries.length) return entries;
+            }
+
             var preferred = [];
             if (has('pages/index/index')) preferred.push('pages/index/index');
             (project.tabBar || []).forEach(function(item) {
@@ -755,7 +850,7 @@ setView(view);
 
                 var worksData = await worksResp.json();
                 var sourceIndex = await sourceResp.json();
-                var work = pickWork(Array.isArray(worksData.works) ? worksData.works : []);
+                var work = pickWork(Array.isArray(worksData.works) ? worksData.works : [], sourceIndex);
                 if (!work) throw new Error('WORK_NOT_FOUND');
 
                 var meta = parseMeta(work.source_meta);
@@ -785,3 +880,4 @@ setView(view);
     </script>
 </body>
 </html>
+

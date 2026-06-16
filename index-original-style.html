@@ -468,11 +468,18 @@
         .about-text {
             font-size: 20px;
             color: var(--white);
-            max-width: 800px;
+            max-width: 960px;
             text-align: center;
             margin: 0 auto;
-            line-height: 1.8;
+            line-height: 2;
             position: relative;
+            padding: 0 24px;
+        }
+
+        .about-text p {
+            max-width: 860px;
+            margin-left: auto;
+            margin-right: auto;
         }
 
         .about-arc {
@@ -492,8 +499,9 @@
         }
 
         .stats-grid {
-            display: flex;
-            justify-content: space-between;
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: clamp(18px, 3vw, 42px);
             align-items: center;
             width: 100%;
             position: relative;
@@ -507,19 +515,21 @@
             height: 1px;
             border-top: 1px dashed var(--brand-red);
             z-index: 1;
+            display: none;
         }
 
         .stat-item {
             text-align: center;
-            flex: 1;
             min-width: 140px;
             position: relative;
             z-index: 2;
             background: var(--gray-800); /* 遮挡背后的虚线 */
-            padding: 0 10px;
+            padding: 24px 10px 22px;
             display: flex;
             flex-direction: column;
             align-items: center;
+            min-height: 178px;
+            justify-content: center;
         }
 
         .stat-num {
@@ -533,6 +543,8 @@
             max-width: 100%;
             display: block;
             text-align: center;
+            white-space: nowrap;
+            min-height: 1em;
         }
 
         .stat-desc {
@@ -1958,22 +1970,6 @@
             border-color: rgba(225, 12, 12, 0.35);
         }
 
-        .work-card.is-h5 .work-img-wrap::after,
-        .drawer-card.is-h5 .drawer-card-img::after {
-            content: 'H5';
-            position: absolute;
-            right: 12px;
-            top: 12px;
-            z-index: 2;
-            padding: 4px 8px;
-            border-radius: 4px;
-            background: var(--brand-red);
-            color: var(--white);
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-        }
-        
         .work-card:hover .play-btn-overlay {
             opacity: 1;
         }
@@ -2512,11 +2508,26 @@
             transform: translate(-50%, -50%);
             width: 90vw;
             max-width: 1000px;
+            max-height: calc(100vh - 96px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
         .video-modal-content video {
             width: 100%;
+            height: auto;
+            max-height: calc(100vh - 148px);
+            object-fit: contain;
+            background: #000;
             border-radius: 8px;
             box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+        }
+        .video-modal-content.is-portrait-video {
+            width: min(92vw, 460px);
+        }
+        .video-modal-content.is-portrait-video video {
+            width: 100%;
+            max-height: calc(100vh - 132px);
         }
         .video-series-strip {
             display: none;
@@ -2541,6 +2552,18 @@
         .video-series-item:hover {
             border-color: var(--brand-red);
             background: rgba(225,12,12,0.24);
+        }
+        .video-original-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 12px;
+            color: rgba(255,255,255,0.76);
+            font-size: 13px;
+            text-decoration: none;
+        }
+        .video-original-link:hover {
+            color: var(--white);
         }
         .video-modal-close {
             position: absolute;
@@ -4116,10 +4139,14 @@
             width: 100%;
             aspect-ratio: 9/19;
             background: var(--gray-700);
+            background-size: cover;
+            background-position: top center;
+            background-repeat: no-repeat;
             border-radius: 24px;
             margin-bottom: 20px;
             border: 4px solid #333;
             position: relative;
+            overflow: hidden;
         }
         
         .mockup::before {
@@ -4132,6 +4159,7 @@
             height: 4px;
             background: #222;
             border-radius: 2px;
+            z-index: 2;
         }
 
         .interactive-type {
@@ -4287,6 +4315,103 @@
             gap: 20px;
             justify-content: center;
             margin-bottom: 80px;
+        }
+
+        .contact-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 12000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .contact-modal.active {
+            display: flex;
+        }
+
+        .contact-modal-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(8px);
+        }
+
+        .contact-card {
+            position: relative;
+            z-index: 1;
+            width: min(920px, 100%);
+            display: grid;
+            grid-template-columns: minmax(260px, 360px) 1fr;
+            gap: 32px;
+            padding: 36px;
+            background: #0d0d0d;
+            border: 1px solid rgba(225, 12, 12, 0.55);
+            box-shadow: 0 28px 90px rgba(0, 0, 0, 0.62), inset 0 0 0 1px rgba(255,255,255,0.04);
+        }
+
+        .contact-card-close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255,255,255,0.16);
+            border-radius: 50%;
+            background: rgba(255,255,255,0.04);
+            color: var(--white);
+            font-size: 24px;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .contact-qr {
+            background: var(--white);
+            padding: 14px;
+        }
+
+        .contact-qr img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .contact-card-title {
+            font-family: var(--ff-title);
+            color: var(--brand-red);
+            font-size: clamp(36px, 4vw, 64px);
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 18px;
+        }
+
+        .contact-card-copy {
+            color: var(--gray-100);
+            font-size: 18px;
+            line-height: 1.8;
+            margin-bottom: 28px;
+        }
+
+        .contact-methods {
+            display: grid;
+            gap: 14px;
+            color: var(--white);
+            font-size: 18px;
+        }
+
+        .contact-methods a {
+            color: var(--white);
+            text-decoration: none;
+        }
+
+        .contact-methods span {
+            display: block;
+            color: var(--gray-200);
+            font-size: 13px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 4px;
         }
 
         .cta-logo {
@@ -4507,7 +4632,20 @@
             .stats-grid {
                 display: grid;
                 grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 22px 10px;
+                gap: 12px;
+                max-width: 360px;
+                margin: 0 auto;
+            }
+
+            #stats .section-title {
+                max-width: 340px;
+                margin-left: auto;
+                margin-right: auto;
+                margin-bottom: 28px;
+                font-size: clamp(38px, 10.5vw, 48px);
+                line-height: 1.12;
+                letter-spacing: 0;
+                text-wrap: balance;
             }
 
             .stats-line {
@@ -4516,17 +4654,29 @@
 
             .stat-item {
                 min-width: 0;
-                padding: 14px 8px;
+                min-height: 128px;
+                padding: 18px 10px 16px;
                 border: 1px solid rgba(225, 12, 12, 0.18);
-                background: rgba(17,17,17,0.84);
+                background:
+                    linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.01)),
+                    rgba(17,17,17,0.84);
+                box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+            }
+
+            .stat-item:nth-child(5) {
+                grid-column: 1 / -1;
+                max-width: 180px;
+                width: 100%;
+                justify-self: center;
             }
 
             .stat-num {
-                font-size: clamp(40px, 14vw, 56px);
+                font-size: clamp(42px, 13vw, 60px);
             }
 
             .stat-desc {
-                font-size: 13px;
+                font-size: 14px;
+                line-height: 1.55;
             }
 
             .system-orbit,
@@ -4941,6 +5091,22 @@
                 line-height: 1.8;
             }
 
+            .contact-card {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 28px 22px 24px;
+            }
+
+            .contact-qr {
+                width: min(260px, 100%);
+                margin: 0 auto;
+            }
+
+            .contact-card-copy,
+            .contact-methods {
+                font-size: 15px;
+            }
+
             .interactive-list,
             .team-list,
             .coop-list {
@@ -5108,13 +5274,13 @@
     <nav class="navbar" id="navbar">
         <div class="nav-inner">
             <a href="#" class="nav-logo">
-                <img src="https://a.lovart.ai/context-forge/kits/kit_0645ab7b/logo/2176bcc0.png" alt="巨象传播 G-SHOT.cn" width="186" height="37">
+                <img src="assets/site/logo-juxiang.png" alt="巨象传播 G-SHOT.cn" width="186" height="37">
             </a>
             <div class="nav-menu">
                 <a href="#about">关于巨象</a>
                 <a href="#system">服务体系</a>
-                <a href="#growth">心智飞轮</a>
                 <a href="#works">案例作品</a>
+                <a href="#growth">心智飞轮</a>
                 <a href="#cta">联系我们</a>
                 <a href="#cta" class="btn-nav-book">预约沟通</a>
             </div>
@@ -5174,8 +5340,6 @@
             <h2 class="section-title">长期深耕，持续进化</h2>
             
             <div class="stats-grid">
-                <div class="stats-line"></div>
-                
                 <div class="stat-item">
                     <div class="stat-num">9年</div>
                     <div class="stat-desc">移动互联网<br>经验</div>
@@ -5197,8 +5361,8 @@
                 </div>
                 
                 <div class="stat-item">
-                    <div class="stat-num">100强</div>
-                    <div class="stat-desc">名企合作</div>
+                    <div class="stat-num">500强</div>
+                    <div class="stat-desc">中国名企<br>战略合作商</div>
                 </div>
             </div>
         </div>
@@ -5475,8 +5639,168 @@
         </div>
     </section>
 
-    <!-- 7. 品牌心智驱动飞轮 Section -->
-        <section class="section section-full reveal" id="growth">
+    <!-- 8. 案例作品库 Section -->
+    <section class="section reveal" id="works">
+        <div class="container">
+            <h2 class="section-title">作品，让价值被看见</h2>
+
+            <!-- 主页分类标签（JS 动态生成） -->
+            <div class="filter-tags" id="main-filter-tags"></div>
+
+            <!-- 主页案例网格（JS 动态渲染） -->
+            <div class="works-grid" id="main-works-grid"></div>
+
+            <!-- 底部：分类案例过多时出现"查看全部"按钮 -->
+            <div id="main-more-wrap" style="text-align:center;"></div>
+        </div>
+    </section>
+
+    <!-- 画板弹窗：全部案例 -->
+    <div id="works-drawer" class="works-drawer">
+        <div class="works-drawer-overlay" id="drawer-overlay"></div>
+        <div class="works-drawer-content">
+            <div class="works-drawer-header">
+                <div class="drawer-header-left">
+                    <button class="drawer-back-btn" id="drawer-back-btn" style="display:none;">
+                        <i class="ri-arrow-left-s-line"></i>
+                    </button>
+                    <h3 id="drawer-title">全部案例</h3>
+                </div>
+                <button class="drawer-close" id="drawer-close">
+                    <i class="ri-close-line"></i>
+                </button>
+            </div>
+            <div class="drawer-filter-tags" id="drawer-filter-tags">
+                <!-- JS 动态生成 -->
+            </div>
+            <div class="drawer-body">
+                <div class="drawer-grid" id="drawer-grid">
+                    <!-- JS 动态生成 -->
+                </div>
+                <div class="drawer-empty" id="drawer-empty" style="display:none;">暂无该分类案例</div>
+            </div>
+            <div class="drawer-footer">
+                <button class="btn btn-outline" id="drawer-load-more">加载更多</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 视频大屏弹窗 -->
+    <div id="video-modal" class="video-modal">
+        <div class="video-modal-overlay" id="video-modal-overlay"></div>
+        <div class="video-modal-content">
+            <video id="video-modal-player" controls playsinline></video>
+            <div class="video-series-strip" id="video-series-strip"></div>
+            <a class="video-original-link" id="video-original-link" href="#" target="_blank" rel="noopener noreferrer"><i class="ri-external-link-line"></i><span>打开原视频</span></a>
+            <button class="video-modal-close" id="video-modal-close">
+                <i class="ri-close-line"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 文章弹窗（公众号运营） -->
+    <div id="article-modal" class="video-modal">
+        <div class="video-modal-overlay" id="article-modal-overlay"></div>
+        <div class="article-modal-content">
+            <div id="article-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- 设计图片查看弹窗 -->
+    <div id="image-viewer-modal" class="video-modal" aria-hidden="true">
+        <div class="video-modal-overlay" id="image-viewer-overlay"></div>
+        <div class="image-viewer-content" role="dialog" aria-modal="true" aria-label="设计案例图片查看">
+            <div class="image-viewer-toolbar">
+                <div class="image-viewer-info">
+                    <span class="image-viewer-title" id="image-viewer-title">设计案例</span>
+                    <span class="image-viewer-hint">滚轮缩放 · 拖拽移动 · ESC 关闭</span>
+                </div>
+                <div class="image-viewer-actions">
+                    <button class="image-viewer-btn" id="image-viewer-prev" type="button" aria-label="上一张" title="上一张">
+                        <i class="ri-arrow-left-s-line"></i>
+                    </button>
+                    <span class="image-viewer-zoom" id="image-viewer-zoom">100%</span>
+                    <button class="image-viewer-btn" id="image-viewer-next" type="button" aria-label="下一张" title="下一张">
+                        <i class="ri-arrow-right-s-line"></i>
+                    </button>
+                    <button class="image-viewer-btn" id="image-viewer-reset" type="button" aria-label="重置缩放" title="重置缩放">
+                        <i class="ri-refresh-line"></i>
+                    </button>
+                    <button class="image-viewer-btn" id="image-viewer-close" type="button" aria-label="关闭图片查看" title="关闭">
+                        <i class="ri-close-line"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="image-viewer-stage" id="image-viewer-stage">
+                <img class="image-viewer-img" id="image-viewer-img" src="" alt="设计案例大图" draggable="false">
+            </div>
+            <div class="image-viewer-strip" id="image-viewer-strip"></div>
+        </div>
+    </div>
+
+    <!-- 小程序太阳码弹窗 -->
+    <div id="qrcode-modal" class="video-modal">
+        <div class="video-modal-overlay" id="qrcode-modal-overlay"></div>
+        <div class="qrcode-modal-content">
+            <button class="video-modal-close" id="qrcode-modal-close">
+                <i class="ri-close-line"></i>
+            </button>
+            <h3 class="qrcode-modal-title" id="qrcode-modal-title">小程序</h3>
+            <div class="qrcode-modal-body">
+                <img id="qrcode-modal-img" src="" alt="小程序太阳码">
+            </div>
+            <p class="qrcode-modal-tip">用微信扫一扫 · 手机端长按识别</p>
+        </div>
+    </div>
+
+    <!-- 9. 视频作品专区 Section -->
+
+    <!-- 10. 互动程序作品 Section -->
+    <section class="section reveal" id="interactive">
+        <div class="container">
+            <h2 class="section-title">让传播可以被体验</h2>
+            
+            <div class="interactive-list" id="interactive-list">
+                <div class="interactive-item" data-link="">
+                    <div class="mockup"></div>
+                    <div class="interactive-type">H5互动</div>
+                    <h3 class="interactive-title">趣味测试裂变 <i class="ri-external-link-line" style="font-size:14px;opacity:0.5;margin-left:4px;vertical-align:middle;"></i></h3>
+                    <div class="interactive-desc">通过社交裂变机制快速获取品牌曝光与潜客。</div>
+                </div>
+
+                <div class="interactive-item" data-link="">
+                    <div class="mockup"></div>
+                    <div class="interactive-type">小程序</div>
+                    <h3 class="interactive-title">线上售楼处 <i class="ri-external-link-line" style="font-size:14px;opacity:0.5;margin-left:4px;vertical-align:middle;"></i></h3>
+                    <div class="interactive-desc">集看房、咨询、活动于一体的一站式服务平台。</div>
+                </div>
+
+                <div class="interactive-item" data-link="">
+                    <div class="mockup"></div>
+                    <div class="interactive-type">CRM</div>
+                    <h3 class="interactive-title">全民营销系统 <i class="ri-external-link-line" style="font-size:14px;opacity:0.5;margin-left:4px;vertical-align:middle;"></i></h3>
+                    <div class="interactive-desc">赋能老带新，实现佣金在线结算与线索追踪。</div>
+                </div>
+
+                <div class="interactive-item" data-link="">
+                    <div class="mockup"></div>
+                    <div class="interactive-type">GEO</div>
+                    <h3 class="interactive-title">AI智能问答 <i class="ri-external-link-line" style="font-size:14px;opacity:0.5;margin-left:4px;vertical-align:middle;"></i></h3>
+                    <div class="interactive-desc">基于大模型的7x24小时智能客服与品牌百科。</div>
+                </div>
+
+                <div class="interactive-item" data-link="">
+                    <div class="mockup"></div>
+                    <div class="interactive-type">H5预约</div>
+                    <h3 class="interactive-title">来访登记预约系统 <i class="ri-external-link-line" style="font-size:14px;opacity:0.5;margin-left:4px;vertical-align:middle;"></i></h3>
+                    <div class="interactive-desc">客户自助预约到访时段，访客信息在线登记与管理。</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. 品牌心智驱动飞轮 Section -->
+    <section class="section section-full reveal" id="growth">
         <div class="growth-bg-grid"></div>
         <div class="growth-orbit growth-orbit-1"></div>
         <div class="growth-orbit growth-orbit-2"></div>
@@ -5593,165 +5917,6 @@
                 <p class="growth-pixel-note">
                     我们关注的不只是曝光，而是让每一次内容触达都进入用户认知、品牌信任、销售转化与资产沉淀的完整路径。
                 </p>
-            </div>
-        </div>
-    </section>
-
-    <!-- 8. 案例作品库 Section -->
-    <section class="section reveal" id="works">
-        <div class="container">
-            <h2 class="section-title">作品，让价值被看见</h2>
-
-            <!-- 主页分类标签（JS 动态生成） -->
-            <div class="filter-tags" id="main-filter-tags"></div>
-
-            <!-- 主页案例网格（JS 动态渲染） -->
-            <div class="works-grid" id="main-works-grid"></div>
-
-            <!-- 底部：分类案例过多时出现"查看全部"按钮 -->
-            <div id="main-more-wrap" style="text-align:center;"></div>
-        </div>
-    </section>
-
-    <!-- 画板弹窗：全部案例 -->
-    <div id="works-drawer" class="works-drawer">
-        <div class="works-drawer-overlay" id="drawer-overlay"></div>
-        <div class="works-drawer-content">
-            <div class="works-drawer-header">
-                <div class="drawer-header-left">
-                    <button class="drawer-back-btn" id="drawer-back-btn" style="display:none;">
-                        <i class="ri-arrow-left-s-line"></i>
-                    </button>
-                    <h3 id="drawer-title">全部案例</h3>
-                </div>
-                <button class="drawer-close" id="drawer-close">
-                    <i class="ri-close-line"></i>
-                </button>
-            </div>
-            <div class="drawer-filter-tags" id="drawer-filter-tags">
-                <!-- JS 动态生成 -->
-            </div>
-            <div class="drawer-body">
-                <div class="drawer-grid" id="drawer-grid">
-                    <!-- JS 动态生成 -->
-                </div>
-                <div class="drawer-empty" id="drawer-empty" style="display:none;">暂无该分类案例</div>
-            </div>
-            <div class="drawer-footer">
-                <button class="btn btn-outline" id="drawer-load-more">加载更多</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 视频大屏弹窗 -->
-    <div id="video-modal" class="video-modal">
-        <div class="video-modal-overlay" id="video-modal-overlay"></div>
-        <div class="video-modal-content">
-            <video id="video-modal-player" controls playsinline></video>
-            <div class="video-series-strip" id="video-series-strip"></div>
-            <button class="video-modal-close" id="video-modal-close">
-                <i class="ri-close-line"></i>
-            </button>
-        </div>
-    </div>
-
-    <!-- 文章弹窗（公众号运营） -->
-    <div id="article-modal" class="video-modal">
-        <div class="video-modal-overlay" id="article-modal-overlay"></div>
-        <div class="article-modal-content">
-            <div id="article-modal-body"></div>
-        </div>
-    </div>
-
-    <!-- 设计图片查看弹窗 -->
-    <div id="image-viewer-modal" class="video-modal" aria-hidden="true">
-        <div class="video-modal-overlay" id="image-viewer-overlay"></div>
-        <div class="image-viewer-content" role="dialog" aria-modal="true" aria-label="设计案例图片查看">
-            <div class="image-viewer-toolbar">
-                <div class="image-viewer-info">
-                    <span class="image-viewer-title" id="image-viewer-title">设计案例</span>
-                    <span class="image-viewer-hint">滚轮缩放 · 拖拽移动 · ESC 关闭</span>
-                </div>
-                <div class="image-viewer-actions">
-                    <button class="image-viewer-btn" id="image-viewer-prev" type="button" aria-label="上一张" title="上一张">
-                        <i class="ri-arrow-left-s-line"></i>
-                    </button>
-                    <span class="image-viewer-zoom" id="image-viewer-zoom">100%</span>
-                    <button class="image-viewer-btn" id="image-viewer-next" type="button" aria-label="下一张" title="下一张">
-                        <i class="ri-arrow-right-s-line"></i>
-                    </button>
-                    <button class="image-viewer-btn" id="image-viewer-reset" type="button" aria-label="重置缩放" title="重置缩放">
-                        <i class="ri-refresh-line"></i>
-                    </button>
-                    <button class="image-viewer-btn" id="image-viewer-close" type="button" aria-label="关闭图片查看" title="关闭">
-                        <i class="ri-close-line"></i>
-                    </button>
-                </div>
-            </div>
-            <div class="image-viewer-stage" id="image-viewer-stage">
-                <img class="image-viewer-img" id="image-viewer-img" src="" alt="设计案例大图" draggable="false">
-            </div>
-            <div class="image-viewer-strip" id="image-viewer-strip"></div>
-        </div>
-    </div>
-
-    <!-- 小程序太阳码弹窗 -->
-    <div id="qrcode-modal" class="video-modal">
-        <div class="video-modal-overlay" id="qrcode-modal-overlay"></div>
-        <div class="qrcode-modal-content">
-            <button class="video-modal-close" id="qrcode-modal-close">
-                <i class="ri-close-line"></i>
-            </button>
-            <h3 class="qrcode-modal-title" id="qrcode-modal-title">小程序</h3>
-            <div class="qrcode-modal-body">
-                <img id="qrcode-modal-img" src="" alt="小程序太阳码">
-            </div>
-            <p class="qrcode-modal-tip">用微信扫一扫 · 手机端长按识别</p>
-        </div>
-    </div>
-
-    <!-- 9. 视频作品专区 Section -->
-
-    <!-- 10. 互动程序作品 Section -->
-    <section class="section reveal" id="interactive">
-        <div class="container">
-            <h2 class="section-title">让传播可以被体验</h2>
-            
-            <div class="interactive-list" id="interactive-list">
-                <div class="interactive-item" data-link="">
-                    <div class="mockup"></div>
-                    <div class="interactive-type">H5互动</div>
-                    <h3 class="interactive-title">趣味测试裂变 <i class="ri-external-link-line" style="font-size:14px;opacity:0.5;margin-left:4px;vertical-align:middle;"></i></h3>
-                    <div class="interactive-desc">通过社交裂变机制快速获取品牌曝光与潜客。</div>
-                </div>
-
-                <div class="interactive-item" data-link="">
-                    <div class="mockup"></div>
-                    <div class="interactive-type">小程序</div>
-                    <h3 class="interactive-title">线上售楼处 <i class="ri-external-link-line" style="font-size:14px;opacity:0.5;margin-left:4px;vertical-align:middle;"></i></h3>
-                    <div class="interactive-desc">集看房、咨询、活动于一体的一站式服务平台。</div>
-                </div>
-
-                <div class="interactive-item" data-link="">
-                    <div class="mockup"></div>
-                    <div class="interactive-type">CRM</div>
-                    <h3 class="interactive-title">全民营销系统 <i class="ri-external-link-line" style="font-size:14px;opacity:0.5;margin-left:4px;vertical-align:middle;"></i></h3>
-                    <div class="interactive-desc">赋能老带新，实现佣金在线结算与线索追踪。</div>
-                </div>
-
-                <div class="interactive-item" data-link="">
-                    <div class="mockup"></div>
-                    <div class="interactive-type">GEO</div>
-                    <h3 class="interactive-title">AI智能问答 <i class="ri-external-link-line" style="font-size:14px;opacity:0.5;margin-left:4px;vertical-align:middle;"></i></h3>
-                    <div class="interactive-desc">基于大模型的7x24小时智能客服与品牌百科。</div>
-                </div>
-
-                <div class="interactive-item" data-link="">
-                    <div class="mockup"></div>
-                    <div class="interactive-type">H5预约</div>
-                    <h3 class="interactive-title">来访登记预约系统 <i class="ri-external-link-line" style="font-size:14px;opacity:0.5;margin-left:4px;vertical-align:middle;"></i></h3>
-                    <div class="interactive-desc">客户自助预约到访时段，访客信息在线登记与管理。</div>
-                </div>
             </div>
         </div>
     </section>
@@ -5911,12 +6076,12 @@
             <div class="cta-subtitle">与巨象传播一起，建立属于你的品牌增长系统</div>
             
             <div class="cta-btns">
-                <a href="#" class="btn btn-primary">联系合作</a>
+                <button type="button" class="btn btn-primary" id="contact-open">联系合作</button>
                 <a href="#works" class="btn btn-outline">查看案例</a>
             </div>
             
             <div class="cta-logo">
-                <img src="https://a.lovart.ai/context-forge/kits/kit_0645ab7b/logo/2176bcc0.png" alt="巨象传播 G-SHOT.cn" width="186" height="37">
+                <img src="assets/site/logo-juxiang.png" alt="巨象传播 G-SHOT.cn" width="186" height="37">
             </div>
 
             <div class="footer-info">
@@ -5927,6 +6092,26 @@
             </div>
         </div>
     </section>
+
+    <div class="contact-modal" id="contact-modal" aria-hidden="true">
+        <div class="contact-modal-overlay" data-contact-close></div>
+        <div class="contact-card" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title">
+            <button type="button" class="contact-card-close" data-contact-close aria-label="关闭联系卡片">×</button>
+            <div class="contact-qr">
+                <img src="/assets/site/contact/wechat-zhou-mengyang.jpg" alt="巨象 周梦阳微信二维码">
+            </div>
+            <div>
+                <h3 class="contact-card-title" id="contact-modal-title">联系合作</h3>
+                <p class="contact-card-copy">扫码添加微信，或通过电话、邮箱沟通项目需求。</p>
+                <div class="contact-methods">
+                    <div><span>WeChat</span>巨象 周梦阳</div>
+                    <div><span>Phone</span><a href="tel:18612708681">18612708681</a></div>
+                    <div><span>Email</span><a href="mailto:172388733@qq.com">172388733@qq.com</a></div>
+                    <div><span>Company</span>杭州据象网络科技有限公司</div>
+                </div>
+            </div>
+        </div>
+    </div>
 
 <script>
         // ===== Canvas 星系动画 =====
@@ -6020,6 +6205,32 @@
 
             window.addEventListener('resize', () => { resize(); initParticles(); });
             resize(); initParticles(); animate();
+        })();
+
+        (function() {
+            const modal = document.getElementById('contact-modal');
+            const openBtn = document.getElementById('contact-open');
+            if (!modal || !openBtn) return;
+
+            function openContact() {
+                modal.classList.add('active');
+                modal.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeContact() {
+                modal.classList.remove('active');
+                modal.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+            }
+
+            openBtn.addEventListener('click', openContact);
+            modal.querySelectorAll('[data-contact-close]').forEach(function(node) {
+                node.addEventListener('click', closeContact);
+            });
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape' && modal.classList.contains('active')) closeContact();
+            });
         })();
 
         // ===== 合作品牌墙数据与渲染 =====
@@ -6303,9 +6514,9 @@
 
 // ===== 作品案例数据（动态 API + 演示降级）=====
         var WORKS_DATA = [
-            { title: '瑞CLUB｜以瑞系尊享 致塔尖人物', type: '开发类', desc: '以高端视觉语言承接圈层运营与项目价值表达。', thumb: 'assets/site/case-rui-club.jpeg', videoUrl: '', link_mini: '', link_other: '', mini_qrcode: '', case_kind: 'mini' },
-            { title: '南京香港置地城市艺术节', type: '开发类', desc: '将城市活动内容转化为可体验、可传播的线上触点。', thumb: 'assets/site/case-hongkong-land-art.png', videoUrl: '', link_mini: '', link_other: 'https://h5.g-shot.cn/html/932a7a1b2714ee78/', link_name: '打开原 H5', mini_qrcode: '', case_kind: 'h5', source_table: 'de_program', source_id: '40', h5_orientation: 'landscape' },
-            { title: '元社CLUB', type: '开发类', desc: '围绕会所生活方式建立线上内容入口。', thumb: 'assets/site/case-yuanshe-club.png', videoUrl: '', link_mini: '', link_other: 'https://h5.g-shot.cn/html/a0e1f2bd3c24b7db3/', link_name: '打开原 H5', mini_qrcode: '', case_kind: 'h5', source_table: 'de_program', source_id: '39', h5_orientation: 'portrait' },
+            { title: '瑞CLUB｜以瑞系尊享 致塔尖人物', type: '互动开发', desc: '以高端视觉语言承接圈层运营与项目价值表达。', thumb: 'assets/site/case-rui-club.jpeg', videoUrl: '', link_mini: '', link_other: '', mini_qrcode: '', case_kind: 'mini' },
+            { title: '南京香港置地城市艺术节', type: '互动开发', desc: '将城市活动内容转化为可体验、可传播的线上触点。', thumb: 'assets/site/case-hongkong-land-art.png', videoUrl: '', link_mini: '', link_other: 'https://h5.g-shot.cn/html/932a7a1b2714ee78/', link_name: '打开原 H5', mini_qrcode: '', case_kind: 'h5', source_table: 'de_program', source_id: '40', h5_orientation: 'landscape' },
+            { title: '元社CLUB', type: '互动开发', desc: '围绕会所生活方式建立线上内容入口。', thumb: 'assets/site/case-yuanshe-club.png', videoUrl: '', link_mini: '', link_other: 'https://h5.g-shot.cn/html/a0e1f2bd3c24b7db3/', link_name: '打开原 H5', mini_qrcode: '', case_kind: 'h5', source_table: 'de_program', source_id: '39', h5_orientation: 'portrait' },
             { title: '滨江建杭上品荟', type: '小程序', desc: '让项目浏览、活动与咨询承接沉淀为数字资产。', thumb: 'assets/site/case-jianhang.jpeg', videoUrl: '', link_mini: '', link_other: '', mini_qrcode: '' },
             { title: '中天有度生活实拍手绘动效', type: '短视频', desc: '用手绘动效叠加实景影像，强化生活场景记忆点。', thumb: 'assets/site/case-zhongtian-motion.png', videoUrl: '', link_mini: '', link_other: '', mini_qrcode: '' },
             { title: '中天·珺楠府交付', type: '短视频', desc: '围绕交付节点建立品牌口碑与业主情绪表达。', thumb: 'assets/site/case-junnan-delivery.png', videoUrl: 'assets/site/video-junnan-delivery.mp4', link_mini: '', link_other: '', mini_qrcode: '' },
@@ -6356,9 +6567,9 @@
         };
 
         var H5_LINK_STATUS = {
-            '29': '普通浏览器、移动 UA、微信 UA 均验证为连接关闭；保留原链接用于微信内或客户环境复核。',
-            '39': '普通浏览器、移动 UA、微信 UA 均验证为连接关闭；保留原链接用于微信内或客户环境复核。',
-            '40': '普通浏览器、移动 UA、微信 UA 均验证为连接关闭；保留原链接用于微信内或客户环境复核。'
+            '29': '可先浏览项目截图了解视觉效果，手机扫码可尝试打开原 H5 页面。',
+            '39': '可先浏览项目截图了解视觉效果，手机扫码可尝试打开原 H5 页面。',
+            '40': '可先浏览项目截图了解视觉效果，手机扫码可尝试打开原 H5 页面。'
         };
 
         var H5_SOURCE_ORIENTATIONS = {
@@ -6383,7 +6594,7 @@
         }
 
         function getH5LinkStatus(sourceId) {
-            return H5_LINK_STATUS[String(sourceId || '')] || '原 H5 链接保留为外部入口；如无法打开，请以官网内截图展示为准。';
+            return H5_LINK_STATUS[String(sourceId || '')] || '可先浏览截图了解视觉效果，也可打开手机框预览体验原 H5。';
         }
 
         function getH5Screenshots(sourceId, fallbackThumb) {
@@ -6401,7 +6612,7 @@
             return 'portrait';
         }
 
-        function buildH5PreviewUrl(data, thumb, orientation) {
+        function buildH5PreviewUrl(data, thumb, orientation, source) {
             var originalUrl = data && (data.link || data.link_other) ? (data.link || data.link_other) : '';
             var params = new URLSearchParams();
             if (originalUrl) params.set('url', originalUrl);
@@ -6410,6 +6621,7 @@
             if (data && data.source_id) params.set('source_id', data.source_id);
             if (thumb) params.set('shot', thumb);
             params.set('orientation', normalizeH5Orientation(orientation || '', data && data.source_id));
+            params.set('return', getReturnBackUrl(source));
             return '/h5-preview.html?' + params.toString();
         }
 
@@ -6432,6 +6644,36 @@
             return String(value || '').split(/[,，、\s]+/).map(function(tag) {
                 return tag.trim();
             }).filter(Boolean);
+        }
+
+        function canonicalWorkTag(tag) {
+            var value = String(tag || '').trim();
+            if (!value) return '';
+            if (/^h5$/i.test(value)) return 'H5';
+            return value;
+        }
+
+        function isDisplayNoisyTag(tag) {
+            var value = String(tag || '').trim().toLowerCase();
+            if (!value) return true;
+            return ['小程序端', '小程序码', '小程序案例'].indexOf(value) !== -1 || /^source_?id/i.test(value);
+        }
+
+        function addWorkTag(tags, tag) {
+            var value = canonicalWorkTag(tag);
+            if (!value || isDisplayNoisyTag(value)) return;
+            var key = value.toLowerCase();
+            var exists = tags.some(function(item) {
+                return String(item || '').toLowerCase() === key;
+            });
+            if (!exists) tags.push(value);
+        }
+
+        function cleanWorkDescription(value) {
+            return String(value || '')
+                .replace(/，?由小程序原案例库迁移。?/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
         }
 
         function getLegacyWorkCategory(type) {
@@ -6477,18 +6719,17 @@
             if (!w) return [];
             var tags = [];
             splitWorkTags(w.tags || '').forEach(function(tag) {
-                if (tags.indexOf(tag) === -1) tags.push(tag);
+                addWorkTag(tags, tag);
             });
             var label = String(w.raw_label || '').trim();
-            if (isH5Work(w)) tags.push('H5');
-            if (isMiniProgramWork(w)) tags.push('小程序');
             if (label) {
                 label.split(/[\\s,，、/]+/).forEach(function(tag) {
-                    tag = tag.trim();
-                    if (tag && tags.indexOf(tag) === -1) tags.push(tag);
+                    addWorkTag(tags, tag);
                 });
             }
-            if (w.type && w.type !== getWorkCategory(w) && tags.indexOf(w.type) === -1) tags.push(w.type);
+            if (w.type && w.type !== getWorkCategory(w)) addWorkTag(tags, w.type);
+            if (isH5Work(w)) addWorkTag(tags, 'H5');
+            if (isMiniProgramWork(w)) addWorkTag(tags, '小程序');
             return tags.slice(0, 3);
         }
 
@@ -6622,8 +6863,18 @@
                 }
                 groupMap[key].__group_items.push(w);
                 groupMap[key].__group_count = groupMap[key].__group_items.length;
+                if (isFeaturedWork(w)) {
+                    groupMap[key].featured_enabled = 1;
+                    var rank = getFeaturedRank(w);
+                    var currentRank = getFeaturedRank(groupMap[key]);
+                    if (rank && (!currentRank || rank < currentRank)) groupMap[key].featured_rank = rank;
+                }
+                groupMap[key].display_score = Math.max(Number(groupMap[key].display_score) || 0, getWorkAutoScore(w));
+                if (!groupMap[key].published_at || getWorkTime(w) > getWorkTime(groupMap[key])) {
+                    groupMap[key].published_at = w.published_at || groupMap[key].published_at || '';
+                }
             });
-            return grouped;
+            return sortDisplayWorks(grouped);
         }
 
         function getImageViewerItems(w) {
@@ -6678,10 +6929,94 @@
             return getWorkCategory(w);
         }
 
+        function isFeaturedWork(w) {
+            return Number(w && w.featured_enabled) === 1;
+        }
+
+        function getFeaturedRank(w) {
+            var rank = Number(w && w.featured_rank) || 0;
+            return rank >= 1 && rank <= 6 ? rank : 0;
+        }
+
+        function getWorkTime(w) {
+            var raw = (w && (w.published_at || w.updated_at || w.created_at)) || '';
+            var time = Date.parse(raw);
+            return Number.isFinite(time) ? time : 0;
+        }
+
+        function getWorkAutoScore(w) {
+            var score = Number(w && w.display_score) || Number(w && w.sort_order) || 0;
+            if (isH5Work(w)) score += 50000;
+            if (isMiniProgramWork(w)) score += 30000;
+            return score;
+        }
+
         function getWorkDisplayPriority(w) {
-            if (isH5Work(w)) return 50000 + (Number(w.sort_order) || 0);
-            if (isMiniProgramWork(w)) return 30000 + (Number(w.sort_order) || 0);
-            return Number(w.sort_order) || 0;
+            return getWorkAutoScore(w);
+        }
+
+        function compareDisplayWorks(a, b) {
+            var af = isFeaturedWork(a) ? 1 : 0;
+            var bf = isFeaturedWork(b) ? 1 : 0;
+            if (af !== bf) return bf - af;
+            var ar = af ? (getFeaturedRank(a) || 99) : 99;
+            var br = bf ? (getFeaturedRank(b) || 99) : 99;
+            if (ar !== br) return ar - br;
+            var scoreDiff = getWorkAutoScore(b) - getWorkAutoScore(a);
+            if (scoreDiff) return scoreDiff;
+            var timeDiff = getWorkTime(b) - getWorkTime(a);
+            if (timeDiff) return timeDiff;
+            return String(a && a.title || '').localeCompare(String(b && b.title || ''), 'zh-Hans-CN');
+        }
+
+        function sortDisplayWorks(items) {
+            return (items || []).slice().sort(compareDisplayWorks);
+        }
+
+        function buildAllCategoryFeaturedWorks(items) {
+            var displayItems = buildDisplayWorks(items);
+            var byCategory = {};
+            var ordered = [];
+            var seen = {};
+            function keyOf(w) {
+                return w.__group_key || w.id || [w.source_table, w.source_id, w.title].join('|');
+            }
+            function pushUnique(w) {
+                if (!w) return;
+                var key = keyOf(w);
+                if (seen[key]) return;
+                seen[key] = true;
+                ordered.push(w);
+            }
+            WORKS_CATEGORIES.forEach(function(cat) {
+                if (cat === '全部') return;
+                byCategory[cat] = [];
+            });
+            displayItems.forEach(function(w) {
+                var cat = getWorkCategory(w);
+                if (byCategory[cat]) {
+                    byCategory[cat].push(w);
+                }
+            });
+
+            // The "全部" tab should read as a cross-category showcase, not as
+            // whichever single category happens to have the highest scores.
+            var maxLen = Math.max.apply(null, Object.keys(byCategory).map(function(cat) {
+                return byCategory[cat].length;
+            }).concat([0]));
+            for (var index = 0; index < maxLen; index++) {
+                WORKS_CATEGORIES.forEach(function(cat) {
+                    if (cat === '全部') return;
+                    pushUnique((byCategory[cat] || [])[index]);
+                });
+            }
+            displayItems.forEach(pushUnique);
+            return ordered;
+        }
+
+        function buildDisplayWorksForCategory(items, category) {
+            if (category === '全部') return buildAllCategoryFeaturedWorks(items);
+            return buildDisplayWorks(items);
         }
 
         function getSafeWorkUrl(value) {
@@ -6692,8 +7027,91 @@
             return '';
         }
 
+        var CASE_RETURN_KEY = 'gshot.caseReturn';
+        var CASE_RETURN_SECTIONS = ['about', 'system', 'works', 'interactive', 'growth', 'brands', 'projects', 'team', 'coop', 'belief', 'cta'];
+
+        function isArticleWork(w) {
+            return !!(w && (w.source_table === 'de_article' || getWorkCategory(w) === '内容推文' || hasWorkTag(w, '公众号运营')));
+        }
+
+        function isInternalCasePage(url) {
+            return /(^|\/)(mini-program-demo|h5-preview)\.html/i.test(String(url || ''));
+        }
+
+        function normalizeCaseReturnHash(value) {
+            var hash = String(value || '').replace(/^#/, '');
+            return CASE_RETURN_SECTIONS.indexOf(hash) !== -1 ? hash : 'works';
+        }
+
+        function getCaseReturnSectionHash(source) {
+            var drawer = document.getElementById('works-drawer');
+            if (drawer && drawer.classList.contains('active')) return 'works';
+            if (source && source.closest) {
+                var sourceSection = source.closest('section[id]');
+                if (sourceSection && CASE_RETURN_SECTIONS.indexOf(sourceSection.id) !== -1) {
+                    return sourceSection.id;
+                }
+            }
+            var probeY = Math.max(0, (window.scrollY || document.documentElement.scrollTop || 0) + Math.min(220, window.innerHeight * 0.25));
+            var active = '';
+            CASE_RETURN_SECTIONS.forEach(function(id) {
+                var section = document.getElementById(id);
+                if (section && section.offsetTop <= probeY) active = id;
+            });
+            if (active) return active;
+            return normalizeCaseReturnHash(location.hash);
+        }
+
+        function getCurrentCaseReturnState(source) {
+            var drawer = document.getElementById('works-drawer');
+            var drawerBody = document.querySelector('.works-drawer .drawer-body');
+            return {
+                y: Math.max(0, Math.round(window.scrollY || document.documentElement.scrollTop || 0)),
+                sectionHash: getCaseReturnSectionHash(source),
+                mainCategory: mainCurrentCategory || '全部',
+                drawerOpen: !!(drawer && drawer.classList.contains('active')),
+                drawerCategory: worksCurrentCategory || '全部',
+                drawerScroll: drawerBody ? Math.max(0, Math.round(drawerBody.scrollTop || 0)) : 0,
+                sourceTable: source && source.getAttribute ? source.getAttribute('data-source-table') || '' : '',
+                sourceId: source && source.getAttribute ? source.getAttribute('data-source-id') || '' : ''
+            };
+        }
+
+        function getReturnBackUrl(source) {
+            var state = getCurrentCaseReturnState(source);
+            var url = new URL(location.href);
+            url.searchParams.set('caseReturn', '1');
+            url.searchParams.set('caseY', String(state.y));
+            url.searchParams.set('caseCat', state.mainCategory);
+            url.searchParams.set('caseDrawer', state.drawerOpen ? '1' : '0');
+            url.searchParams.set('caseDrawerCat', state.drawerCategory);
+            url.searchParams.set('caseDrawerScroll', String(state.drawerScroll));
+            url.hash = normalizeCaseReturnHash(state.sectionHash);
+            return url.pathname + url.search + url.hash;
+        }
+
+        function appendCaseReturnParam(target, source) {
+            if (!target || !isInternalCasePage(target)) return target;
+            var url = new URL(target, location.href);
+            url.searchParams.set('return', getReturnBackUrl(source));
+            return url.pathname + url.search + url.hash;
+        }
+
+        function rememberCaseReturn(source) {
+            try {
+                sessionStorage.setItem(CASE_RETURN_KEY, JSON.stringify(getCurrentCaseReturnState(source)));
+            } catch (e) {}
+        }
+
+        function prepareCaseHref(source, target) {
+            rememberCaseReturn(source);
+            return appendCaseReturnParam(target, source);
+        }
+
         function getWorkDirectTarget(w) {
             if (isH5Work(w)) return getH5PreviewTarget(w);
+            if (isArticleWork(w)) return '';
+            if (getPrimaryWorkVideo(w)) return '';
             if (isDesignImageWork(w)) return '';
             return getSafeWorkUrl(w && (w.link_other || w.link_mini || w.videoUrl || w.thumb));
         }
@@ -6723,7 +7141,7 @@
                     var localH5Thumb = rawType === '1' ? getLocalH5Thumb(sourceTable, sourceId) : '';
                     return {
                         id: w.id || '',
-                        title: w.title, type: w.type, tags: w.tags || '', desc: w.description || '',
+                        title: w.title, type: w.type, tags: w.tags || '', desc: cleanWorkDescription(w.description || ''),
                         thumb: localH5Thumb || w.thumb_url || (firstImage ? firstImage.url : ''), videoUrl: w.video_url || (firstVideo ? firstVideo.url : ''),
                         media_items: mediaItems,
                         link_xhs: w.link_xhs || '', link_douyin: w.link_douyin || '',
@@ -6738,10 +7156,16 @@
                         raw_h5_url: meta.raw_h5_url || '',
                         h5_orientation: normalizeH5Orientation(w.h5_orientation || meta.h5_orientation || '', sourceId),
                         sort_order: Number(w.sort_order) || 0,
+                        featured_enabled: Number(w.featured_enabled) === 1 ? 1 : 0,
+                        featured_rank: Number(w.featured_rank) || 0,
+                        display_score: Number(w.display_score) || 0,
+                        published_at: w.published_at || '',
+                        created_at: w.created_at || '',
+                        updated_at: w.updated_at || '',
                         case_kind: (sourceTable === 'de_program' && rawType === '1') ? 'h5' : ((sourceTable === 'de_program' && rawType === '2') ? 'mini' : '')
                     };
                 }).sort(function(a, b) {
-                    return getWorkDisplayPriority(b) - getWorkDisplayPriority(a);
+                    return compareDisplayWorks(a, b);
                 });
                 WORKS_CATEGORIES = WORKS_FALLBACK_CATEGORIES.slice();
                 worksApiLoaded = true;
@@ -6752,6 +7176,50 @@
                 worksApiLoaded = true;
                 return false;
             }
+	        }
+
+        async function restoreCaseReturnPosition() {
+            var params = new URLSearchParams(location.search);
+            if (params.get('caseReturn') !== '1') return;
+            var raw = '';
+            try {
+                raw = sessionStorage.getItem(CASE_RETURN_KEY) || '';
+            } catch (e) {}
+            var state = {};
+            try {
+                state = JSON.parse(raw);
+            } catch (e) {
+                state = {};
+            }
+            if (!raw) {
+                state = {
+                    y: Number(params.get('caseY')) || 0,
+                    sectionHash: normalizeCaseReturnHash(location.hash),
+                    mainCategory: params.get('caseCat') || '全部',
+                    drawerOpen: params.get('caseDrawer') === '1',
+                    drawerCategory: params.get('caseDrawerCat') || '全部',
+                    drawerScroll: Number(params.get('caseDrawerScroll')) || 0
+                };
+            }
+            if (state.mainCategory && WORKS_CATEGORIES.indexOf(state.mainCategory) !== -1) {
+                mainCurrentCategory = state.mainCategory;
+                renderMainTags();
+                renderMainGrid();
+            }
+            if (state.drawerOpen) {
+                await openWorksDrawer(state.drawerCategory || '全部');
+                window.setTimeout(function() {
+                    var drawerBody = document.querySelector('.works-drawer .drawer-body');
+                    if (drawerBody) drawerBody.scrollTop = Number(state.drawerScroll) || 0;
+                }, 120);
+            } else {
+                window.setTimeout(function() {
+                    window.scrollTo(0, Number(state.y) || 0);
+                }, 80);
+            }
+            try {
+                sessionStorage.removeItem(CASE_RETURN_KEY);
+            } catch (e) {}
         }
 
         function getWorksFiltered() {
@@ -6787,7 +7255,7 @@
             var loadMoreBtn = document.getElementById('drawer-load-more');
             if (!grid) return;
 
-            var displayItems = buildDisplayWorks(worksFiltered);
+            var displayItems = buildDisplayWorksForCategory(worksFiltered, worksCurrentCategory);
             var start = worksCurrentPage * WORKS_PAGE_SIZE;
             var end = start + WORKS_PAGE_SIZE;
 
@@ -6820,7 +7288,7 @@
                     : '';
                 var target = getWorkDirectTarget(w);
                 var cardTag = target ? 'a' : 'div';
-                var hrefAttr = target ? ' href="' + escapeAttr(target) + '"' : '';
+                var hrefAttr = target ? ' href="' + escapeAttr(target) + '" data-target="' + escapeAttr(target) + '"' : '';
                 html +=
                     '<' + cardTag + hrefAttr + ' class="' + cardClass + '" data-type="' + escapeAttr(w.type || '') + '" data-image-viewer="' + (isImageViewer ? '1' : '0') + '" data-group-key="' + escapeAttr(w.__group_key || getDesignGroupKey(w)) + '" data-video="' + escapeAttr(getPrimaryWorkVideo(w) || '') + '" data-video-items="' + escapeAttr(JSON.stringify(videoItems)) + '" data-title="' + escapeAttr(w.title || '') + '" data-desc="' + escapeAttr(w.desc || '') + '" data-thumb="' + escapeAttr(w.thumb || '') + '" data-link="' + escapeAttr(w.link_other || '') + '" data-link-name="' + escapeAttr(w.link_name || '') + '" data-qrcode="' + escapeAttr(w.mini_qrcode || '') + '" data-project="' + escapeAttr(w.project_name || '') + '" data-case-kind="' + escapeAttr(isH5 ? 'h5' : (w.case_kind || '')) + '" data-source-table="' + escapeAttr(w.source_table || '') + '" data-source-id="' + escapeAttr(w.source_id || '') + '" data-raw-label="' + escapeAttr(w.raw_label || '') + '" data-h5-orientation="' + escapeAttr(w.h5_orientation || '') + '">' +
                         '<div class="drawer-card-img">' + thumbImg +
@@ -6857,7 +7325,6 @@
                 }
                 // 卡片主体统一打开详情；播放按钮仍只负责播放视频。
                 card.addEventListener('click', function() {
-                    if (card.getAttribute('data-case-kind') === 'h5' && card.getAttribute('href')) return;
                     var title = card.getAttribute('data-title');
                     var desc = card.getAttribute('data-desc');
                     var thumb = card.getAttribute('data-thumb');
@@ -6879,7 +7346,15 @@
                         });
                         return;
                     }
-                    if (!openDirectWorkTarget({ title: title, link: link, video: video, thumb: thumb, qrcode: qrcode, case_kind: card.getAttribute('data-case-kind') || '' })) {
+                    if (video) {
+                        openVideoModal(video, parseWorkMediaItems(card.getAttribute('data-video-items') || '[]'));
+                        return;
+                    }
+                    if (card.getAttribute('href')) {
+                        card.setAttribute('href', prepareCaseHref(card, card.getAttribute('data-target') || card.getAttribute('href')));
+                        return;
+                    }
+                    if (!openDirectWorkTarget({ title: title, link: link, thumb: thumb, qrcode: qrcode, case_kind: card.getAttribute('data-case-kind') || '' }, card)) {
                         openArticleModal({
                             title: title,
                             desc: desc,
@@ -6904,7 +7379,7 @@
         }
 
         function hasMoreDrawerWorks() {
-            return (worksCurrentPage + 1) * WORKS_PAGE_SIZE < buildDisplayWorks(worksFiltered).length;
+            return (worksCurrentPage + 1) * WORKS_PAGE_SIZE < buildDisplayWorksForCategory(worksFiltered, worksCurrentCategory).length;
         }
 
         function loadNextDrawerWorks() {
@@ -6940,11 +7415,11 @@
             document.body.style.overflow = '';
         }
 
-        function openDirectWorkTarget(data) {
+        function openDirectWorkTarget(data, source) {
             if (data && data.case_kind === 'h5') return false;
-            var target = getSafeWorkUrl(data.link || data.video || data.thumb || '');
+            var target = getSafeWorkUrl(data.link || data.thumb || '');
             if (target) {
-                window.location.href = target;
+                window.location.href = prepareCaseHref(source, target);
                 return true;
             }
             if (data.qrcode) {
@@ -6955,6 +7430,25 @@
         }
 
         // ===== 视频大屏弹窗 =====
+        function videoMimeTypeForUrl(url) {
+            var clean = String(url || '').split('?')[0].toLowerCase();
+            if (/\.(mp4|m4v|mov)$/.test(clean)) return 'video/mp4';
+            if (/\.webm$/.test(clean)) return 'video/webm';
+            if (/\.m3u8$/.test(clean)) return 'application/vnd.apple.mpegurl';
+            return '';
+        }
+
+        function setVideoPlayerSource(player, url) {
+            if (!player || !url) return;
+            var type = videoMimeTypeForUrl(url);
+            var content = player.closest ? player.closest('.video-modal-content') : null;
+            if (content) content.classList.remove('is-portrait-video');
+            player.pause();
+            player.removeAttribute('src');
+            player.innerHTML = '<source src="' + escapeAttr(url) + '"' + (type ? ' type="' + escapeAttr(type) + '"' : '') + '>';
+            player.load();
+        }
+
         function renderVideoSeriesStrip(items, activeUrl) {
             var strip = document.getElementById('video-series-strip');
             if (!strip) return;
@@ -6974,8 +7468,10 @@
                     var nextUrl = this.getAttribute('data-url') || '';
                     if (!nextUrl) return;
                     var player = document.getElementById('video-modal-player');
+                    var originalLink = document.getElementById('video-original-link');
                     if (!player) return;
-                    player.src = nextUrl;
+                    setVideoPlayerSource(player, nextUrl);
+                    if (originalLink) originalLink.href = nextUrl;
                     player.play().catch(function() {});
                     renderVideoSeriesStrip(items, nextUrl);
                 });
@@ -6985,12 +7481,21 @@
         function openVideoModal(url, items) {
             var modal = document.getElementById('video-modal');
             var player = document.getElementById('video-modal-player');
+            var originalLink = document.getElementById('video-original-link');
             if (!modal || !player) return;
             var series = Array.isArray(items) ? items.filter(function(item) { return item && item.url; }) : [];
             if (!series.length && url) series = [{ type: 'video', url: url, title: '视频', caption: '' }];
             if (!series.length) return;
             var activeUrl = url || series[0].url;
-            player.src = activeUrl;
+            player.onloadedmetadata = function() {
+                var content = player.closest ? player.closest('.video-modal-content') : null;
+                if (content) content.classList.toggle('is-portrait-video', player.videoHeight > player.videoWidth);
+            };
+            setVideoPlayerSource(player, activeUrl);
+            if (originalLink) {
+                originalLink.href = activeUrl;
+                originalLink.style.display = activeUrl ? 'inline-flex' : 'none';
+            }
             renderVideoSeriesStrip(series, activeUrl);
             modal.classList.add('active');
             player.play().catch(function() {});
@@ -6999,10 +7504,19 @@
         function closeVideoModal() {
             var modal = document.getElementById('video-modal');
             var player = document.getElementById('video-modal-player');
+            var originalLink = document.getElementById('video-original-link');
             if (modal) modal.classList.remove('active');
             if (player) {
                 player.pause();
-                player.src = '';
+                player.onloadedmetadata = null;
+                player.removeAttribute('src');
+                player.innerHTML = '';
+                var content = player.closest ? player.closest('.video-modal-content') : null;
+                if (content) content.classList.remove('is-portrait-video');
+            }
+            if (originalLink) {
+                originalLink.href = '#';
+                originalLink.style.display = 'none';
             }
             renderVideoSeriesStrip([], '');
         }
@@ -7262,9 +7776,9 @@
             if (data.case_kind === 'h5') {
                 if (content) content.classList.add('is-h5-case');
                 var h5OriginalUrl = getSafeWorkUrl(data.link || '');
-                var h5Project = data.project_name || '原小程序 H5 案例';
+                var h5Project = data.project_name || 'H5 互动案例';
                 var h5Label = data.raw_label || 'H5';
-                var h5Desc = data.desc || '该案例来自原公司展示小程序的「程序 / H5」分类。官网内优先使用原 H5 封面作为展示素材，并保留原链接用于微信内复核。';
+                var h5Desc = data.desc || '以 H5 互动页面承接项目内容表达，适合在手机端快速浏览与传播。';
                 var h5Status = getH5LinkStatus(data.source_id);
                 var h5Shots = getH5Screenshots(data.source_id, data.thumb || '');
                 var h5Thumb = h5Shots.length ? h5Shots[0].src : (data.thumb || '');
@@ -7273,7 +7787,7 @@
                 var h5OrientationLabel = h5Orientation === 'landscape' ? '横版' : '竖版';
                 var h5PreviewUrl = h5OriginalUrl ? buildH5PreviewUrl(data, h5Thumb, h5Orientation) : '';
                 var h5LinkHtml = h5OriginalUrl
-                    ? '<a class="article-modal-link h5-link-caution" href="' + escapeAttr(h5PreviewUrl) + '" target="_blank" rel="noopener noreferrer" data-original-link="' + escapeAttr(h5OriginalUrl) + '"><i class="ri-smartphone-line"></i> 手机框预览 H5</a>' +
+                    ? '<a class="article-modal-link h5-link-caution" href="' + escapeAttr(h5PreviewUrl) + '" target="_blank" rel="noopener noreferrer" data-original-link="' + escapeAttr(h5OriginalUrl) + '" onclick="rememberCaseReturn(this)"><i class="ri-smartphone-line"></i> 手机框预览 H5</a>' +
                         '<button class="article-modal-link h5-copy-link" type="button" data-link="' + escapeAttr(h5OriginalUrl) + '" onclick="copyH5OriginalLink(this)"><i class="ri-file-copy-line"></i> 复制原链接</button>'
                     : '<span class="h5-link-status h5-link-disabled"><i class="ri-link-unlink-m"></i> 暂无原 H5 链接</span>';
                 var h5CoverHtml = h5Thumb
@@ -7298,17 +7812,16 @@
                             h5ShotThumbs +
                         '</div>' +
                         '<div class="h5-case-info">' +
-                            '<div class="h5-case-kicker">Original Mini Program H5 Source</div>' +
+                            '<div class="h5-case-kicker">H5 INTERACTIVE CASE</div>' +
                             '<h2 class="h5-case-title">' + escapeHtml(data.title || '') + '</h2>' +
                             '<div class="h5-case-meta">' +
                                 '<span>' + escapeHtml(h5Project) + '</span>' +
                                 '<span>' + escapeHtml(h5Label) + '</span>' +
                                 '<span>' + escapeHtml(h5OrientationLabel) + '</span>' +
-                                (data.source_id ? '<span>source_id=' + escapeHtml(data.source_id) + '</span>' : '') +
                             '</div>' +
                             '<p class="h5-case-desc">' + escapeHtml(h5Desc) + '</p>' +
                             '<div class="h5-case-actions">' + h5LinkHtml + '</div>' +
-                            '<p class="h5-case-note">' + escapeHtml(h5Status) + ' 官网卡片点击不直接跳外链，避免用户落到错误页；后续如拿到可用 H5 包或真实首屏截图，可直接替换当前截图位。</p>' +
+                            '<p class="h5-case-note">' + escapeHtml(h5Status) + '</p>' +
                         '</div>' +
                     '</div>' +
                     '<button class="article-modal-close" onclick="closeArticleModal()"><i class="ri-close-line"></i></button>';
@@ -7446,7 +7959,7 @@
                 ? WORKS_DATA
                 : WORKS_DATA.filter(function(w) { return getWorkCategory(w) === mainCurrentCategory; });
 
-            var displayItems = buildDisplayWorks(items);
+            var displayItems = buildDisplayWorksForCategory(items, mainCurrentCategory);
             var previewItems = displayItems.slice(0, MAIN_PREVIEW_SIZE);
             var hasMore = displayItems.length > MAIN_PREVIEW_SIZE;
 
@@ -7465,7 +7978,7 @@
                 var playBtnHtml = (isVideo && !isMini) ? '<div class="play-btn-overlay"><i class="ri-play-fill"></i></div>' : '';
                 var target = getWorkDirectTarget(w);
                 var cardTag = target ? 'a' : 'div';
-                var hrefAttr = target ? ' href="' + escapeAttr(target) + '"' : '';
+                var hrefAttr = target ? ' href="' + escapeAttr(target) + '" data-target="' + escapeAttr(target) + '"' : '';
                 return '<' + cardTag + hrefAttr + ' class="' + cardClass + '" data-type="' + escapeAttr(w.type) + '" data-image-viewer="' + (isImageViewer ? '1' : '0') + '" data-group-key="' + escapeAttr(w.__group_key || getDesignGroupKey(w)) + '" data-title="' + escapeAttr(w.title) + '" data-desc="' + escapeAttr(w.desc || '') + '" data-project="' + escapeAttr(w.project_name || '') + '" data-case-kind="' + escapeAttr(isH5 ? 'h5' : (w.case_kind || '')) + '" data-source-table="' + escapeAttr(w.source_table || '') + '" data-source-id="' + escapeAttr(w.source_id || '') + '" data-raw-label="' + escapeAttr(w.raw_label || '') + '" data-h5-orientation="' + escapeAttr(w.h5_orientation || '') + '"' + videoAttr + thumbAttr + linkAttr + linkNameAttr + qrcodeAttr + '>' +
                     '<div class="work-img-wrap">' +
                         (w.thumb ? '<img src="' + escapeAttr(w.thumb) + '" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\'">' : '') +
@@ -7500,7 +8013,6 @@
             // 绑定小程序卡片点击 → 显示太阳码
             grid.querySelectorAll('.work-card').forEach(function(card) {
                 card.addEventListener('click', function() {
-                    if (card.getAttribute('data-case-kind') === 'h5' && card.getAttribute('href')) return;
                     var title = card.querySelector('.work-title')?.textContent || '';
                     var desc = card.getAttribute('data-desc') || '';
                     var thumb = card.getAttribute('data-thumb') || '';
@@ -7522,7 +8034,15 @@
                         });
                         return;
                     }
-                    if (!openDirectWorkTarget({ title: title, link: link, video: video, thumb: thumb, qrcode: qrcode, case_kind: card.getAttribute('data-case-kind') || '' })) {
+                    if (card.getAttribute('href')) {
+                        card.setAttribute('href', prepareCaseHref(card, card.getAttribute('data-target') || card.getAttribute('href')));
+                        return;
+                    }
+                    if (video) {
+                        openVideoModal(video, parseWorkMediaItems(card.getAttribute('data-video-items') || '[]'));
+                        return;
+                    }
+                    if (!openDirectWorkTarget({ title: title, link: link, thumb: thumb, qrcode: qrcode, case_kind: card.getAttribute('data-case-kind') || '' }, card)) {
                         openArticleModal({
                             title: title,
                             desc: desc,
@@ -7619,6 +8139,7 @@
                     // API 不可用时静默使用演示数据
                 }
             }
+            await restoreCaseReturnPosition();
         }
 
         // DOM 加载完成后初始化主页
@@ -7634,75 +8155,108 @@
             var list = document.getElementById('interactive-list');
             if (!list) return;
             var items = list.querySelectorAll('.interactive-item');
-            var h5Works = WORKS_DATA.filter(function(w) {
-                return isH5Work(w) && (w.link_other || w.thumb);
+            var shangpinWork = WORKS_DATA.find(function(w) {
+                return w.source_table === 'de_program' && String(w.source_id) === '33';
             });
-            var miniWorks = WORKS_DATA.filter(function(w) {
-                return isMiniProgramWork(w) && (w.link_mini || w.link_other || w.mini_qrcode);
-            });
-            var crmWorks = WORKS_DATA.filter(function(w) {
-                return hasWorkTag(w, 'CRM') && (w.link_other || w.link_mini);
-            });
-            var geoWorks = WORKS_DATA.filter(function(w) {
-                return hasWorkTag(w, 'AI搜索GEO') && (w.link_other || w.link_mini);
-            });
-            var appointmentWorks = WORKS_DATA.filter(function(w) {
-                return hasWorkTag(w, 'H5预约') && (w.link_other || w.link_mini);
-            });
+            var h5FissionUrl = 'https://h5.g-shot.cn/html/q97b032d43d8dc95c02/';
+            var salesOfficeUrl = 'https://h5.g-shot.cn/html/9a85a9c3a98b54ce/';
+            var appointmentUrl = 'https://h5.g-shot.cn/html/cba6fb9838b23b8e02/';
+            function buildGongfuMiniUrl(source) {
+                return '/mini-program-demo.html?source_appid=wx1833c91e8b9583b4&title=' + encodeURIComponent('共富小程序') + '&project=' + encodeURIComponent('共富小程序') + '&return=' + encodeURIComponent(getReturnBackUrl(source));
+            }
 
-            var linkMap = {
-                0: h5Works[0] ? (h5Works[0].link_mini || h5Works[0].link_other) : '',
-                1: miniWorks[0] ? (miniWorks[0].link_mini || miniWorks[0].link_other) : '',
-                2: crmWorks[0] ? (crmWorks[0].link_other || '') : '',
-                3: geoWorks[0] ? (geoWorks[0].link_other || '') : '',
-                4: appointmentWorks[0] ? (appointmentWorks[0].link_other || appointmentWorks[0].link_mini) : ''
-            };
-            var qrcodeMap = {
-                1: miniWorks[0] ? miniWorks[0].mini_qrcode : ''
-            };
+            function buildShangpinMiniUrl(source) {
+                if (shangpinWork && shangpinWork.link_other) {
+                    return appendCaseReturnParam(shangpinWork.link_other + (shangpinWork.link_other.indexOf('?') === -1 ? '?' : '&') + 'path=' + encodeURIComponent('pages/h5/h5'), source);
+                }
+                return '/mini-program-demo.html?source_table=de_program&source_id=33&path=' + encodeURIComponent('pages/h5/h5') + '&return=' + encodeURIComponent(getReturnBackUrl(source));
+            }
+
+            var slots = [
+                {
+                    type: 'H5互动',
+                    title: '全民裂变 H5',
+                    desc: '面向社交分享与用户裂变传播的 H5 互动案例。',
+                    thumb: 'assets/site/interactive/h5-fission-preview.jpg',
+                    buildLink: function(source) {
+                        return buildH5PreviewUrl({ title: '全民裂变 H5', project_name: '全民裂变', link_other: h5FissionUrl }, '', 'portrait', source);
+                    }
+                },
+                {
+                    type: '线上售楼处',
+                    title: '线上售楼处',
+                    desc: '集看房、咨询、活动于一体的线上售楼体验入口。',
+                    thumb: 'assets/site/interactive/h5-sales-office-preview.jpg',
+                    buildLink: function(source) {
+                        return buildH5PreviewUrl({ title: '线上售楼处', project_name: '线上售楼处', link_other: salesOfficeUrl }, '', 'portrait', source);
+                    }
+                },
+                {
+                    type: '小程序',
+                    title: shangpinWork ? shangpinWork.title : '滨江建行上品全民营销',
+                    desc: '全民营销系统小程序，承接客户推荐、活动报名与积分礼遇。',
+                    thumb: 'assets/site/interactive/mini-shangpin-preview.jpg',
+                    buildLink: buildShangpinMiniUrl
+                },
+                {
+                    type: 'AI智能问答',
+                    title: '共富小程序',
+                    desc: '以共富小程序源码作为 AI 智能问答与服务入口案例预览。',
+                    thumb: 'assets/site/interactive/mini-gongfu-preview.jpg',
+                    buildLink: buildGongfuMiniUrl
+                },
+                {
+                    type: 'H5预约',
+                    title: '来访登记预约系统',
+                    desc: '客户自助预约到访时段，访客信息在线登记与管理。',
+                    thumb: 'assets/site/interactive/h5-appointment-preview.jpg',
+                    buildLink: function(source) {
+                        return buildH5PreviewUrl({ title: '来访登记预约系统', project_name: '来访登记', link_other: appointmentUrl }, '', 'portrait', source);
+                    }
+                }
+            ];
 
             items.forEach(function(item, i) {
-                var link = linkMap[i];
-                var qrcode = qrcodeMap[i];
-                if (i === 0 && h5Works[0]) {
-                    var h5 = h5Works[0];
-                    var h5Title = item.querySelector('.interactive-title');
-                    var h5Desc = item.querySelector('.interactive-desc');
-                    var h5Mockup = item.querySelector('.mockup');
-                    if (h5Title) h5Title.innerHTML = escapeHtml(h5.title) + ' <i class="ri-smartphone-line" style="font-size:14px;opacity:0.55;margin-left:4px;vertical-align:middle;"></i>';
-                    if (h5Desc) h5Desc.textContent = h5.project_name ? h5.project_name + ' H5 案例静态预览与外链入口。' : '原公司展示小程序 H5 案例静态预览与外链入口。';
-                    if (h5Mockup && h5.thumb) {
-                        h5Mockup.style.backgroundImage = 'linear-gradient(180deg, rgba(0,0,0,0.05), rgba(0,0,0,0.45)), url("' + h5.thumb + '")';
-                        h5Mockup.style.backgroundSize = 'cover';
-                        h5Mockup.style.backgroundPosition = 'center';
-                    }
+                var slot = slots[i];
+                if (!slot) return;
+                var typeEl = item.querySelector('.interactive-type');
+                var titleEl = item.querySelector('.interactive-title');
+                var descEl = item.querySelector('.interactive-desc');
+                var mockupEl = item.querySelector('.mockup');
+                if (typeEl) typeEl.textContent = slot.type;
+                if (titleEl) {
+                    var titleIcon = slot.videoUrl ? 'ri-play-circle-line' : 'ri-external-link-line';
+                    titleEl.innerHTML = escapeHtml(slot.title) + ' <i class="' + titleIcon + '" style="font-size:14px;opacity:0.5;margin-left:4px;vertical-align:middle;"></i>';
+                }
+                if (descEl) descEl.textContent = slot.desc;
+                if (mockupEl && slot.thumb) {
+                    mockupEl.style.backgroundImage = 'url("' + slot.thumb + '")';
+                    mockupEl.classList.add('has-thumb');
+                } else if (mockupEl) {
+                    mockupEl.style.backgroundImage = '';
+                    mockupEl.classList.remove('has-thumb');
+                }
+                if (slot.videoUrl) {
+                    item.setAttribute('data-video', slot.videoUrl);
+                    item.removeAttribute('data-link');
                     item.onclick = function() {
-                        openArticleModal({
-                            title: h5.title,
-                            desc: h5.desc,
-                            thumb: h5.thumb,
-                            link: h5.link_other,
-                            link_name: h5.link_name || '打开原 H5',
-                            project_name: h5.project_name,
-                            case_kind: 'h5',
-                            source_table: h5.source_table,
-                            source_id: h5.source_id,
-                            raw_label: h5.raw_label,
-                            h5_orientation: h5.h5_orientation || ''
-                        });
+                        openVideoModal(slot.videoUrl, [{ type: 'video', url: slot.videoUrl, title: slot.title, caption: slot.desc }]);
                     };
-                } else if (qrcode) {
-                    item.onclick = function() {
-                        openQRCodeModal(miniWorks[0].title, qrcode);
-                    };
-                } else if (link) {
-                    link = getSafeWorkUrl(link);
+                    return;
+                }
+                if (!slot.buildLink) return;
+                item.setAttribute('data-link', slot.buildLink(item));
+                item.removeAttribute('data-video');
+                item.onclick = function() {
+                    var link = slot.buildLink(item);
                     if (!link) return;
                     item.setAttribute('data-link', link);
-                    item.onclick = function() {
+                    if (/^\/mini-program-demo\.html/.test(link)) {
+                        location.href = link;
+                    } else {
                         window.open(link, '_blank', 'noopener,noreferrer');
-                    };
-                }
+                    }
+                };
             });
         }
 

@@ -394,7 +394,7 @@ function renderBookingForm(showNotice){
   const isPeer = activeBookingType === 'peer';
   const titleImg = isPeer ? 'https://g-shot.oss-cn-hangzhou.aliyuncs.com/wanKeKunWu/6_2_03.png' : 'https://g-shot.oss-cn-hangzhou.aliyuncs.com/wanKeKunWu/6_1_03.png';
   const fields = isPeer ? [
-    ['公司部门','据象数字展示中心'],
+    ['公司部门','巨象数字展示中心'],
     ['来访者电话','138 0000 0000'],
     ['参观人数','3 人']
   ] : [

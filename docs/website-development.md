@@ -1,8 +1,8 @@
-# 据象官网开发文档
+﻿# 巨象官网开发文档
 
-更新日期：2026-06-12
+更新日期：2026-06-16
 
-本文档用于记录据象官网当前架构、开发约定、模块边界和后续渐进式更新方法。后续新增功能、视觉调整、后台能力、部署变更，都应优先补充本文档，再进入实现。
+本文档用于记录巨象官网当前架构、开发约定、模块边界和后续渐进式更新方法。后续新增功能、视觉调整、后台能力、部署变更，都应优先补充本文档，再进入实现。
 
 ## 1. 项目目标
 
@@ -10,11 +10,11 @@
 
 当前阶段的核心目标：
 
-- 保留 `index-original-style.html` 作为当前主视觉版本。
+- 正式入口使用 `index.html`；保留 `index-original-style.html` 作为旧版/开发参考备份。
 - 通过后台管理案例作品，避免每次更新都直接改静态 HTML。
 - 复用原小程序和 OSS 资产，减少重复上传和资产割裂。
 - 支持小程序、H5、推文、设计、视频等历史案例在官网统一展示。
-- 本地完成开发和验证，再部署到云服务器。
+- 本地完成开发和验证，再部署到阿里云 ECS，目标域名为 `www.g-shot.cn`。
 
 ## 2. 当前入口与运行方式
 
@@ -27,19 +27,12 @@ npm start
 
 本地访问地址：
 
-- 官网当前主入口：`http://127.0.0.1:3000/index-original-style.html`
+- 官网当前主入口：`http://127.0.0.1:3000/index.html`
 - 后台管理：`http://127.0.0.1:3000/admin/`
 - 作品 API：`http://127.0.0.1:3000/api/works`
 - 小程序案例预览：`http://127.0.0.1:3000/mini-program-demo.html?source_table=de_program&source_id=<id>`
 
-默认后台账号：
-
-```bash
-ADMIN_USER=admin
-ADMIN_PASS=gshot2026
-```
-
-生产环境必须通过环境变量覆盖默认账号密码：
+后台账号通过环境变量配置。本地可沿用开发默认值，生产环境必须覆盖：
 
 ```bash
 ADMIN_USER=your-user ADMIN_PASS=your-password PORT=3000 npm start
@@ -102,7 +95,7 @@ git status --short --branch
 
 ```powershell
 npm test
-node -e "const fs=require('fs'); const s=fs.readFileSync('index-original-style.html','utf8'); const m=s.match(/<script>([\s\S]*)<\/script>\s*<\/body>/); if(!m) throw new Error('inline script not found'); new Function(m[1]); console.log('index inline script syntax ok')"
+node -e "const fs=require('fs'); const s=fs.readFileSync('index.html','utf8'); const m=s.match(/<script>([\s\S]*)<\/script>\s*<\/body>/); if(!m) throw new Error('inline script not found'); new Function(m[1]); console.log('index inline script syntax ok')"
 ```
 
 集成合并建议统一进入 `codex/integration-website`：
@@ -126,8 +119,8 @@ npm test
 
 ```text
 D:\projects\index
-├─ index-original-style.html          当前官网主视觉版本
-├─ index.html                         另一版正式入口草案，当前不是主工作面
+├─ index.html                         当前官网正式入口
+├─ index-original-style.html          旧版/开发参考备份
 ├─ Untitled-1.html                    早期旧版备份
 ├─ mini-program-demo.html             小程序/H5 案例模拟预览页
 ├─ admin\
@@ -151,7 +144,7 @@ D:\projects\index
 当前主工作页面是：
 
 ```text
-index-original-style.html
+index.html
 ```
 
 现状：
@@ -365,10 +358,11 @@ npm test
 3. 本地浏览器人工检查主页面、后台、关键案例。
 4. 备份生产服务器现有代码、数据库、上传目录。
 5. 部署代码到服务器。
-6. 部署或保留 `admin/data/works.db`。
+6. 单独部署或保留运行时数据库 `admin/data/works.db`。该文件不提交到 Git，随部署包/服务器备份交付。
 7. 部署 `assets/site/` 和必要的 `admin/uploads/`。
 8. 配置生产环境 `ADMIN_USER`、`ADMIN_PASS`、`PORT`。
-9. 外网访问验证官网、后台、API、关键案例。
+9. 配置 Nginx、域名 `www.g-shot.cn` 和 HTTPS 证书。
+10. 外网访问验证官网、后台、API、关键案例。
 
 生产必须备份：
 
@@ -377,6 +371,12 @@ admin/data/works.db
 admin/uploads/
 assets/site/
 ```
+
+`admin/data/works.db` 是当前作品数据的权威运行时副本。代码仓库只保存 CMS 程序、静态页面和必要前端资产；部署时必须把 `works.db` 单独拷贝到服务器同一路径，并确保 Node.js 进程有读写权限。
+
+首次部署推荐使用当前本地 `admin/data/works.db`。部署后，生产服务器上的 `works.db` 应作为权威库；后续代码发布默认不要覆盖生产库，除非先备份并明确要替换。
+
+HTTPS 部署时必须检查 OSS / CDN 媒体 URL。官网如果通过 `https://www.g-shot.cn` 访问，而案例视频仍是 `http://` 地址，浏览器可能因为 mixed content 拦截播放。推荐上线前验证 OSS 的 HTTPS 视频地址是否可播放并支持 Range 请求；如不稳定，改用绑定 HTTPS 的 CDN 域名。
 
 生产不建议部署：
 
@@ -423,7 +423,7 @@ assets/site/
 
 近期优先级：
 
-1. 稳定 `index-original-style.html` 当前主视觉版本。
+1. 稳定 `index.html` 当前主视觉版本。
 2. 完善作品后台的真实运营能力。
 3. 修复开发类案例的小程序 demo 展示质量。
 4. 校对合作品牌/合作项目 Logo。
@@ -441,10 +441,10 @@ assets/site/
 
 ## 14. 2026-06-12 手机端官网界面优化记录
 
-目标：在不改变 `index-original-style.html` 黑红高对比、科技感、品牌化视觉方向的前提下，优先修复官网手机端正式展示体验。
+目标：在不改变 `index.html` 黑红高对比、科技感、品牌化视觉方向的前提下，优先修复官网手机端正式展示体验。
 
 涉及文件：
-- `index-original-style.html`
+- `index.html`
 - `docs/website-development.md`
 
 变更点：
@@ -531,7 +531,10 @@ npm test
 - 后台标签输入提供候选项按钮，候选标签来自常用运营标签和服务端 `commonTags`；点击候选项会自动加入或移除输入框标签。
 - 后台表单新增“系列稿件 / 系列视频”维护区，支持手动添加素材 URL、多文件上传追加、删除条目，并可把系列图片设为封面。
 - 后台列表会显示系列数量；没有单独封面但系列中有图片时，使用第一张系列图作为列表预览和“缺失封面”判断依据。
-- 前台 `index-original-style.html` 分类筛选继续只显示五大类；卡片标签优先读取 `tags`，并兼容 `raw_label`、H5、小程序自动标签。
+- 后台排序简化为“纳入精选 + 精选排位 + 展示日期 + 排序微调”：运营人员日常只需要判断是否精选，精选排位仅支持 1-6 位，数值权重不作为主要人工维护项。
+- `works` 表新增 `featured_enabled`、`featured_rank`、`published_at`、`display_score`；`display_score` 由后台程序按精选、排位、展示日期、素材完整度、链接完整度、项目名和描述自动计算，不接受前端直接写入。
+- 前台 `index.html` 分类筛选继续只显示五大类；卡片标签优先读取 `tags`，并兼容 `raw_label`、H5、小程序自动标签。
+- 前台分类页按精选优先、精选排位、自动分、日期排序；首页“全部”先从每个一级分类吸收靠前精选案例，再补齐其它精选和普通案例，避免单一类目占满首屏。
 - 前台主案例卡片和抽屉案例卡片的封面图左上角显示前 2 个标签，文字信息区继续显示标签 chips。
 - 前台设计/IP 类系列图片进入现有图片查看器；视频系列在视频弹窗底部显示分段切换按钮；卡片右下角显示 `N 张` 或 `N 段` 系列数量。
 - H5、小程序、设计组图逻辑不再依赖旧一级分类；CRM/GEO/H5预约入口改按标签识别。
@@ -544,3 +547,4 @@ npm test
 - `npm test` 覆盖新增/编辑案例时保存标签。
 - `npm test` 覆盖后台标签候选项存在，以及前台封面标签 chips 存在。
 - `npm test` 覆盖后台系列素材控件存在、创建案例保存 `media_items`，以及编辑案例时不丢失系列素材。
+

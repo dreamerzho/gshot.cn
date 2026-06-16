@@ -3,7 +3,7 @@ const cors = require('cors');
 const path = require('path');
 const initSqlJs = require('sql.js');
 const multer = require('multer');
-const { v4: uuidv4 } = require('uuid');
+const { randomUUID } = require('crypto');
 const fs = require('fs');
 const QRCode = require('qrcode');
 
@@ -13,8 +13,9 @@ const UPLOAD_DIR = path.join(__dirname, 'uploads');
 const DB_PATH = path.join(__dirname, 'data', 'works.db');
 const ADMIN_USER = process.env.ADMIN_USER || 'admin';
 const ADMIN_PASS = process.env.ADMIN_PASS || 'gshot2026';
+const VIDEO_HOST = 'http://g-shot.oss-cn-hangzhou.aliyuncs.com/';
 const WORK_TYPES = ['互动开发', '视觉设计', 'IP插画', '视频影像', '内容推文'];
-const DEFAULT_WORK_TYPE = WORK_TYPES[0];
+const DEFAULT_WORK_TYPE = '互动开发';
 const LEGACY_TYPE_TO_CATEGORY = new Map([
     ['H5互动', '互动开发'],
     ['H5预约', '互动开发'],
@@ -39,6 +40,18 @@ const LEGACY_TYPE_TO_CATEGORY = new Map([
     ['推文', '内容推文']
 ]);
 const COMMON_TAGS = ['小红书', '抖音', 'H5', 'H5互动', 'H5预约', '小程序', 'CRM', 'AI搜索GEO', '活动', '活动传播', '品牌战略', '公众号运营', 'IP打造', '手绘', '表情包'];
+const SOURCE_TABLE_CATEGORY = new Map([
+    ['de_program', '互动开发'],
+    ['de_video', '视频影像'],
+    ['de_ui', '视觉设计'],
+    ['de_painting', 'IP插画'],
+    ['de_article', '内容推文']
+]);
+const NOISY_TAGS = new Set([
+    '小程序端',
+    '小程序码',
+    '小程序案例'
+]);
 const IMAGE_UPLOAD_LIMIT = 10 * 1024 * 1024;
 const VIDEO_UPLOAD_LIMIT = 500 * 1024 * 1024;
 const IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
@@ -88,6 +101,10 @@ async function initDb() {
             source_table TEXT DEFAULT '',
             source_id    TEXT DEFAULT '',
             source_meta  TEXT DEFAULT '',
+            featured_enabled INTEGER DEFAULT 0,
+            featured_rank INTEGER DEFAULT 0,
+            published_at TEXT DEFAULT '',
+            display_score INTEGER DEFAULT 0,
             sort_order  INTEGER DEFAULT 0,
             enabled     INTEGER DEFAULT 1,
             created_at  TEXT DEFAULT (datetime('now')),
@@ -103,15 +120,23 @@ async function initDb() {
     try { db.run('ALTER TABLE works ADD COLUMN source_table TEXT DEFAULT \'\''); } catch(e) {}
     try { db.run('ALTER TABLE works ADD COLUMN source_id TEXT DEFAULT \'\''); } catch(e) {}
     try { db.run('ALTER TABLE works ADD COLUMN source_meta TEXT DEFAULT \'\''); } catch(e) {}
+    try { db.run('ALTER TABLE works ADD COLUMN featured_enabled INTEGER DEFAULT 0'); } catch(e) {}
+    try { db.run('ALTER TABLE works ADD COLUMN featured_rank INTEGER DEFAULT 0'); } catch(e) {}
+    try { db.run('ALTER TABLE works ADD COLUMN published_at TEXT DEFAULT \'\''); } catch(e) {}
+    try { db.run('ALTER TABLE works ADD COLUMN display_score INTEGER DEFAULT 0'); } catch(e) {}
     try {
         db.run("UPDATE works SET h5_orientation = 'landscape' WHERE source_table = 'de_program' AND source_id IN ('29', '40') AND (h5_orientation IS NULL OR h5_orientation = '')");
         db.run("UPDATE works SET h5_orientation = 'portrait' WHERE source_table = 'de_program' AND source_id = '39' AND (h5_orientation IS NULL OR h5_orientation = '')");
     } catch(e) {}
     normalizeExistingWorkTypes();
+    repairExistingVideoOssUrls();
+    refreshExistingDisplayScores();
     db.run('CREATE INDEX IF NOT EXISTS idx_works_type    ON works(type)');
     db.run('CREATE INDEX IF NOT EXISTS idx_works_tags    ON works(tags)');
     db.run('CREATE INDEX IF NOT EXISTS idx_works_enabled ON works(enabled)');
     db.run('CREATE INDEX IF NOT EXISTS idx_works_sort    ON works(sort_order DESC)');
+    db.run('CREATE INDEX IF NOT EXISTS idx_works_featured ON works(featured_enabled, featured_rank)');
+    db.run('CREATE INDEX IF NOT EXISTS idx_works_display_score ON works(display_score DESC)');
     db.run("CREATE UNIQUE INDEX IF NOT EXISTS idx_works_source ON works(source_table, source_id) WHERE source_table <> '' AND source_id <> ''");
     saveDb();
 }
@@ -156,7 +181,12 @@ function splitTags(value) {
 function uniqueTags(values) {
     const tags = [];
     values.flatMap(splitTags).forEach(tag => {
-        if (!tags.includes(tag)) tags.push(tag);
+        let normalized = toText(tag, 100).trim();
+        if (/^h5$/i.test(normalized)) normalized = 'H5';
+        if (!normalized) return;
+        if (NOISY_TAGS.has(normalized) || NOISY_TAGS.has(normalized.toLowerCase())) return;
+        const exists = tags.some(existing => String(existing || '').toLowerCase() === normalized.toLowerCase());
+        if (!exists) tags.push(normalized);
     });
     return tags;
 }
@@ -166,7 +196,11 @@ function tagsFromSourceMeta(value) {
     if (!text) return [];
     try {
         const meta = JSON.parse(text);
-        return [meta.raw_label, meta.label, meta.raw_type === '1' ? 'H5' : '', meta.raw_type === '2' ? '小程序' : ''];
+        const rawType = toText(meta.raw_type || meta.type, 20);
+        const tags = [meta.raw_label, meta.label];
+        if (rawType === '1') tags.push('H5');
+        if (rawType === '2') tags.push('小程序');
+        return tags;
     } catch (e) {
         return [];
     }
@@ -174,12 +208,22 @@ function tagsFromSourceMeta(value) {
 
 function normalizeWorkTypeAndTags(typeValue, tagsValue, sourceMetaValue) {
     const rawType = toText(typeValue, 100).trim();
-    const nextType = WORK_TYPES.includes(rawType) ? rawType : (LEGACY_TYPE_TO_CATEGORY.get(rawType) || DEFAULT_WORK_TYPE);
+    let nextType = WORK_TYPES.includes(rawType) ? rawType : (LEGACY_TYPE_TO_CATEGORY.get(rawType) || DEFAULT_WORK_TYPE);
+    try {
+        const meta = JSON.parse(toText(sourceMetaValue, 20000));
+        const sourceTable = toText(meta.source_table || meta.table || meta.source, 80);
+        if (SOURCE_TABLE_CATEGORY.has(sourceTable)) {
+            nextType = SOURCE_TABLE_CATEGORY.get(sourceTable);
+        }
+    } catch (e) {}
     const tags = uniqueTags([
         tagsValue,
         WORK_TYPES.includes(rawType) ? '' : rawType,
         tagsFromSourceMeta(sourceMetaValue).join(',')
     ]);
+    if (!tags.length) {
+        tags.push(nextType);
+    }
     return { type: nextType, tags: tags.join(', ') };
 }
 
@@ -197,6 +241,31 @@ function normalizeExistingWorkTypes() {
     });
 }
 
+function videoOssUrlFromRaw(rawVideo) {
+    const raw = toText(rawVideo, 1000).replace(/\s+/g, ' ').trim();
+    if (!raw || raw === '333333') return '';
+    if (!/^https?:\/\//i.test(raw) && /[:<>"']/.test(raw)) return '';
+    const url = /^https?:\/\//i.test(raw) ? raw : VIDEO_HOST + raw.replace(/^\/+/, '');
+    return encodeURI(url);
+}
+
+function repairExistingVideoOssUrls() {
+    const rows = queryAll("SELECT id, video_url, source_meta FROM works WHERE source_table = 'de_video'");
+    rows.forEach(row => {
+        if (toText(row.video_url, 2000).trim()) return;
+        let meta = {};
+        try {
+            meta = JSON.parse(toText(row.source_meta, 20000));
+        } catch (e) {
+            meta = {};
+        }
+        const nextUrl = videoOssUrlFromRaw(meta.raw_video || meta.video || '');
+        if (nextUrl) {
+            db.run('UPDATE works SET video_url = ?, updated_at = datetime(\'now\') WHERE id = ?', [nextUrl, row.id]);
+        }
+    });
+}
+
 function normalizeOrientation(value) {
     return value === 'landscape' ? 'landscape' : (value === 'portrait' ? 'portrait' : '');
 }
@@ -204,6 +273,130 @@ function normalizeOrientation(value) {
 function normalizeEnabled(value, fallback = 1) {
     if (value === undefined || value === null || value === '') return fallback ? 1 : 0;
     return Number(value) ? 1 : 0;
+}
+
+function normalizeFeaturedEnabled(value, fallback = 0) {
+    if (value === undefined || value === null || value === '') return fallback ? 1 : 0;
+    if (typeof value === 'boolean') return value ? 1 : 0;
+    const text = String(value).trim().toLowerCase();
+    if (['true', 'yes', 'on', 'featured'].includes(text)) return 1;
+    return Number(value) ? 1 : 0;
+}
+
+function normalizeFeaturedRank(value) {
+    const rank = parseInt(value, 10);
+    return rank >= 1 && rank <= 6 ? rank : 0;
+}
+
+function normalizePublishedAt(value) {
+    const text = toText(value, 32).trim();
+    if (!text) return '';
+    const parsed = Date.parse(text);
+    if (!Number.isFinite(parsed)) return '';
+    return text.slice(0, 10);
+}
+
+function getEpochMs(value) {
+    const parsed = Date.parse(toText(value, 64));
+    return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function workHasMedia(row) {
+    return !!(
+        toText(row.thumb_url || row.thumb, 2000).trim() ||
+        toText(row.video_url || row.videoUrl, 2000).trim() ||
+        toText(row.poster_url, 2000).trim() ||
+        toText(row.media_items, 20000).trim()
+    );
+}
+
+function workHasLink(row) {
+    return !!(
+        toText(row.link_xhs, 2000).trim() ||
+        toText(row.link_douyin, 2000).trim() ||
+        toText(row.link_video, 2000).trim() ||
+        toText(row.link_mini, 2000).trim() ||
+        toText(row.link_other, 2000).trim() ||
+        toText(row.video_url || row.videoUrl, 2000).trim()
+    );
+}
+
+function calculateDisplayScore(row) {
+    const featured = normalizeFeaturedEnabled(row.featured_enabled, 0);
+    const rank = normalizeFeaturedRank(row.featured_rank);
+    const manual = parseInt(row.sort_order, 10) || 0;
+    const sourceTime = getEpochMs(row.published_at) || getEpochMs(row.updated_at) || getEpochMs(row.created_at);
+    const ageDays = sourceTime ? Math.max(0, Math.floor((Date.now() - sourceTime) / 86400000)) : 365;
+    const recencyScore = Math.max(0, 365 - Math.min(ageDays, 365));
+    let score = manual + recencyScore;
+    if (featured) score += 100000;
+    if (featured && rank) score += 7000 - rank * 1000;
+    else if (featured) score += 500;
+    if (workHasMedia(row)) score += 80;
+    if (workHasLink(row)) score += 50;
+    if (toText(row.project_name, 300).trim()) score += 30;
+    if (toText(row.description, 8000).trim()) score += 10;
+    return score;
+}
+
+function hydrateWorkRow(row) {
+    if (!row) return row;
+    const copy = { ...row };
+    copy.featured_enabled = normalizeFeaturedEnabled(copy.featured_enabled, 0);
+    copy.featured_rank = normalizeFeaturedRank(copy.featured_rank);
+    copy.sort_order = parseInt(copy.sort_order, 10) || 0;
+    copy.enabled = normalizeEnabled(copy.enabled, 1);
+    copy.display_score = calculateDisplayScore(copy);
+    return copy;
+}
+
+function compareWorkRows(a, b) {
+    const fa = normalizeFeaturedEnabled(a.featured_enabled, 0);
+    const fb = normalizeFeaturedEnabled(b.featured_enabled, 0);
+    if (fa !== fb) return fb - fa;
+    const ra = fa ? (normalizeFeaturedRank(a.featured_rank) || 99) : 99;
+    const rb = fb ? (normalizeFeaturedRank(b.featured_rank) || 99) : 99;
+    if (ra !== rb) return ra - rb;
+    const scoreDiff = (Number(b.display_score) || 0) - (Number(a.display_score) || 0);
+    if (scoreDiff) return scoreDiff;
+    const dateDiff = (getEpochMs(b.published_at) || getEpochMs(b.updated_at) || getEpochMs(b.created_at)) -
+        (getEpochMs(a.published_at) || getEpochMs(a.updated_at) || getEpochMs(a.created_at));
+    if (dateDiff) return dateDiff;
+    return String(a.title || '').localeCompare(String(b.title || ''), 'zh-Hans-CN');
+}
+
+function sortWorksForResponse(rows, query = {}) {
+    const hydrated = rows.map(hydrateWorkRow);
+    const type = toText(query.type, 100).trim();
+    if (type && type !== '全部') return hydrated.sort(compareWorkRows);
+
+    const byType = new Map();
+    hydrated.forEach(row => {
+        if (!byType.has(row.type)) byType.set(row.type, []);
+        byType.get(row.type).push(row);
+    });
+    byType.forEach(list => list.sort(compareWorkRows));
+
+    const ordered = [];
+    const seenIds = new Set();
+    WORK_TYPES.forEach(typeName => {
+        (byType.get(typeName) || []).forEach(row => {
+            ordered.push(row);
+            seenIds.add(row.id);
+        });
+    });
+    const rest = hydrated.filter(row => !seenIds.has(row.id)).sort(compareWorkRows);
+    return ordered.concat(rest);
+}
+
+function refreshExistingDisplayScores() {
+    const rows = queryAll('SELECT * FROM works');
+    rows.forEach(row => {
+        const nextScore = calculateDisplayScore(row);
+        if (Number(row.display_score) !== nextScore) {
+            db.run('UPDATE works SET display_score = ? WHERE id = ?', [nextScore, row.id]);
+        }
+    });
 }
 
 function normalizeSourceMeta(value) {
@@ -260,7 +453,7 @@ function normalizeWorkInput(body, existing = {}) {
     const textFields = [
         'title', 'description', 'thumb_url', 'video_url', 'poster_url',
         'link_xhs', 'link_douyin', 'link_video', 'link_mini', 'link_other', 'link_name',
-        'mini_qrcode', 'project_name', 'source_table', 'source_id', 'tags'
+        'mini_qrcode', 'project_name', 'source_table', 'source_id', 'tags', 'published_at'
     ];
     textFields.forEach(field => {
         if (Object.prototype.hasOwnProperty.call(body, field)) {
@@ -278,8 +471,15 @@ function normalizeWorkInput(body, existing = {}) {
     if (Object.prototype.hasOwnProperty.call(body, 'h5_orientation')) data.h5_orientation = normalizeOrientation(body.h5_orientation);
     if (Object.prototype.hasOwnProperty.call(body, 'sort_order')) data.sort_order = parseInt(body.sort_order, 10) || 0;
     if (Object.prototype.hasOwnProperty.call(body, 'enabled')) data.enabled = normalizeEnabled(body.enabled, data.enabled);
+    if (Object.prototype.hasOwnProperty.call(body, 'featured_enabled')) data.featured_enabled = normalizeFeaturedEnabled(body.featured_enabled, data.featured_enabled);
+    if (Object.prototype.hasOwnProperty.call(body, 'featured_rank')) data.featured_rank = normalizeFeaturedRank(body.featured_rank);
+    if (Object.prototype.hasOwnProperty.call(body, 'published_at')) data.published_at = normalizePublishedAt(body.published_at);
+    if (!normalizeFeaturedEnabled(data.featured_enabled, 0)) data.featured_rank = 0;
     if (!data.type) data.type = DEFAULT_WORK_TYPE;
     if (data.enabled === undefined || data.enabled === null) data.enabled = 1;
+    if (data.featured_enabled === undefined || data.featured_enabled === null) data.featured_enabled = 0;
+    if (data.featured_rank === undefined || data.featured_rank === null) data.featured_rank = 0;
+    data.display_score = calculateDisplayScore(data);
     return data;
 }
 
@@ -293,7 +493,7 @@ function buildWorksQuery(query, adminMode = false) {
         where.push('enabled = ?');
         params.push(Number(query.enabled) ? 1 : 0);
     }
-    if (query.type) {
+    if (query.type && query.type !== '全部') {
         where.push('type = ?');
         params.push(toText(query.type, 100));
     }
@@ -326,7 +526,7 @@ function buildWorksQuery(query, adminMode = false) {
     }
 
     return {
-        sql: `SELECT * FROM works${where.length ? ` WHERE ${where.join(' AND ')}` : ''} ORDER BY sort_order DESC, created_at DESC`,
+        sql: `SELECT * FROM works${where.length ? ` WHERE ${where.join(' AND ')}` : ''}`,
         params
     };
 }
@@ -336,7 +536,7 @@ const storage = multer.diskStorage({
     destination(req, file, cb) { cb(null, UPLOAD_DIR); },
     filename(req, file, cb) {
         const ext = path.extname(file.originalname);
-        cb(null, `${uuidv4()}${ext}`);
+        cb(null, `${randomUUID()}${ext}`);
     }
 });
 
@@ -421,14 +621,14 @@ app.use('/uploads', express.static(UPLOAD_DIR));
 // ============================================================
 app.get('/api/works', (req, res) => {
     const { sql, params } = buildWorksQuery(req.query, false);
-    const rows = queryAll(sql, params);
+    const rows = sortWorksForResponse(queryAll(sql, params), req.query);
     res.json({ works: rows, total: rows.length });
 });
 
 app.get('/api/works/:id', (req, res) => {
     const row = queryOne('SELECT * FROM works WHERE id = ?', [req.params.id]);
     if (!row) return res.status(404).json({ error: '案例不存在' });
-    res.json(row);
+    res.json(hydrateWorkRow(row));
 });
 
 // ============================================================
@@ -448,7 +648,7 @@ app.post('/api/upload', requireAdmin, upload.single('file'), (req, res) => {
 
 app.get('/api/admin/works', requireAdmin, (req, res) => {
     const { sql, params } = buildWorksQuery(req.query, true);
-    const rows = queryAll(sql, params);
+    const rows = sortWorksForResponse(queryAll(sql, params), req.query);
     res.json({ works: rows, total: rows.length, types: WORK_TYPES, commonTags: COMMON_TAGS });
 });
 
@@ -462,12 +662,13 @@ app.post('/api/works', requireAdmin, (req, res) => {
     const title = data.title;
     const type = data.type;
     const description = data.description || '';
-    const id = uuidv4();
+    const id = randomUUID();
     run(`
         INSERT INTO works (id, title, type, tags, description, thumb_url, video_url, media_items, poster_url,
             link_xhs, link_douyin, link_video, link_mini, link_other, link_name,
-            mini_qrcode, h5_orientation, project_name, source_table, source_id, source_meta, sort_order, enabled)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            mini_qrcode, h5_orientation, project_name, source_table, source_id, source_meta,
+            featured_enabled, featured_rank, published_at, display_score, sort_order, enabled)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `, [
         id, title.trim(), type || DEFAULT_WORK_TYPE, data.tags || '', description || '',
         data.thumb_url || '', data.video_url || '', data.media_items || '', data.poster_url || '',
@@ -475,11 +676,12 @@ app.post('/api/works', requireAdmin, (req, res) => {
         data.link_other || '', data.link_name || '',
         data.mini_qrcode || '', data.h5_orientation || '',
         data.project_name || '', data.source_table || '', data.source_id || '', data.source_meta || '',
+        data.featured_enabled || 0, data.featured_rank || 0, data.published_at || '', data.display_score || 0,
         data.sort_order || 0,
         data.enabled
     ]);
 
-    res.status(201).json(queryOne('SELECT * FROM works WHERE id = ?', [id]));
+    res.status(201).json(hydrateWorkRow(queryOne('SELECT * FROM works WHERE id = ?', [id])));
 });
 
 app.put('/api/works/:id', requireAdmin, (req, res) => {
@@ -491,7 +693,7 @@ app.put('/api/works/:id', requireAdmin, (req, res) => {
         'thumb_url', 'video_url', 'media_items', 'poster_url',
         'link_xhs', 'link_douyin', 'link_video', 'link_mini', 'link_other', 'link_name',
         'mini_qrcode', 'h5_orientation', 'project_name', 'source_table', 'source_id', 'source_meta',
-        'sort_order', 'enabled'
+        'featured_enabled', 'featured_rank', 'published_at', 'display_score', 'sort_order', 'enabled'
     ];
 
     const data = normalizeWorkInput(req.body, existing);
@@ -502,7 +704,7 @@ app.put('/api/works/:id', requireAdmin, (req, res) => {
     const values = fields.map(f => data[f] ?? '');
     run(`UPDATE works SET ${sets}, updated_at = datetime('now') WHERE id = ?`, [...values, data.id]);
 
-    res.json(queryOne('SELECT * FROM works WHERE id = ?', [data.id]));
+    res.json(hydrateWorkRow(queryOne('SELECT * FROM works WHERE id = ?', [data.id])));
 });
 
 app.delete('/api/works/:id', requireAdmin, (req, res) => {
@@ -533,15 +735,17 @@ app.get('/api/stats', requireAdmin, (req, res) => {
 // 管理后台页面（已受 Basic Auth 保护）
 app.use('/admin', requireAdmin, express.static(path.join(__dirname)));
 
+// 官网最终入口。避免 express.static 默认把旧 index.html 当成首页。
+app.get('/', (req, res) => {
+    res.redirect(302, '/index.html');
+});
+
 // 主站页面（与 API 同源，无跨域问题）
-app.use(express.static(path.join(__dirname, '..')));
+app.use(express.static(path.join(__dirname, '..'), { index: false }));
 
 // ============================================================
 // 启动
 // ============================================================
-app.use('/admin', requireAdmin, express.static(path.join(__dirname)));
-app.use(express.static(path.join(__dirname, '..')));
-
 // Catch route errors, including upload size/type errors from multer.
 app.use((err, req, res, next) => {
     if (err && err.code === 'LIMIT_FILE_SIZE') {
@@ -560,7 +764,6 @@ initDb().then(() => {
         console.log(`  管理后台:  http://localhost:${PORT}/admin/`);
         console.log(`  作品 API:  http://localhost:${PORT}/api/works`);
         console.log(`  用户名:    ${ADMIN_USER}`);
-        console.log(`  密  码:    ${ADMIN_PASS}`);
         console.log(`  数据库:    ${DB_PATH}\n`);
     });
 }).catch(err => {

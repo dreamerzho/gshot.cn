@@ -14,6 +14,27 @@ const USE_LOCAL_ASSETS = process.argv.includes('--local-assets');
 const IMAGE_HOST = 'https://jifenoss.g-shot.cn/';
 const VIDEO_HOST = 'http://g-shot.oss-cn-hangzhou.aliyuncs.com/';
 
+const SOURCE_TABLE_CATEGORY = new Map([
+  ['de_program', '互动开发'],
+  ['de_video', '视频影像'],
+  ['de_ui', '视觉设计'],
+  ['de_painting', 'IP插画'],
+  ['de_article', '内容推文']
+]);
+
+const NOISY_TAGS = new Set([
+  'h5预约',
+  'h5活动',
+  'h5原型',
+  '小程序端',
+  '小程序码',
+  '小程序案例'
+]);
+
+const NOISY_TAG_PATTERNS = [
+  /^source_?id/i
+];
+
 const PROJECT_RULES = [
   ['香港置地', ['香港置地', '中環', '金陵中環', '元庐']],
   ['招商蛇口', ['招商', '湖岩', '甲板', '牛田']],
@@ -63,17 +84,19 @@ function cleanText(value, max = 240) {
 function cleanUrl(value) {
   const raw = cleanText(value, 800);
   if (!raw || raw === '333333') return '';
-  if (/^https?:\/\/[^\s<>"']+$/i.test(raw)) return raw;
-  if (/^\/[A-Za-z0-9._~!$&'()*+,;=:@/?%-]+$/u.test(raw)) return raw;
-  if (/^[\w\-./@()%\u4e00-\u9fa5]+$/u.test(raw)) return raw;
+  if (/^https?:\/\/[^\0<>"']+$/i.test(raw)) return raw;
+  if (/^\/[^\0<>"']+$/u.test(raw)) return raw;
+  if (/^[^\0<>"':]+$/u.test(raw)) return raw;
   return '';
 }
 
 function publicUrlFromRaw(raw, kind) {
   const safe = cleanUrl(raw);
   if (!safe) return '';
-  if (/^https?:\/\//i.test(safe)) return safe;
-  return (kind === 'video' ? VIDEO_HOST : IMAGE_HOST) + safe.replace(/^\/+/, '');
+  const url = /^https?:\/\//i.test(safe)
+    ? safe
+    : (kind === 'video' ? VIDEO_HOST : IMAGE_HOST) + safe.replace(/^\/+/, '');
+  return encodeURI(url);
 }
 
 function findLocalMedia(table, id, field) {
@@ -99,50 +122,80 @@ function inferProject(row) {
 
 function typeFor(table, row) {
   const label = cleanText(row.label, 40);
-  if (table === 'de_article') return '内容推文';
-  if (table === 'de_program') return '互动开发';
-  if (table === 'de_video') return '视频影像';
-  if (table === 'de_painting') return 'IP插画';
-  if (table === 'de_ui') return /(IP|手绘|表情包)/i.test(label) ? 'IP插画' : '视觉设计';
+  if (SOURCE_TABLE_CATEGORY.has(table)) return SOURCE_TABLE_CATEGORY.get(table);
+  if (/(IP|手绘|表情包)/i.test(label)) return 'IP插画';
   return '视觉设计';
+}
+
+function canonicalTag(tag) {
+  return String(tag || '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^h5$/i, 'H5')
+    .slice(0, 80);
+}
+
+function isNoisyTag(tag) {
+  const normalized = String(tag || '').trim().toLowerCase();
+  if (!normalized) return true;
+  if (NOISY_TAGS.has(normalized)) return true;
+  return NOISY_TAG_PATTERNS.some(pattern => pattern.test(normalized));
 }
 
 function uniqueTags(values) {
   const tags = [];
+  const keys = new Set();
   values
-    .flatMap(value => cleanText(value, 500).split(/[,，、\s]+/))
-    .map(tag => tag.trim())
+    .flatMap(value => cleanText(value, 500).split(/[,，、;|/]+/u))
+    .map(tag => canonicalTag(tag))
     .filter(Boolean)
+    .filter(tag => !isNoisyTag(tag))
     .forEach(tag => {
-      if (!tags.includes(tag)) tags.push(tag);
+      const key = tag.toLowerCase();
+      if (keys.has(key)) return;
+      keys.add(key);
+      tags.push(tag);
     });
   return tags;
 }
 
-function tagsFor(table, row) {
+function tagsFor(table, row, project) {
   const label = cleanText(row.label, 80);
-  const tags = [label];
+  const tags = uniqueTags([
+    label,
+    row.tag || '',
+    row.tags || '',
+    row.description || ''
+  ]);
+
   if (table === 'de_article') tags.push('公众号运营');
   if (table === 'de_video') tags.push('短视频');
   if (table === 'de_painting') tags.push('IP打造');
-  if (table === 'de_program' && row.type === '1') tags.push('H5', 'H5互动');
-  if (table === 'de_program' && row.type === '2') tags.push('小程序');
+  if (table === 'de_ui') tags.push('视觉设计');
+  if (table === 'de_program') {
+    if (String(row.type) === '1') tags.push('H5');
+    if (String(row.type) === '2') tags.push('小程序');
+    if (project && project !== '待确认') tags.unshift(project);
+  }
+
   if (/小红书/i.test(label)) tags.push('小红书');
   if (/抖音/i.test(label)) tags.push('抖音');
   if (/表情包/i.test(label)) tags.push('表情包');
   if (/手绘/i.test(label)) tags.push('手绘');
-  return uniqueTags(tags).join(', ');
+
+  const cleaned = uniqueTags(tags);
+  return (cleaned.length ? cleaned : ['互动开发']).slice(0, 6);
 }
 
 function descriptionFor(table, row, project) {
   const sourceName = {
-    de_program: '小程序/H5案例',
+    de_program: 'H5 案例',
     de_video: '视频案例',
     de_ui: '视觉设计案例',
-    de_painting: '手绘/IP案例',
-    de_article: '公众号推文案例'
+    de_painting: 'IP/插画案例',
+    de_article: '内容推文案例'
   }[table] || '案例';
-  return `${project === '待确认' ? '' : project + ' · '}${sourceName}，由小程序原案例库迁移。`;
+  return `${project === '待确认' ? '' : `${project} · `}${sourceName}`;
 }
 
 function buildWork(table, row) {
@@ -152,19 +205,20 @@ function buildWork(table, row) {
   const videoLocal = USE_LOCAL_ASSETS && table === 'de_video' ? findLocalMedia(table, row.id, 'video') : '';
   const thumbUrl = publicUrlFromRaw(row.img, 'image') || thumbLocal;
   const videoUrl = table === 'de_video' ? (publicUrlFromRaw(row.video, 'video') || videoLocal) : '';
-  const h5Url = table === 'de_program' && row.type === '1' ? cleanUrl(row.h5_url) : '';
-  const h5Orientation = table === 'de_program' && row.type === '1'
+  const h5Url = table === 'de_program' && String(row.type) === '1' ? cleanUrl(row.h5_url) : '';
+  const h5Orientation = table === 'de_program' && String(row.type) === '1'
     ? (['29', '40'].includes(String(row.id)) ? 'landscape' : 'portrait')
     : '';
-  const miniPath = table === 'de_program' && row.type === '2'
+  const miniPath = table === 'de_program' && String(row.type) === '2'
     ? [cleanText(row.appid, 80), cleanText(row.path, 200)].filter(Boolean).join(' | ')
     : '';
-  const demoUrl = table === 'de_program' && row.type === '2'
+  const demoUrl = table === 'de_program' && String(row.type) === '2'
     ? `/mini-program-demo.html?source_table=${encodeURIComponent(table)}&source_id=${encodeURIComponent(String(row.id))}`
     : '';
   const externalUrl = table === 'de_article' ? cleanUrl(row.url) : (h5Url || demoUrl);
   const sort = Number.parseInt(row.sort || '0', 10) || 0;
   const featuredBoost = row.is_featured === '2' ? 10000 : 0;
+
   const sourceMeta = {
     source: 'miniprogram-export',
     asset_mode: USE_LOCAL_ASSETS ? 'local-export' : 'source-url',
@@ -185,7 +239,7 @@ function buildWork(table, row) {
     id: uuidv4(),
     title,
     type: typeFor(table, row),
-    tags: tagsFor(table, row),
+    tags: tagsFor(table, row, project).join(', '),
     description: descriptionFor(table, row, project),
     thumb_url: thumbUrl,
     video_url: videoUrl,
@@ -196,13 +250,17 @@ function buildWork(table, row) {
     link_video: '',
     link_mini: miniPath,
     link_other: externalUrl,
-    link_name: externalUrl ? (table === 'de_article' ? '公众号原文' : (demoUrl ? '模拟预览' : 'H5链接')) : '',
+    link_name: externalUrl ? (table === 'de_article' ? '公众号原文' : (demoUrl ? '模拟预览' : 'H5 链接')) : '',
     mini_qrcode: '',
     h5_orientation: h5Orientation,
     project_name: project,
     source_table: table,
     source_id: String(row.id),
     source_meta: JSON.stringify(sourceMeta),
+    featured_enabled: 0,
+    featured_rank: 0,
+    published_at: cleanText(row.uptime || row.ctime, 40).slice(0, 10),
+    display_score: featuredBoost + sort,
     sort_order: featuredBoost + sort,
     enabled: 1
   };
@@ -232,6 +290,10 @@ function ensureSchema(db) {
       source_table TEXT DEFAULT '',
       source_id TEXT DEFAULT '',
       source_meta TEXT DEFAULT '',
+      featured_enabled INTEGER DEFAULT 0,
+      featured_rank INTEGER DEFAULT 0,
+      published_at TEXT DEFAULT '',
+      display_score INTEGER DEFAULT 0,
       sort_order INTEGER DEFAULT 0,
       enabled INTEGER DEFAULT 1,
       created_at TEXT DEFAULT (datetime('now')),
@@ -246,7 +308,11 @@ function ensureSchema(db) {
     "ALTER TABLE works ADD COLUMN project_name TEXT DEFAULT ''",
     "ALTER TABLE works ADD COLUMN source_table TEXT DEFAULT ''",
     "ALTER TABLE works ADD COLUMN source_id TEXT DEFAULT ''",
-    "ALTER TABLE works ADD COLUMN source_meta TEXT DEFAULT ''"
+    "ALTER TABLE works ADD COLUMN source_meta TEXT DEFAULT ''",
+    "ALTER TABLE works ADD COLUMN featured_enabled INTEGER DEFAULT 0",
+    "ALTER TABLE works ADD COLUMN featured_rank INTEGER DEFAULT 0",
+    "ALTER TABLE works ADD COLUMN published_at TEXT DEFAULT ''",
+    "ALTER TABLE works ADD COLUMN display_score INTEGER DEFAULT 0"
   ]) {
     try { db.run(ddl); } catch (_) {}
   }
@@ -268,7 +334,7 @@ function upsertWork(db, work, mode) {
     'title', 'type', 'tags', 'description', 'thumb_url', 'video_url', 'media_items', 'poster_url',
     'link_xhs', 'link_douyin', 'link_video', 'link_mini', 'link_other', 'link_name',
     'mini_qrcode', 'h5_orientation', 'project_name', 'source_table', 'source_id', 'source_meta',
-    'sort_order', 'enabled'
+    'featured_enabled', 'featured_rank', 'published_at', 'display_score', 'sort_order', 'enabled'
   ];
   if (existing) {
     const sets = fields.map(f => `${f} = ?`).join(', ');
@@ -290,7 +356,11 @@ function upsertWork(db, work, mode) {
     : new SQL.Database();
   ensureSchema(db);
 
-  const works = TABLES.flatMap(table => readJson(table).map(row => buildWork(table, row)));
+  const works = TABLES.flatMap(table => {
+    const data = readJson(table);
+    return data.map(row => buildWork(table, row));
+  });
+
   const report = { mode, total: works.length, inserted: 0, updated: 0, skipped: 0, needsProjectReview: [] };
   for (const work of works) {
     const status = upsertWork(db, work, mode);

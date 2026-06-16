@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -323,6 +323,87 @@
             transform-origin: center center;
         }
 
+        .vr-video-hotspot {
+            display: none;
+            position: absolute;
+            left: 4%;
+            right: 4%;
+            top: 43%;
+            height: 20%;
+            z-index: 4;
+            border: 0;
+            padding: 0;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .phone-frame.has-vr-hotspot .vr-video-hotspot {
+            display: block;
+        }
+
+        .vr-video-hotspot:focus-visible {
+            outline: 2px solid rgba(225, 12, 12, 0.9);
+            outline-offset: -4px;
+            border-radius: 18px;
+        }
+
+        .preview-video-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: none;
+        }
+
+        .preview-video-modal.active {
+            display: block;
+        }
+
+        .preview-video-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            cursor: pointer;
+        }
+
+        .preview-video-content {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: min(900px, calc(100vw - 48px));
+            max-height: calc(100vh - 64px);
+            padding: 18px;
+            background: rgba(8, 8, 8, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            box-shadow: 0 24px 90px rgba(0, 0, 0, 0.6);
+        }
+
+        .preview-video-content video {
+            display: block;
+            width: 100%;
+            max-height: calc(100vh - 140px);
+            border-radius: 12px;
+            background: #000;
+        }
+
+        .preview-video-close {
+            position: absolute;
+            right: 8px;
+            top: 8px;
+            width: 38px;
+            height: 38px;
+            border: 0;
+            border-radius: 999px;
+            color: #fff;
+            background: rgba(0, 0, 0, 0.62);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
         .preview-info {
             min-width: 0;
         }
@@ -538,7 +619,7 @@
             </div>
             <div class="preview-actions">
                 <a class="preview-btn" id="open-original" href="#" target="_blank" rel="noopener noreferrer"><i class="ri-external-link-line"></i><span>打开原链接</span></a>
-                <button class="preview-btn" type="button" onclick="history.length > 1 ? history.back() : location.href='index-original-style.html#works'"><i class="ri-arrow-left-line"></i><span>返回官网</span></button>
+                <button class="preview-btn" id="back-to-site" type="button"><i class="ri-arrow-left-line"></i><span>返回官网</span></button>
             </div>
         </header>
 
@@ -549,8 +630,9 @@
                     <span class="phone-button power" aria-hidden="true"></span>
                     <span class="phone-button volume" aria-hidden="true"></span>
                     <div class="phone-screen">
-                        <img class="fallback-shot" id="fallback-shot" alt="H5 截图兜底">
+                        <img class="fallback-shot" id="fallback-shot" alt="H5 截图预览">
                         <iframe class="h5-frame" id="h5-frame" title="H5 预览"></iframe>
+                        <button class="vr-video-hotspot" id="vr-video-hotspot" type="button" aria-label="播放 VR 看房视频"></button>
                         <div class="empty-state" id="empty-state">未提供 H5 链接。请返回官网案例页重新进入预览。</div>
                     </div>
                 </div>
@@ -565,9 +647,17 @@
                 <div class="preview-kicker">G-SHOT H5 PREVIEW</div>
                 <h1 class="preview-title" id="preview-title">H5 手机框预览</h1>
                 <div class="preview-meta" id="preview-meta"></div>
-                <p class="preview-note">该页面用于把原 H5 约束在官网统一的手机框中预览。若原 H5 因微信环境、跨域策略或服务状态无法完整加载，请以官网案例弹层中的截图展示作为兜底。</p>
+                <p class="preview-note">在官网手机框中查看 H5 视觉效果，手机扫码可打开原页面体验。</p>
             </aside>
         </main>
+    </div>
+
+    <div class="preview-video-modal" id="preview-video-modal" aria-hidden="true">
+        <div class="preview-video-overlay" id="preview-video-overlay"></div>
+        <div class="preview-video-content" role="dialog" aria-modal="true" aria-label="VR 户型预览视频">
+            <button class="preview-video-close" id="preview-video-close" type="button" aria-label="关闭视频"><i class="ri-close-line"></i></button>
+            <video id="preview-video-player" controls playsinline preload="metadata"></video>
+        </div>
     </div>
 
     <script>
@@ -575,18 +665,45 @@
             return new URLSearchParams(location.search).get(name) || '';
         }
 
+        function safeReturnUrl(value) {
+            var fallback = 'index.html#works';
+            var raw = String(value || '').trim();
+            if (!raw) return fallback;
+            try {
+                var url = new URL(raw, location.href);
+                if (url.origin !== location.origin) return fallback;
+                if (!/\/index-original-style\.html$/i.test(url.pathname)) return fallback;
+                return url.pathname + url.search + url.hash;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function canReturnWithHistory() {
+            if (history.length <= 1) return false;
+            if (!document.referrer) return true;
+            try {
+                var referrer = new URL(document.referrer);
+                return referrer.origin === location.origin && /\/index-original-style\.html$/i.test(referrer.pathname);
+            } catch (e) {
+                return false;
+            }
+        }
+
         function safeText(value) {
             return String(value || '').replace(/[<>&"']/g, function(ch) {
                 return ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' })[ch];
             });
         }
-
         var url = param('url');
         var title = param('title') || 'H5 手机框预览';
         var project = param('project');
         var sourceId = param('source_id');
         var shot = param('shot');
+        var returnUrl = safeReturnUrl(param('return'));
         var orientation = param('orientation') === 'landscape' ? 'landscape' : 'portrait';
+        var salesOfficeH5Pattern = /\/html\/9a85a9c3a98b54ce\/?/i;
+        var salesOfficeVrVideo = 'assets/site/videos/vr-house-preview.mp4';
 
         document.title = title + ' - H5 手机框预览';
         document.getElementById('bar-title').textContent = title;
@@ -598,8 +715,7 @@
 
         var meta = [
             project,
-            orientation === 'landscape' ? '横版手机框' : '竖版手机框',
-            sourceId ? 'source_id=' + sourceId : ''
+            orientation === 'landscape' ? '横版手机框' : '竖版手机框'
         ].filter(Boolean);
         document.getElementById('preview-meta').innerHTML = meta.map(function(item) {
             return '<span>' + safeText(item) + '</span>';
@@ -634,6 +750,53 @@
             frame.style.display = 'none';
             phone.classList.add('is-empty');
         }
+
+        function openPreviewVideo(videoUrl) {
+            var modal = document.getElementById('preview-video-modal');
+            var player = document.getElementById('preview-video-player');
+            if (!modal || !player || !videoUrl) return;
+            player.src = videoUrl;
+            modal.classList.add('active');
+            modal.setAttribute('aria-hidden', 'false');
+            player.play().catch(function() {});
+        }
+
+        function closePreviewVideo() {
+            var modal = document.getElementById('preview-video-modal');
+            var player = document.getElementById('preview-video-player');
+            if (modal) {
+                modal.classList.remove('active');
+                modal.setAttribute('aria-hidden', 'true');
+            }
+            if (player) {
+                player.pause();
+                player.removeAttribute('src');
+                player.load();
+            }
+        }
+
+        var vrHotspot = document.getElementById('vr-video-hotspot');
+        if (url && salesOfficeH5Pattern.test(url) && vrHotspot) {
+            phone.classList.add('has-vr-hotspot');
+            vrHotspot.addEventListener('click', function(event) {
+                event.preventDefault();
+                event.stopPropagation();
+                openPreviewVideo(salesOfficeVrVideo);
+            });
+        }
+        document.getElementById('preview-video-close').addEventListener('click', closePreviewVideo);
+        document.getElementById('preview-video-overlay').addEventListener('click', closePreviewVideo);
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') closePreviewVideo();
+        });
+        document.getElementById('back-to-site').addEventListener('click', function() {
+            if (canReturnWithHistory()) {
+                history.back();
+                return;
+            }
+            location.href = returnUrl;
+        });
     </script>
 </body>
 </html>
+
