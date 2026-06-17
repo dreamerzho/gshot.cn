@@ -9,7 +9,10 @@
     "test": "node test-playwright.js",
     "build:presentation": "node tools/build_presentation_package.js",
     "relabel:miniprogram": "node tools/relabel_miniprogram_cases.js",
-    "repair:video-oss": "node tools/repair_video_oss_urls.js"
+    "repair:video-oss": "node tools/repair_video_oss_urls.js",
+    "thumbs:local": "python tools/generate_image_thumbnail.py --all",
+    "thumbs:local:ps": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/generate_image_thumbnails.ps1",
+    "thumbs:remote": "python tools/generate_remote_thumbnails.py"
   },
   "dependencies": {
     "archiver": "^8.0.0",

@@ -4,6 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>H5 手机框预览 - 巨象传播</title>
+    <meta name="description" content="巨象传播 H5 手机框预览。">
+    <meta name="theme-color" content="#000000">
+    <link rel="icon" type="image/png" href="/assets/site/logo-juxiang.png">
+    <link rel="apple-touch-icon" href="/assets/site/logo-juxiang.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="巨象传播 G-SHOT MEDIA">
+    <meta property="og:title" content="H5 手机框预览 - 巨象传播">
+    <meta property="og:description" content="在巨象传播官网手机框中预览 H5 互动案例。">
+    <meta property="og:image" content="https://www.g-shot.cn/assets/site/logo-juxiang.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="H5 手机框预览 - 巨象传播">
+    <meta name="twitter:description" content="在巨象传播官网手机框中预览 H5 互动案例。">
+    <meta name="twitter:image" content="https://www.g-shot.cn/assets/site/logo-juxiang.png">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css" rel="stylesheet">
     <style>
         :root {
@@ -666,13 +679,13 @@
         }
 
         function safeReturnUrl(value) {
-            var fallback = 'index.html#works';
+            var fallback = '/index.html#works';
             var raw = String(value || '').trim();
             if (!raw) return fallback;
             try {
                 var url = new URL(raw, location.href);
                 if (url.origin !== location.origin) return fallback;
-                if (!/\/index-original-style\.html$/i.test(url.pathname)) return fallback;
+                if (!/\/index\.html$/i.test(url.pathname)) return fallback;
                 return url.pathname + url.search + url.hash;
             } catch (e) {
                 return fallback;
@@ -684,7 +697,7 @@
             if (!document.referrer) return true;
             try {
                 var referrer = new URL(document.referrer);
-                return referrer.origin === location.origin && /\/index-original-style\.html$/i.test(referrer.pathname);
+                return referrer.origin === location.origin && /\/index\.html$/i.test(referrer.pathname);
             } catch (e) {
                 return false;
             }
@@ -695,12 +708,33 @@
                 return ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' })[ch];
             });
         }
+
+        function getImageThumbUrl(value) {
+            var url = String(value || '').trim();
+            if (!url || /^https?:\/\//i.test(url) || /^data:/i.test(url)) return url;
+            var prefix = url.charAt(0) === '/' ? '/' : '';
+            var clean = url.replace(/^\/+/, '').replace(/^\.\//, '');
+            if (/^assets\/site\/thumbs\//i.test(clean) || /^outputs\/site-assets\/thumbs\//i.test(clean) || /^uploads\/thumbs\//i.test(clean)) {
+                return prefix + clean;
+            }
+            if (/^assets\/site\//i.test(clean)) {
+                return prefix + clean.replace(/^assets\/site\//i, 'assets/site/thumbs/') + '.jpg';
+            }
+            if (/^outputs\/site-assets\//i.test(clean)) {
+                return prefix + clean.replace(/^outputs\/site-assets\//i, 'outputs/site-assets/thumbs/') + '.jpg';
+            }
+            if (/^uploads\//i.test(clean)) {
+                return prefix + clean.replace(/^uploads\//i, 'uploads/thumbs/') + '.jpg';
+            }
+            return url;
+        }
         var url = param('url');
         var title = param('title') || 'H5 手机框预览';
         var project = param('project');
         var sourceId = param('source_id');
         var shot = param('shot');
-        var returnUrl = safeReturnUrl(param('return'));
+        var rawReturnUrl = param('return');
+        var returnUrl = safeReturnUrl(rawReturnUrl);
         var orientation = param('orientation') === 'landscape' ? 'landscape' : 'portrait';
         var salesOfficeH5Pattern = /\/html\/9a85a9c3a98b54ce\/?/i;
         var salesOfficeVrVideo = 'assets/site/videos/vr-house-preview.mp4';
@@ -723,7 +757,17 @@
 
         var fallback = document.getElementById('fallback-shot');
         if (shot) {
-            fallback.src = shot;
+            fallback.dataset.fullSrc = shot;
+            fallback.src = getImageThumbUrl(shot);
+            fallback.loading = 'lazy';
+            fallback.decoding = 'async';
+            fallback.onerror = function() {
+                if (this.dataset.fullSrc && this.src.indexOf(this.dataset.fullSrc) === -1) {
+                    this.src = this.dataset.fullSrc;
+                } else {
+                    this.style.display = 'none';
+                }
+            };
             phone.classList.add('has-shot');
             fallback.addEventListener('click', function() {
                 phone.classList.add('is-entered');

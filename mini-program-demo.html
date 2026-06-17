@@ -288,14 +288,31 @@
             try {
                 var url = new URL(raw, location.href);
                 if (url.origin !== location.origin) return fallback;
-                if (!/\/index-original-style\.html$/i.test(url.pathname)) return fallback;
+                if (!/(^|\/)(index|index-original-style)\.html$/i.test(url.pathname)) return fallback;
                 return url.pathname + url.search + url.hash;
             } catch (e) {
                 return fallback;
             }
         }
 
-        document.getElementById('back-to-cases').href = safeReturnUrl(queryParam('return'));
+        function isSameOriginIndexReferrer() {
+            if (!document.referrer) return false;
+            try {
+                var ref = new URL(document.referrer);
+                return ref.origin === location.origin && /(^|\/)index\.html$/i.test(ref.pathname);
+            } catch (e) {
+                return false;
+            }
+        }
+
+        var backToCases = document.getElementById('back-to-cases');
+        backToCases.href = safeReturnUrl(queryParam('return'));
+        backToCases.addEventListener('click', function(event) {
+            if (isSameOriginIndexReferrer() && history.length > 1) {
+                event.preventDefault();
+                history.back();
+            }
+        });
 
         window.addEventListener('message', function(event) {
             var data = event.data || {};
@@ -336,6 +353,7 @@
             var sourceAppid = getParam('source_appid');
             var matched = works.find(function(item) {
                 if (workId && item.id === workId) return true;
+                if (!sourceTable || !sourceId) return false;
                 return item.source_table === sourceTable && String(item.source_id) === String(sourceId);
             });
             if (matched || !sourceAppid || !sourceIndex) return matched;

@@ -15,6 +15,8 @@ const ROOT_DIR = path.join(__dirname, '..');
 const UPLOAD_DIR = path.join(__dirname, 'uploads');
 const DB_PATH = path.join(__dirname, 'data', 'works.db');
 const PRESENTATION_SCRIPT = path.join(ROOT_DIR, 'tools', 'build_presentation_package.js');
+const IMAGE_THUMBNAIL_SCRIPT = path.join(ROOT_DIR, 'tools', 'generate_image_thumbnail.py');
+const REMOTE_THUMBNAIL_SCRIPT = path.join(ROOT_DIR, 'tools', 'generate_remote_thumbnails.py');
 const PRESENTATION_OUT_DIR = path.join(ROOT_DIR, 'dist', 'presentation');
 const PRESENTATION_EXPORT_DIR = path.join(ROOT_DIR, 'dist', 'exports');
 const ADMIN_USER = process.env.ADMIN_USER || 'admin';
@@ -62,6 +64,7 @@ const IMAGE_UPLOAD_LIMIT = 10 * 1024 * 1024;
 const VIDEO_UPLOAD_LIMIT = 500 * 1024 * 1024;
 const IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 const VIDEO_MIME_TYPES = new Set(['video/mp4', 'video/webm', 'video/quicktime']);
+const PYTHON_BIN = process.env.PYTHON_BIN || 'python';
 
 if (!fs.existsSync(path.dirname(DB_PATH))) {
     fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
@@ -173,6 +176,88 @@ function queryOne(sql, params = []) {
 function run(sql, params = []) {
     db.run(sql, params);
     saveDb();
+}
+
+function execFileAsync(command, args, options = {}) {
+    return new Promise((resolve, reject) => {
+        execFile(command, args, { windowsHide: true, ...options }, (error, stdout, stderr) => {
+            if (error) {
+                error.stdout = stdout;
+                error.stderr = stderr;
+                reject(error);
+                return;
+            }
+            resolve({ stdout, stderr });
+        });
+    });
+}
+
+function isRemoteUrl(value) {
+    return /^https?:\/\//i.test(String(value || '').trim());
+}
+
+function getUploadThumbUrl(uploadUrl) {
+    const value = String(uploadUrl || '').trim();
+    if (!/^\/uploads\/(?!thumbs\/)/i.test(value)) return '';
+    return value.replace(/^\/uploads\//i, '/uploads/thumbs/') + '.jpg';
+}
+
+async function generateUploadedImageThumbnail(filePath) {
+    if (!filePath || !fs.existsSync(filePath) || !fs.existsSync(IMAGE_THUMBNAIL_SCRIPT)) return false;
+    try {
+        await execFileAsync(PYTHON_BIN, [
+            IMAGE_THUMBNAIL_SCRIPT,
+            '--source',
+            filePath
+        ], { cwd: ROOT_DIR, timeout: 60000 });
+        return true;
+    } catch (err) {
+        console.warn('[thumb] local thumbnail failed:', err.message);
+        return false;
+    }
+}
+
+function workHasRemoteImageRefs(data) {
+    if (!data) return false;
+    if (isRemoteUrl(data.thumb_url) || isRemoteUrl(data.poster_url)) return true;
+    const raw = data.media_items || '';
+    if (!raw) return false;
+    try {
+        const items = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        return Array.isArray(items) && items.some(item => item && item.type === 'image' && isRemoteUrl(item.url));
+    } catch (e) {
+        return false;
+    }
+}
+
+let remoteThumbRefreshRunning = false;
+let remoteThumbRefreshQueued = false;
+
+function scheduleRemoteThumbnailRefresh(reason = 'work-save') {
+    if (!fs.existsSync(REMOTE_THUMBNAIL_SCRIPT)) return;
+    if (remoteThumbRefreshRunning) {
+        remoteThumbRefreshQueued = true;
+        return;
+    }
+    remoteThumbRefreshRunning = true;
+    execFile(PYTHON_BIN, [REMOTE_THUMBNAIL_SCRIPT], {
+        cwd: ROOT_DIR,
+        windowsHide: true,
+        timeout: 180000
+    }, (error, stdout, stderr) => {
+        remoteThumbRefreshRunning = false;
+        if (error) {
+            console.warn('[thumb] remote thumbnail refresh failed:', error.message);
+            if (stderr) console.warn('[thumb] remote stderr:', String(stderr).slice(0, 500));
+        } else {
+            const line = String(stdout || '').replace(/\s+/g, ' ').trim();
+            console.log('[thumb] remote thumbnail refresh complete:', reason, line.slice(0, 500));
+        }
+        if (remoteThumbRefreshQueued) {
+            remoteThumbRefreshQueued = false;
+            scheduleRemoteThumbnailRefresh('queued');
+        }
+    });
 }
 
 function formatExportStamp(date = new Date()) {
@@ -701,7 +786,7 @@ app.get('/api/works/:id', (req, res) => {
 // ============================================================
 // 后台管理 API（需登录）
 // ============================================================
-app.post('/api/upload', requireAdmin, upload.single('file'), (req, res) => {
+app.post('/api/upload', requireAdmin, upload.single('file'), async (req, res) => {
     if (!req.file) return res.status(400).json({ error: '未上传文件' });
     const isImage = IMAGE_MIME_TYPES.has(req.file.mimetype);
     const maxSize = isImage ? IMAGE_UPLOAD_LIMIT : VIDEO_UPLOAD_LIMIT;
@@ -710,7 +795,12 @@ app.post('/api/upload', requireAdmin, upload.single('file'), (req, res) => {
         return res.status(413).json({ error: isImage ? 'IMAGE_TOO_LARGE' : 'FILE_TOO_LARGE' });
     }
     const url = `/uploads/${req.file.filename}`;
-    res.json({ url, filename: req.file.originalname, size: req.file.size });
+    let thumbUrl = '';
+    if (isImage) {
+        const ok = await generateUploadedImageThumbnail(req.file.path);
+        if (ok) thumbUrl = getUploadThumbUrl(url);
+    }
+    res.json({ url, thumb_url: thumbUrl, thumbnail_url: thumbUrl, filename: req.file.originalname, size: req.file.size });
 });
 
 app.get('/api/admin/works', requireAdmin, (req, res) => {
@@ -747,6 +837,7 @@ app.post('/api/works', requireAdmin, (req, res) => {
         data.sort_order || 0,
         data.enabled
     ]);
+    if (workHasRemoteImageRefs(data)) scheduleRemoteThumbnailRefresh('create-work');
 
     res.status(201).json(hydrateWorkRow(queryOne('SELECT * FROM works WHERE id = ?', [id])));
 });
@@ -770,6 +861,7 @@ app.put('/api/works/:id', requireAdmin, (req, res) => {
     const sets = fields.map(f => `${f} = ?`).join(', ');
     const values = fields.map(f => data[f] ?? '');
     run(`UPDATE works SET ${sets}, updated_at = datetime('now') WHERE id = ?`, [...values, data.id]);
+    if (workHasRemoteImageRefs(data)) scheduleRemoteThumbnailRefresh('update-work');
 
     res.json(hydrateWorkRow(queryOne('SELECT * FROM works WHERE id = ?', [data.id])));
 });
